@@ -3030,6 +3030,19 @@ tenga evidencia sin abrir la ejecución de n8n. La frase textual queda como red 
 secundaria cuando hay datos pero la IA igual no puede confirmarlos; no se interpretan otras
 formulaciones. Nota: con el ETA real del envío (fix P2) este fallback debería ser poco frecuente.
 
+**Mensajes enviados desde Mercado Libre (implementado 2026-11-30)**: feature flag
+`pv_ia.logistica.ml_sync_enabled` (default `false`). El servicio
+`ReplyAi::PostsaleMlMessageSync` lee el pack con `mark_as_read=false`, filtra mensajes del
+vendedor, deduplica por `ml_message_id`, los inserta como salientes visibles con
+`content_attributes.source = 'ml_sync'`, descarga adjuntos y los registra en
+`reply_ai_ml_messages` (tabla custom con índice único por cuenta + `ml_message_id`). El emisor
+visible es un AgentBot "Respondido desde app externa"; el flujo de salida de n8n ignora
+`ml_sync` para no reenviar el mensaje a ML. Se sincroniza al abrir el panel de venta, antes del
+contexto de la IA y antes del envío; el historial de la IA pasa a 20 mensajes con fecha/hora.
+`ReplyAi::PostsaleHumanReplyCheck` cancela únicamente la ejecución pendiente si hubo una respuesta
+humana posterior a la última consulta del comprador; **cancelar no deriva ni cambia etiquetas,
+asignación o estado**. Si ML falla en la revalidación previa al envío, la ejecución no envía.
+
 **Ciclo de aprendizaje — A1 (implementado 2026-10-16)**: la pregunta retenida que un humano responde
 desde Chatwoot se guarda como conocimiento RAG para que la IA la responda sola en el futuro.
 

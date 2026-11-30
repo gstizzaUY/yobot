@@ -41,6 +41,10 @@ Todas las vistas siguen el mismo patrón (JS inline en el `.html.erb`):
    `payload.data.conversation.id` (display_id) y re-llama `load()`.
 3. `load()` consulta el endpoint JSON con `conversation_id=<display_id>`.
 4. Polling cada 20s mientras haya contexto.
+5. En la app **Venta ML**, la primera carga de cada conversación llama a
+   `POST /dashboard/sales/sync-ml-messages` para reflejar los mensajes enviados directamente
+   desde Mercado Libre antes de renderizar el panel. La sincronización se ejecuta una vez por
+   conversación; después el polling normal solo refresca los datos.
 
 Fallo por ausencia de sesión: el iframe va con la cookie de Chatwoot (mismo dominio); sin
 sesión Rails redirige a `/signup` (302) — comportamiento esperado e idéntico en las 3 apps.

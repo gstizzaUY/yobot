@@ -10,6 +10,7 @@ Rails.application.config.to_prepare do
     has_many :meli_official_stores, dependent: :destroy, class_name: 'MeliOfficialStore'
     has_many :reply_ai_documents,    dependent: :destroy, class_name: 'ReplyAiDocument'
     has_many :reply_ai_pv_documents, dependent: :destroy, class_name: 'ReplyAiPvDocument'
+    has_many :reply_ai_ml_messages,  dependent: :destroy, class_name: 'ReplyAiMlMessage'
     has_many :meli_claims,           dependent: :destroy, class_name: 'MeliClaim'
   end
 end

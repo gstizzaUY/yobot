@@ -54,6 +54,7 @@ Rails.application.routes.prepend do
   get   '/dashboard/sales/data'           => 'landing#sales_list', as: :sales_list
   get   '/dashboard/sale-panel'           => 'landing#sale_panel', as: :sale_panel
   get   '/dashboard/sales/panel-data'     => 'landing#sale_panel_data', as: :sale_panel_data
+  post  '/dashboard/sales/sync-ml-messages' => 'landing#dashboard_sync_postsale_ml_messages', as: :dashboard_sync_postsale_ml_messages
   get   '/dashboard/sales/:id'            => 'landing#sale_detail', as: :sale_detail
   # Dashboard App "Producto ML" (2026-08-09)
   get   '/dashboard/product-panel'        => 'landing#product_panel', as: :product_panel
@@ -110,4 +111,7 @@ Rails.application.routes.prepend do
   # sync de lectura de conversaciones post-venta (contrato 2026-08-07)
   post '/api/bridge/message-status'           => 'landing#bridge_message_status'
   post '/api/bridge/sync-conversation-reads'  => 'landing#bridge_sync_conversation_reads'
+  # Interno n8n -> Reply: sincronización de mensajes de ML y revalidación previa al envío
+  post '/api/postsale/sync-ml-messages'       => 'landing#sync_postsale_ml_messages'
+  post '/api/postsale/check-human-reply'      => 'landing#check_postsale_human_reply'
 end

@@ -5,16 +5,16 @@ require 'uri'
 class LandingController < ApplicationController
   include ReplyAi::BridgeAuth
 
-  skip_before_action :authenticate_user!, only: [:index, :signup, :create_account, :meli_callback, :welcome, :go_to_chats, :dashboard, :logout, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :rag_search, :human_answer, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :bot_active, :conversation_ai_gate, :post_venta, :update_post_venta, :pv_upload_document, :pv_destroy_document, :pv_rag_search, :bulk_import_preview, :bulk_import, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :bridge_question, :bridge_message, :bridge_order, :bridge_claim, :bridge_manual_response, :bridge_sign, :bridge_seller_status, :bridge_register, :bridge_sync_config, :bridge_message_status, :bridge_sync_conversation_reads, :claims_webhook, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data], raise: false
+  skip_before_action :authenticate_user!, only: [:index, :signup, :create_account, :meli_callback, :welcome, :go_to_chats, :dashboard, :logout, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :rag_search, :human_answer, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :bot_active, :conversation_ai_gate, :post_venta, :update_post_venta, :pv_upload_document, :pv_destroy_document, :pv_rag_search, :bulk_import_preview, :bulk_import, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :bridge_question, :bridge_message, :bridge_order, :bridge_claim, :bridge_manual_response, :bridge_sign, :bridge_seller_status, :bridge_register, :bridge_sync_config, :bridge_message_status, :bridge_sync_conversation_reads, :claims_webhook, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_postsale_ml_messages, :check_postsale_human_reply, :dashboard_sync_postsale_ml_messages], raise: false
   layout false
-  before_action :set_account, only: [:dashboard, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :post_venta, :update_post_venta, :pv_upload_document, :pv_destroy_document, :bulk_import_preview, :bulk_import, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_products, :bridge_sync_config]
+  before_action :set_account, only: [:dashboard, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :post_venta, :update_post_venta, :pv_upload_document, :pv_destroy_document, :bulk_import_preview, :bulk_import, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_products, :bridge_sync_config, :dashboard_sync_postsale_ml_messages]
   # Modo recepción (testing): cuentas marcadas receive_only reciben/ingestan el flujo
   # (preguntas, mensajes, reclamos → Chatwoot) pero NUNCA ejecutan acciones que escriban en ML/Yobot.
   before_action :reject_receive_only_write, only: [:claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_allow_return, :claim_open_dispute, :claim_agent_execute, :claim_agent_rerun, :return_review, :change_allow_replace]
   # Cuentas bridge: Reply NUNCA llama a la API de ML directamente — todo el tráfico
   # ML se gestiona a través de Yobot (bridge). `meli_api_for`/`MeliApi.for` rutean a
   # BridgeApi (execute-claim-action) para las cuentas bridgeadas.
-  before_action :set_account_from_token, only: [:rag_search, :pv_rag_search, :human_answer]
+  before_action :set_account_from_token, only: [:rag_search, :pv_rag_search, :human_answer, :sync_postsale_ml_messages, :check_postsale_human_reply]
 
   def index; end
   def signup; end
@@ -199,7 +199,8 @@ class LandingController < ApplicationController
       'scheduledMode' => sanitize_schedule(params[:schedule_pv]),
       'logistica' => {
         'enabled'           => pvia.dig(:logistica, :enabled) == '1',
-        'fallback_to_human' => pvia.dig(:logistica, :fallback_to_human) == '1'
+        'fallback_to_human' => pvia.dig(:logistica, :fallback_to_human) == '1',
+        'ml_sync_enabled'    => pvia.dig(:logistica, :ml_sync_enabled) == '1'
       },
       'soporte'   => {
         'enabled'           => pvia.dig(:soporte, :enabled)           == '1',
@@ -1547,6 +1548,31 @@ class LandingController < ApplicationController
     render json: payload
   end
 
+  # Sincroniza los mensajes enviados desde Mercado Libre y los refleja en Reply.
+  # Lo usan n8n (auth interna) y el panel de venta (sesión del usuario).
+  def sync_postsale_ml_messages
+    conversation = resolve_postsale_ml_conversation
+    return render json: { error: 'Conversación no encontrada' }, status: :not_found unless conversation
+
+    result = ReplyAi::PostsaleMlMessageSync.perform(account: @account, conversation: conversation)
+    render json: result.to_h
+  end
+
+  # Revalida antes del envío si hubo una respuesta humana posterior a la última
+  # consulta del comprador. Cancelar no deriva ni cambia la conversación.
+  def check_postsale_human_reply
+    conversation = resolve_postsale_ml_conversation
+    return render json: { error: 'Conversación no encontrada' }, status: :not_found unless conversation
+
+    result = ReplyAi::PostsaleHumanReplyCheck.perform(account: @account, conversation: conversation)
+    render json: result.to_h
+  end
+
+  # Variante autenticada por sesión para el panel de venta.
+  def dashboard_sync_postsale_ml_messages
+    sync_postsale_ml_messages
+  end
+
   # Vista compacta para la Dashboard App "Producto ML": el iframe no puede sustituir
   # {{conversation.id}} → el contexto llega por postMessage y la vista consulta el JSON.
   def product_panel
@@ -2085,6 +2111,13 @@ class LandingController < ApplicationController
     @account.meli_orders.find_by(id: params[:sale_id])
   end
 
+  def resolve_postsale_ml_conversation
+    return if @account.blank? || params[:conversation_id].blank?
+
+    @account.conversations.find_by(display_id: params[:conversation_id]) ||
+      @account.conversations.find_by(id: params[:conversation_id])
+  end
+
   def postsale_conversation_messages(conversation_id)
     conv = @account.conversations.find_by(display_id: conversation_id) || @account.conversations.find_by(id: conversation_id)
     return [] unless conv
@@ -2096,7 +2129,8 @@ class LandingController < ApplicationController
         message_type: m.message_type,
         private: m.private,
         created_at: m.created_at,
-        sender: m.sender&.name
+        sender: m.sender&.name,
+        source: m.content_attributes.to_h['source']
       }
     end
   end
@@ -2576,7 +2610,7 @@ class LandingController < ApplicationController
         'post_venta_ia' => {
           'enabled'   => false,
           'model'     => 'gpt-4o-mini',
-          'logistica' => { 'enabled' => true, 'fallback_to_human' => true },
+          'logistica' => { 'enabled' => true, 'fallback_to_human' => true, 'ml_sync_enabled' => false },
           'soporte'   => { 'enabled' => true, 'fallback_to_human' => true },
           'cierre'    => { 'enabled' => true, 'auto_resolve' => true },
           'reclamo'   => { 'notify_customer' => false },
