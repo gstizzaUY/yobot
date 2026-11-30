@@ -3013,16 +3013,22 @@ solución precisa…") → `if_fallback_to_human?` → `set_human_label_support`
 el gate corta la IA). **Fix 2026-10-15**: la condición ahora respeta
 `pv_ia.soporte.fallback_to_human` — antes lo ignoraba (la UI prometía una config sin efecto).
 
-**Fallback de logística (aplicado 2026-10-15; ampliado 2026-11-27)**: cuando la respuesta de
-logística contiene "Voy a consultar el estado" se etiqueta `atencion-humana` (nodos
-`if_fallback_logistica?` + `set_human_label_logistica`, espejo del flujo de soporte) — el humano ve
-la conversación y el gate corta la IA. La condición respeta
-`pv_ia.logistica.fallback_to_human` (checkbox en el dashboard, default `true`) y el `shipCtx` ahora
-incluye `Modalidad` normalizada (Full / Flex / ME1 / ME2 / Colecta-Retiro / Custom). Antes de la
-etiqueta, los fallbacks de logística y soporte ejecutan `apply_*_handoff_db` (estado
-`needs_human` + `handoff_reason`) y publican una nota privada con el mensaje del cliente y el
-contexto del pedido/envío (`*_handover_note`), para que el agente humano tenga evidencia sin abrir
-la ejecución de n8n. Nota: con el ETA real del envío (fix P2) este fallback debería ser poco frecuente.
+**Fallback de logística (aplicado 2026-10-15; ampliado 2026-11-27 y 2026-11-30)**: se etiqueta
+`atencion-humana` cuando falta el dato logístico crítico o cuando la respuesta contiene
+"Voy a consultar el estado" (nodos `if_fallback_logistica?` + `set_human_label_logistica`, espejo
+del flujo de soporte). El `context_assembler` devuelve flags determinísticos
+(`logistics_data_missing`, `shipment_status_available`, `tracking_available`, `eta_available`,
+`shipping_modality_available`, `shipment_lookup_failed`) y la condición exige
+`pv_ia.logistica.fallback_to_human !== false`. `logistics_data_missing` es `true` cuando no hay
+estado de envío (incluye el caso sin pedido/envío); en ese caso la derivación no depende de la
+redacción del modelo. `shipCtx` incluye `Modalidad` normalizada (Full / Flex / ME1 / ME2 /
+Colecta-Retiro / Custom) y usa `order.shipping.status/substatus/tracking` como fallback del
+shipment. Antes de la etiqueta, los fallbacks de logística y soporte ejecutan
+`apply_*_handoff_db` (estado `needs_human` + `handoff_reason`) y publican una nota privada con el
+mensaje del cliente y el contexto del pedido/envío (`*_handover_note`), para que el agente humano
+tenga evidencia sin abrir la ejecución de n8n. La frase textual queda como red de seguridad
+secundaria cuando hay datos pero la IA igual no puede confirmarlos; no se interpretan otras
+formulaciones. Nota: con el ETA real del envío (fix P2) este fallback debería ser poco frecuente.
 
 **Ciclo de aprendizaje — A1 (implementado 2026-10-16)**: la pregunta retenida que un humano responde
 desde Chatwoot se guarda como conocimiento RAG para que la IA la responda sola en el futuro.
