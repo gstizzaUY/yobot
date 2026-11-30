@@ -210,6 +210,7 @@ module ReplyAi
       end
 
       failed = []
+      failed << "más de #{MAX_ATTACHMENTS} adjuntos" if attachments.size > MAX_ATTACHMENTS
       attachments.first(MAX_ATTACHMENTS).each do |attachment|
         begin
           attach_one(message, attachment, raw)
