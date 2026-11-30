@@ -38,6 +38,7 @@
         const CSRF = document.querySelector('meta[name="csrf-token"]').content;
         const accountId = '<%= params[:account_id].to_s %>';
         let conversationId = '<%= params[:conversation_id].to_s %>';
+        let syncedConversationId = null;
 
         function esc(s) { return (s || '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
         function api(url, opts = {}) {
@@ -47,7 +48,8 @@
                 url = u.pathname + u.search;
             }
             const headers = Object.assign({ 'X-CSRF-Token': CSRF }, opts.headers || {});
-            return fetch(url, Object.assign({ headers }, opts)).then(r => r.json().catch(() => ({})));
+            const requestOpts = Object.assign({}, opts, { headers });
+            return fetch(url, requestOpts).then(r => r.json().catch(() => ({})));
         }
         function chip(text, color) { return '<span class="chip ' + color + '">' + esc(text) + '</span>'; }
         function statusChip(status) {
@@ -93,6 +95,19 @@
                     '<p class="text-gray-400 text-xs">Esperando contexto de la conversación…</p>';
                 return;
             }
+
+            // Sincroniza una sola vez por conversación: trae los mensajes enviados
+            // directamente desde Mercado Libre antes de renderizar el panel.
+            if (syncedConversationId !== conversationId) {
+                syncedConversationId = conversationId;
+                api('/dashboard/sales/sync-ml-messages', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ conversation_id: conversationId })
+                }).catch(() => {}).then(() => load());
+                return;
+            }
+
             api('/dashboard/sales/panel-data?conversation_id=' + encodeURIComponent(conversationId))
                 .then(r => {
                     if (!r || r.error || !r.ml_order_id) {
@@ -111,8 +126,10 @@
             const buyerName = [b.first_name, b.last_name].filter(Boolean).join(' ') || '—';
             const messages = (s.messages || []).map(m => {
                 const mine = m.message_type === 1;
+                const external = m.source === 'ml_sync';
                 return '<div class="rounded-lg px-2.5 py-1.5 text-xs ' + (mine ? 'bg-[#fff4ef] ml-6' : 'bg-gray-100 dark:bg-[#21242c] mr-6') + '">' +
                     (m.private ? '<span class="text-[9px] font-bold uppercase text-gray-400 mr-1">Privada</span>' : '') +
+                    (external ? '<span class="text-[9px] font-bold uppercase text-amber-600 mr-1">App externa</span>' : '') +
                     esc(m.content || '') +
                     '</div>';
             }).join('') || '<p class="text-gray-400 text-xs">Sin mensajes en la conversación.</p>';
