@@ -26,11 +26,11 @@ class ReplyAi::PostsaleHumanReplyCheck
   end
 
   def perform
-    unless PostsaleMlMessageSync.enabled_for?(@account)
+    unless ReplyAi::PostsaleMlMessageSync.enabled_for?(@account)
       return Result.new(cancel: false, reason: 'ml_sync_disabled', sync: { ok: false, error: 'ml_sync_disabled' })
     end
 
-    sync = PostsaleMlMessageSync.perform(account: @account, conversation: @conversation)
+    sync = ReplyAi::PostsaleMlMessageSync.perform(account: @account, conversation: @conversation)
     return Result.new(cancel: true, reason: 'ml_sync_error', sync: sync.to_h) if sync.error.present?
 
     return Result.new(cancel: true, reason: 'conversation_resolved', sync: sync.to_h) if @conversation.resolved?
