@@ -5,7 +5,7 @@ require 'uri'
 class LandingController < ApplicationController
   include ReplyAi::BridgeAuth
 
-  skip_before_action :authenticate_user!, only: [:index, :signup, :create_account, :meli_callback, :welcome, :go_to_chats, :dashboard, :logout, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :rag_search, :human_answer, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :bot_active, :conversation_ai_gate, :post_venta, :update_post_venta, :pv_upload_document, :pv_destroy_document, :pv_rag_search, :bulk_import_preview, :bulk_import, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :bridge_question, :bridge_message, :bridge_order, :bridge_claim, :bridge_manual_response, :bridge_sign, :bridge_seller_status, :bridge_register, :bridge_sync_config, :bridge_message_status, :bridge_sync_conversation_reads, :claims_webhook, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_postsale_ml_messages, :check_postsale_human_reply, :dashboard_sync_postsale_ml_messages], raise: false
+  skip_before_action :authenticate_user!, only: [:index, :signup, :create_account, :meli_callback, :welcome, :go_to_chats, :dashboard, :logout, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :rag_search, :human_answer, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :bot_active, :conversation_ai_gate, :post_venta, :update_post_venta, :pv_upload_document, :pv_destroy_document, :pv_rag_search, :bulk_import_preview, :bulk_import, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :bridge_question, :bridge_message, :bridge_order, :bridge_claim, :bridge_manual_response, :bridge_sign, :bridge_seller_status, :bridge_register, :bridge_sync_config, :bridge_message_status, :bridge_sync_conversation_reads, :claims_webhook, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_postsale_ml_messages, :check_postsale_human_reply, :dashboard_sync_postsale_ml_messages, :pv_document_file, :pv_document_reprocess, :pv_document_status], raise: false
   layout false
   before_action :set_account, only: [:dashboard, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :post_venta, :update_post_venta, :pv_upload_document, :pv_destroy_document, :bulk_import_preview, :bulk_import, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_products, :bridge_sync_config, :dashboard_sync_postsale_ml_messages]
   # Modo recepción (testing): cuentas marcadas receive_only reciben/ingestan el flujo
@@ -664,6 +664,52 @@ class LandingController < ApplicationController
     doc.file.purge if doc.file.attached?
     doc.destroy!
     redirect_to reply_ai_dashboard_path(panel: 'panel-postventa-docs'), notice: 'Documento eliminado.'
+  end
+
+  # Endpoints internos para el worker. No usan sesión: autentican con x-internal-secret.
+  def pv_document_file
+    return render_internal_unauthorized unless valid_internal_secret?
+
+    doc = ReplyAiPvDocument.find_by(id: params[:id])
+    return head :not_found unless doc&.file&.attached?
+
+    send_data doc.file.download,
+              filename: doc.file_name.presence || 'documento',
+              type: doc.file.blob.content_type.presence || 'application/octet-stream'
+  rescue ActiveStorage::FileNotFoundError, Errno::ENOENT => e
+    Rails.logger.warn("[pv_document_file] doc=#{params[:id]} #{e.class}: #{e.message}")
+    head :not_found
+  end
+
+  def pv_document_reprocess
+    return render_internal_unauthorized unless valid_internal_secret?
+
+    doc = ReplyAiPvDocument.find_by(id: params[:id])
+    return head :not_found unless doc
+
+    ReplyAi::PvDocumentProcessorWorker.perform_async(doc.id)
+    render json: { ok: true, doc_id: doc.id }
+  end
+
+  def pv_document_status
+    return render_internal_unauthorized unless valid_internal_secret?
+
+    doc = ReplyAiPvDocument.find_by(id: params[:id])
+    return head :not_found unless doc
+
+    chunks = ReplyAiPvDocument.where(source_doc_id: doc.id)
+    render json: {
+      ok: true,
+      doc_id: doc.id,
+      level: doc.level,
+      reference_id: doc.reference_id,
+      file_name: doc.file_name,
+      file_attached: doc.file.attached?,
+      storage_service: doc.file.attached? ? doc.file.blob.service_name : nil,
+      content_length: doc.content.to_s.length,
+      chunks_count: chunks.count,
+      embeddings_count: chunks.where.not(embedding: nil).count
+    }
   end
 
   # ── Migración RAG desde Yobot (Supabase) — perfil MIGRADO (2026-08-08) ──
@@ -2444,6 +2490,16 @@ class LandingController < ApplicationController
     Europe/Madrid
     UTC
   ].freeze
+
+  def valid_internal_secret?
+    provided = (request.headers['x-internal-secret'] || params[:internal_secret]).to_s
+    expected = ENV['INTERNAL_API_SECRET'].presence || 'reply_ai_internal_2026'
+    provided.present? && ActiveSupport::SecurityUtils.secure_compare(provided, expected)
+  end
+
+  def render_internal_unauthorized
+    render json: { error: 'No autorizado' }, status: :unauthorized
+  end
 
   def internal_base
     ENV.fetch('INTERNAL_BASE_URL', 'http://localhost:3000')

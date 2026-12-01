@@ -39,6 +39,10 @@ Rails.application.routes.prepend do
   post '/dashboard/post-venta/update' => 'landing#update_post_venta',    as: :update_post_venta
   post   '/dashboard/pv-upload'          => 'landing#pv_upload_document',  as: :pv_upload_document
   delete '/dashboard/pv-docs/:id'        => 'landing#pv_destroy_document', as: :reply_ai_pv_destroy_doc
+  # Interno worker -> app: archivo, reproceso y estado de documentos post-venta.
+  get    '/api/internal/pv-documents/:id/file'       => 'landing#pv_document_file'
+  post   '/api/internal/pv-documents/:id/reprocess'  => 'landing#pv_document_reprocess'
+  get    '/api/internal/pv-documents/:id/status'     => 'landing#pv_document_status'
   post   '/rag/pv_search'                => 'landing#pv_rag_search',        as: :pv_rag_search
   # Importación masiva desde Excel/CSV
   post   '/dashboard/bulk-import/preview' => 'landing#bulk_import_preview',  as: :bulk_import_preview
