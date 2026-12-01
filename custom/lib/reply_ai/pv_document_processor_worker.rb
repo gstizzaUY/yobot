@@ -7,29 +7,12 @@ module ReplyAi
       doc = ReplyAiPvDocument.find(doc_id)
       return unless doc.file.attached?
 
-      raw_bytes    = doc.file.download
+      raw_bytes = read_file(doc)
       content_type = doc.file.blob.content_type.to_s
 
-      text = if content_type.start_with?('text/plain')
-               candidate = raw_bytes.dup.force_encoding('UTF-8')
-               candidate.valid_encoding? ? candidate : raw_bytes.encode('UTF-8', 'Windows-1252', invalid: :replace, undef: :replace, replace: '')
-             else
-               tika_base = ENV.fetch('TIKA_URL', 'http://localhost:9998')
-               uri       = URI.parse("#{tika_base}/tika")
-               request   = Net::HTTP::Put.new(uri)
-               request['Accept']       = 'text/plain; charset=utf-8'
-               request['Content-Type'] = content_type
-               request.body            = raw_bytes
-               response   = Net::HTTP.start(uri.host, uri.port) { |h| h.request(request) }
-               tika_raw   = response.body
-               tika_text  = tika_raw.dup.force_encoding('UTF-8')
-               tika_text.valid_encoding? ? tika_text : tika_raw.encode('UTF-8', 'Windows-1252', invalid: :replace, undef: :replace, replace: '')
-             end
-
-      text = text.strip
+      text = ReplyAi::DocumentTextExtractor.extract(raw_bytes, content_type: content_type).strip
       doc.update_columns(content: text)
 
-      webhook_url = ENV.fetch('N8N_PV_EMBEDDING_WEBHOOK_URL')
       ReplyAiPvDocument.where(source_doc_id: doc.id).delete_all
       chunks = ReplyAi::TextChunker.chunks(text)
       chunks.each_with_index do |chunk, index|
@@ -43,8 +26,49 @@ module ReplyAi
           source_doc_id: doc.id,
           chunk_index: index
         )
-        RestClient.post(webhook_url, { doc_id: row.id, doc_type: 'pv' }.to_json, { content_type: :json })
+        RestClient.post(embedding_webhook_url, { doc_id: row.id, doc_type: 'pv' }.to_json, { content_type: :json })
       end
+    end
+
+    private
+
+    def read_file(doc)
+      doc.file.download
+    rescue StandardError => e
+      Rails.logger.warn("[PvDocumentProcessorWorker] No se pudo leer el archivo local para doc #{doc.id}: #{e.class}: #{e.message}")
+      fetch_file_from_app(doc)
+    end
+
+    def fetch_file_from_app(doc)
+      uri = URI.join(internal_app_base, "api/internal/pv-documents/#{doc.id}/file")
+      request = Net::HTTP::Get.new(uri)
+      request['x-internal-secret'] = internal_api_secret
+
+      http = Net::HTTP.new(uri.host, uri.port)
+      http.use_ssl = uri.scheme == 'https'
+      http.open_timeout = 10
+      http.read_timeout = 60
+      response = http.start { |connection| connection.request(request) }
+
+      raise "No se pudo obtener el archivo desde la app (HTTP #{response.code})" unless response.is_a?(Net::HTTPSuccess)
+
+      response.body
+    end
+
+    def internal_app_base
+      base = ENV['INTERNAL_BASE_URL'].presence&.sub(%r{/$}, '')
+      base = nil if Rails.env.production? && base == 'http://localhost:3000'
+      base ||= Rails.env.production? ? 'http://yobot_cw_yobot-app:3000' : 'http://localhost:3000'
+      "#{base}/"
+    end
+
+    def internal_api_secret
+      ENV['INTERNAL_API_SECRET'].presence || 'reply_ai_internal_2026'
+    end
+
+    def embedding_webhook_url
+      ENV['N8N_PV_EMBEDDING_WEBHOOK_URL'].presence ||
+        'https://yobot-cw-n8n-main.bsj9p0.easypanel.host/webhook/pv-embeddings'
     end
   end
 end
