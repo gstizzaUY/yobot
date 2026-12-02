@@ -445,6 +445,53 @@
                                 </div>
                             </div>
 
+                            <!-- Facturación: comportamiento informativo -->
+                            <div class="rounded-xl border border-gray-100 overflow-hidden">
+                                <div class="px-4 py-3 intent-head-green flex items-center justify-between flex-wrap gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-base">🧾</span>
+                                        <span class="font-semibold text-gray-800 text-sm">Facturación</span>
+                                        <span class="text-[12px] text-gray-400">factura, comprobante, datos fiscales</span>
+                                    </div>
+                                    <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-brand/10 text-brand">Automático</span>
+                                </div>
+                                <div class="px-4 py-3 space-y-3">
+                                    <p class="text-[13px] text-gray-500 leading-relaxed">
+                                        Cuando el comprador solicita una factura o comprobante, la IA deriva la conversación a Post-Venta. No responde al comprador ni confirma que la factura haya sido emitida o registrada.
+                                    </p>
+
+                                    <div class="grid gap-2 sm:grid-cols-2">
+                                        <div class="rounded-lg bg-gray-50 border border-gray-100 px-3 py-2.5">
+                                            <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wide mb-1">Qué hace la IA</p>
+                                            <ul class="space-y-1.5 text-[12px] text-gray-600">
+                                                <li class="flex gap-2"><span class="text-brand font-bold">1.</span><span>Detecta pedidos de factura, comprobante, CUIT, DNI, razón social o condición fiscal.</span></li>
+                                                <li class="flex gap-2"><span class="text-brand font-bold">2.</span><span>Consulta los datos fiscales disponibles en Mercado Libre. Si no puede obtenerlos, deja constancia en la derivación.</span></li>
+                                                <li class="flex gap-2"><span class="text-brand font-bold">3.</span><span>No promete plazos ni afirma que la factura fue solicitada, registrada o emitida.</span></li>
+                                            </ul>
+                                        </div>
+                                        <div class="rounded-lg bg-gray-50 border border-gray-100 px-3 py-2.5">
+                                            <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wide mb-1">Qué recibe Post-Venta</p>
+                                            <ul class="space-y-1.5 text-[12px] text-gray-600">
+                                                <li class="flex gap-2"><span class="text-brand font-bold">•</span><span>Una nota privada con el pedido, el mensaje del comprador y los datos fiscales consultados.</span></li>
+                                                <li class="flex gap-2"><span class="text-brand font-bold">•</span><span>La etiqueta <code class="text-[11px] bg-gray-100 px-1 rounded">atencion-humana</code>, el equipo Post-Venta y la persona <code class="text-[11px] bg-gray-100 px-1 rounded">usuario-reply</code>.</span></li>
+                                                <li class="flex gap-2"><span class="text-brand font-bold">•</span><span>La conversación queda en atención humana hasta que un representante la resuelva.</span></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="rounded-lg border border-brand/20 bg-brand/5 px-3 py-2.5">
+                                        <p class="text-[12px] text-gray-600">
+                                            <span class="font-semibold text-gray-800">Al resolver la conversación:</span>
+                                            se libera la etiqueta <code class="text-[11px] bg-white/70 px-1 rounded">atencion-humana</code> y la IA puede volver a intervenir. Si el comprador vuelve a pedir facturación, se genera una nueva derivación a Post-Venta.
+                                        </p>
+                                    </div>
+
+                                    <p class="text-[11px] text-gray-400">
+                                        Este comportamiento es automático para las cuentas con Post-Venta IA habilitado y no requiere configuración adicional.
+                                    </p>
+                                </div>
+                            </div>
+
                             <!-- Cierre -->
                             <div class="rounded-xl border border-gray-100 overflow-hidden">
                                 <div class="px-4 py-3 intent-head-green flex items-center justify-between">
