@@ -615,7 +615,7 @@
                 <div id="subtabs-postventa" class="flex gap-1 mt-3 overflow-x-auto hidden">
                     <button onclick="showSubTab('postventa', 'ventas')"    data-sub="ventas"    class="sub-tab px-4 py-2 rounded-lg text-sm font-semibold text-gray-500 transition-colors whitespace-nowrap">Ventas</button>
                     <button onclick="showSubTab('postventa', 'ajustes')"   data-sub="ajustes"   class="sub-tab px-4 py-2 rounded-lg text-sm font-semibold text-gray-500 transition-colors whitespace-nowrap">Ajustes del bot</button>
-                    <button onclick="showSubTab('postventa', 'prompts')"   data-sub="prompts"   class="sub-tab px-4 py-2 rounded-lg text-sm font-semibold text-gray-500 transition-colors whitespace-nowrap">Prompts</button>
+                    <button onclick="showSubTab('postventa', 'prompts')"   data-sub="prompts"   class="sub-tab px-4 py-2 rounded-lg text-sm font-semibold text-gray-500 transition-colors whitespace-nowrap">Instrucciones</button>
                     <button onclick="showSubTab('postventa', 'docs')"      data-sub="docs"      class="sub-tab px-4 py-2 rounded-lg text-sm font-semibold text-gray-500 transition-colors whitespace-nowrap">Documentos</button>
                     <button onclick="showSubTab('postventa', 'reclamos')"  data-sub="reclamos"  class="sub-tab px-4 py-2 rounded-lg text-sm font-semibold text-gray-500 transition-colors whitespace-nowrap">Reclamos</button>
                 </div>
@@ -959,25 +959,26 @@
                                 <p class="text-[15px] text-gray-400">Define cómo debe comportarse el asistente en cada situación.</p>
                             </div>
                         </div>
-                        <div class="divide-y divide-gray-50">
+                        <div class="px-4 sm:px-6 py-5 space-y-4">
                             <% [
-                                ['saludoGeneral',     'Saludo General',         'Cómo debe presentarse el bot al iniciar una conversación.'],
-                                ['condicionProducto', 'Condición del Producto', 'Estado de los productos (nuevo, usado, reacondicionado).'],
-                                ['precio',            'Precio',                 'Instrucciones sobre precios, descuentos y negociación.'],
-                                ['envios',            'Envíos',                 'Políticas de envío, tiempos y costos.'],
-                                ['garantia',          'Garantía',               'Condiciones de garantía y devoluciones.'],
-                                ['mediosPago',        'Medios de Pago',         'Métodos de pago aceptados y cuotas.'],
-                                ['otros',             'Otros',                  'Información adicional o instrucciones especiales.'],
-                            ].each do |field, label, hint| %>
-                                <details class="group">
-                                    <summary class="px-4 sm:px-6 py-4 flex items-center justify-between gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden hover:bg-gray-50 dark:hover:bg-[#21242c] transition-colors">
-                                        <div>
-                                            <p class="block text-xs font-bold text-gray-500 mb-1 uppercase tracking-widest"><%= label %></p>
-                                            <p class="text-[14px] text-gray-400"><%= hint %></p>
+                                ['saludoGeneral',     'Saludo General',         'Cómo debe presentarse el bot al iniciar una conversación.', '👋'],
+                                ['condicionProducto', 'Condición del Producto', 'Estado de los productos (nuevo, usado, reacondicionado).', '🏷️'],
+                                ['precio',            'Precio',                 'Instrucciones sobre precios, descuentos y negociación.', '💲'],
+                                ['envios',            'Envíos',                 'Políticas de envío, tiempos y costos.', '🚚'],
+                                ['garantia',          'Garantía',               'Condiciones de garantía y devoluciones.', '🛡️'],
+                                ['mediosPago',        'Medios de Pago',         'Métodos de pago aceptados y cuotas.', '💳'],
+                                ['otros',             'Otros',                  'Información adicional o instrucciones especiales.', '📝'],
+                            ].each do |field, label, hint, icon| %>
+                                <details class="group rounded-xl border border-gray-100 dark:border-[#2d3139] overflow-hidden">
+                                    <summary class="px-4 py-3 intent-head-blue flex items-center justify-between gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <span class="text-base"><%= icon %></span>
+                                            <p class="font-semibold text-gray-800 text-sm"><%= label %></p>
+                                            <p class="text-[12px] text-gray-400"><%= hint %></p>
                                         </div>
                                         <svg class="w-4 h-4 text-gray-400 flex-shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
                                     </summary>
-                                    <div class="px-4 sm:px-6 pb-5">
+                                    <div class="px-4 py-4">
                                         <textarea name="prompts[<%= field %>]" rows="8"
                                             class="w-full p-4 bg-white dark:bg-[#21242c] border-2 border-gray-200 dark:border-gray-700 rounded-xl focus-brand text-[15px] leading-relaxed resize-y transition hover:border-gray-300 dark:hover:border-gray-500 shadow-sm text-gray-800 dark:text-gray-100"><%= @prompts[field] %></textarea>
                                     </div>
@@ -999,7 +1000,7 @@
                                 <p class="text-[13px] text-gray-400">El bot detecta el envío del ítem y usa la instrucción específica. Sin configurar, usa el prompt de <strong>Envíos</strong> como fallback.</p>
                             </div>
                         </div>
-                        <div class="divide-y divide-gray-50">
+                        <div class="px-4 sm:px-6 py-5 space-y-4">
                             <% [
                                 ['fulfillment', '📦 Full (Fulfillment)',        'ML almacena, empaca y envía. Rapidez garantizada.',           '🟡 Amarillo ML'],
                                 ['me2',         '🚐 MercadoEnvíos 2 (ME2)',     'ML retira el paquete en tu depósito.',                       '🔵 Azul ML'],
@@ -1008,15 +1009,15 @@
                                 ['pickup',      '🏬 Retiro en local/punto',     'El comprador retira en tu domicilio o punto acordado.',       '⚫ Sin logística ML'],
                                 ['custom',      '🔧 Envío personalizado',       'Tarifas y operativa propias del vendedor.',                   '⚪ Sin estándar ML'],
                             ].each do |key, label, hint, badge| %>
-                                <details class="group">
-                                    <summary class="px-4 sm:px-6 py-4 flex items-center justify-between gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden hover:bg-gray-50 dark:hover:bg-[#21242c] transition-colors">
-                                        <div>
-                                            <p class="block text-xs font-bold text-gray-600 uppercase tracking-widest"><%= label %></p>
-                                            <p class="text-[13px] text-gray-400 mt-0.5"><%= hint %> <span class="text-[11px] text-gray-300"><%= badge %></span></p>
+                                <details class="group rounded-xl border border-gray-100 dark:border-[#2d3139] overflow-hidden">
+                                    <summary class="px-4 py-3 intent-head-blue flex items-center justify-between gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <span class="font-semibold text-gray-800 text-sm"><%= label %></span>
+                                            <span class="text-[12px] text-gray-400"><%= hint %> <span class="text-[11px] text-gray-300"><%= badge %></span></span>
                                         </div>
                                         <svg class="w-4 h-4 text-gray-400 flex-shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
                                     </summary>
-                                    <div class="px-4 sm:px-6 pb-5">
+                                    <div class="px-4 py-4">
                                         <textarea name="shipping_instructions[<%= key %>]" rows="6"
                                             placeholder="Dejar vacío para usar el prompt de Envíos como fallback…"
                                             class="w-full p-4 bg-white dark:bg-[#21242c] border-2 border-gray-200 dark:border-gray-700 rounded-xl focus-brand text-[15px] leading-relaxed resize-y transition hover:border-gray-300 dark:hover:border-gray-500 shadow-sm text-gray-800 dark:text-gray-100"><%= @shipping_instructions[key] %></textarea>
@@ -1063,9 +1064,9 @@
                             <div class="px-4 sm:px-6 py-5 border-b border-gray-50">
                                 <label class="block text-xs font-bold text-gray-500 mb-1 uppercase tracking-widest">Mensaje al despachar</label>
                                 <p class="text-[13px] text-gray-400 mb-2">Se envía una única vez al comprador cuando el envío cambia a estado <code class="text-xs bg-gray-100 px-1 py-0.5 rounded">shipped</code> en MercadoLibre.</p>
-                                <textarea name="post_sale[message]" rows="4"
+                                <textarea name="post_sale[message]" rows="6"
                                     placeholder="Ej: ¡Hola! Te avisamos que tu pedido fue despachado hoy. Podés seguir el envío desde tu cuenta de MercadoLibre. ¡Muchas gracias por tu compra!"
-                                    class="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus-brand text-[15px] leading-relaxed resize-none transition hover:border-gray-300"><%= @post_sale['message'] %></textarea>
+                                    class="w-full p-4 bg-white dark:bg-[#21242c] border-2 border-gray-200 dark:border-gray-700 rounded-xl focus-brand text-[15px] leading-relaxed resize-y transition hover:border-gray-300 dark:hover:border-gray-500 shadow-sm text-gray-800 dark:text-gray-100"><%= @post_sale['message'] %></textarea>
                             </div>
                             <!-- Restricciones ML -->
                             <div id="ml-restrictions" class="px-4 sm:px-6 py-4 bg-amber-50/60">
@@ -1140,9 +1141,9 @@
                                             Guardar
                                         </button>
                                     </div>
-                                    <textarea id="store-greeting-<%= store.id %>" rows="3"
+                                    <textarea id="store-greeting-<%= store.id %>" rows="6"
                                               placeholder="Dejar vacío para usar el Saludo General como fallback…"
-                                              class="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus-brand text-[15px] leading-relaxed resize-none transition hover:border-gray-300"><%= store.custom_greeting %></textarea>
+                                              class="w-full p-4 bg-white dark:bg-[#21242c] border-2 border-gray-200 dark:border-gray-700 rounded-xl focus-brand text-[15px] leading-relaxed resize-y transition hover:border-gray-300 dark:hover:border-gray-500 shadow-sm text-gray-800 dark:text-gray-100"><%= store.custom_greeting %></textarea>
                                     <p id="store-msg-<%= store.id %>" class="text-xs mt-1 hidden"></p>
                                 </div>
                             <% end %>
@@ -2091,10 +2092,10 @@ style="border-color:#fd5101; border-top-color:transparent"></div>
             <div class="bg-gray-50 rounded-2xl p-4 border border-gray-100">
                 <div class="flex items-center gap-2 mb-2">
                     <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="#fd5101" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
-                    <p class="text-sm font-bold text-gray-700">Prompts de Post-venta</p>
+                    <p class="text-sm font-bold text-gray-700">Instrucciones de Post-venta</p>
                 </div>
                 <p class="text-xs text-gray-500 leading-relaxed">
-                    En <strong class="text-gray-600">MercadoLibre → Post-venta → Prompts</strong> definí el tono y las respuestas para reclamos, logística, soporte y cierre de conversación.
+                    En <strong class="text-gray-600">MercadoLibre → Post-venta → Instrucciones</strong> definí el tono y las respuestas para reclamos, logística, soporte y cierre de conversación.
                 </p>
             </div>
 
@@ -2371,7 +2372,7 @@ style="border-color:#fd5101; border-top-color:transparent"></div>
     };
     const TAB_TITLES = {
         'preventa':  { 'ajustes': 'Ajustes del bot — Pre-venta', 'instrucciones': 'Instrucciones — Pre-venta', 'saludos': 'Saludos — Pre-venta', 'docs': 'Documentos — Pre-venta' },
-        'postventa': { 'ventas': 'Ventas — Post-venta', 'ajustes': 'Ajustes del bot — Post-venta', 'prompts': 'Prompts — Post-venta', 'docs': 'Documentos — Post-venta', 'reclamos': 'Reclamos — Post-venta' },
+        'postventa': { 'ventas': 'Ventas - Post-venta', 'ajustes': 'Ajustes del bot - Post-venta', 'prompts': 'Instrucciones - Post-venta', 'docs': 'Documentos - Post-venta', 'reclamos': 'Reclamos - Post-venta' },
         'informes':  { 'preventa': 'Informes — Pre-Venta', 'postventa': 'Informes — Post-Venta' }
     };
     const DOCS_BULK = ['panel-pv-docs', 'panel-bulk-import'];
