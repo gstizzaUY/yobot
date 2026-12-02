@@ -2,6 +2,7 @@ name: Build and Push Yobot
 on:
   push:
     branches: [master]
+  workflow_dispatch:
 
 concurrency:
   group: yobot-deploy-master
