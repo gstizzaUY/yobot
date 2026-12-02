@@ -613,11 +613,11 @@
 
                 <!-- Sub-pestañas Post-Venta -->
                 <div id="subtabs-postventa" class="flex gap-1 mt-3 overflow-x-auto hidden">
-                    <button onclick="showSubTab('postventa', 'ventas')"    data-sub="ventas"    class="sub-tab px-4 py-2 rounded-lg text-sm font-semibold text-gray-500 transition-colors whitespace-nowrap">Ventas</button>
+                    <button onclick="showSubTab('postventa', 'ajustes')"   data-sub="ajustes"   class="sub-tab px-4 py-2 rounded-lg text-sm font-semibold text-gray-500 transition-colors whitespace-nowrap">Ajustes del bot</button>
                     <button onclick="showSubTab('postventa', 'prompts')"   data-sub="prompts"   class="sub-tab px-4 py-2 rounded-lg text-sm font-semibold text-gray-500 transition-colors whitespace-nowrap">Instrucciones</button>
                     <button onclick="showSubTab('postventa', 'docs')"      data-sub="docs"      class="sub-tab px-4 py-2 rounded-lg text-sm font-semibold text-gray-500 transition-colors whitespace-nowrap">Documentos</button>
                     <button onclick="showSubTab('postventa', 'reclamos')"  data-sub="reclamos"  class="sub-tab px-4 py-2 rounded-lg text-sm font-semibold text-gray-500 transition-colors whitespace-nowrap">Reclamos</button>
-                    <button onclick="showSubTab('postventa', 'ajustes')"   data-sub="ajustes"   class="sub-tab px-4 py-2 rounded-lg text-sm font-semibold text-gray-500 transition-colors whitespace-nowrap">Ajustes del bot</button>
+                    <button onclick="showSubTab('postventa', 'ventas')"    data-sub="ventas"    class="sub-tab px-4 py-2 rounded-lg text-sm font-semibold text-gray-500 transition-colors whitespace-nowrap">Ventas</button>
                 </div>
 
                 <!-- Sub-pestañas Informes -->
@@ -2367,7 +2367,7 @@ style="border-color:#fd5101; border-top-color:transparent"></div>
     // ── Panel navigation (tabs principales + sub-pestañas) ──────────
     const PANEL_MAP = {
         'preventa':  { 'ajustes': 'panel-pv-ajustes', 'instrucciones': 'panel-pv-instrucciones', 'saludos': 'panel-pv-saludos', 'docs': 'panel-pv-docs' },
-        'postventa': { 'ventas': 'panel-postventa-ventas', 'ajustes': 'panel-postventa-ajustes', 'prompts': 'panel-postventa-prompts', 'docs': 'panel-postventa-docs', 'reclamos': 'panel-reclamos' },
+        'postventa': { 'ajustes': 'panel-postventa-ajustes', 'prompts': 'panel-postventa-prompts', 'docs': 'panel-postventa-docs', 'reclamos': 'panel-reclamos', 'ventas': 'panel-postventa-ventas' },
         'informes':  { 'preventa': 'panel-informes-preventa', 'postventa': 'panel-informes-postventa' }
     };
     const TAB_TITLES = {
