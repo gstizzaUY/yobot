@@ -197,7 +197,7 @@ class LandingController < ApplicationController
     pvia  = params[:post_venta_ia] || {}
     attrs['config']['post_venta_ia'] = {
       'enabled' => pvia[:enabled] == '1',
-      'model'   => %w[gpt-4o-mini gpt-4o].include?(pvia[:model].to_s) ? pvia[:model].to_s : 'gpt-4o-mini',
+      'model'   => 'gpt-4o-mini',
       'delay'   => {
         'enabled' => pvia[:delay_enabled] == '1',
         'seconds' => pvia[:delay_seconds].to_i.clamp(0, 900)

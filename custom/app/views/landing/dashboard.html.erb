@@ -969,12 +969,19 @@
                                 ['mediosPago',        'Medios de Pago',         'Métodos de pago aceptados y cuotas.'],
                                 ['otros',             'Otros',                  'Información adicional o instrucciones especiales.'],
                             ].each do |field, label, hint| %>
-                                <div class="px-4 sm:px-6 py-5">
-                                    <label class="block text-xs font-bold text-gray-500 mb-1 uppercase tracking-widest"><%= label %></label>
-                                    <p class="text-[15px] text-gray-400 mb-2"><%= hint %></p>
-                                    <textarea name="prompts[<%= field %>]" rows="3"
-                                        class="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus-brand text-[15px] leading-relaxed resize-none transition hover:border-gray-300"><%= @prompts[field] %></textarea>
-                                </div>
+                                <details class="group">
+                                    <summary class="px-4 sm:px-6 py-4 flex items-center justify-between gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden hover:bg-gray-50 dark:hover:bg-[#21242c] transition-colors">
+                                        <div>
+                                            <p class="block text-xs font-bold text-gray-500 mb-1 uppercase tracking-widest"><%= label %></p>
+                                            <p class="text-[14px] text-gray-400"><%= hint %></p>
+                                        </div>
+                                        <svg class="w-4 h-4 text-gray-400 flex-shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+                                    </summary>
+                                    <div class="px-4 sm:px-6 pb-5">
+                                        <textarea name="prompts[<%= field %>]" rows="8"
+                                            class="w-full p-4 bg-white dark:bg-[#21242c] border-2 border-gray-200 dark:border-gray-700 rounded-xl focus-brand text-[15px] leading-relaxed resize-y transition hover:border-gray-300 dark:hover:border-gray-500 shadow-sm text-gray-800 dark:text-gray-100"><%= @prompts[field] %></textarea>
+                                    </div>
+                                </details>
                             <% end %>
                         </div>
                     </div>
@@ -1001,17 +1008,20 @@
                                 ['pickup',      '🏬 Retiro en local/punto',     'El comprador retira en tu domicilio o punto acordado.',       '⚫ Sin logística ML'],
                                 ['custom',      '🔧 Envío personalizado',       'Tarifas y operativa propias del vendedor.',                   '⚪ Sin estándar ML'],
                             ].each do |key, label, hint, badge| %>
-                                <div class="px-4 sm:px-6 py-5">
-                                    <div class="flex items-start justify-between gap-2 mb-1 flex-wrap">
+                                <details class="group">
+                                    <summary class="px-4 sm:px-6 py-4 flex items-center justify-between gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden hover:bg-gray-50 dark:hover:bg-[#21242c] transition-colors">
                                         <div>
-                                            <label class="block text-xs font-bold text-gray-600 uppercase tracking-widest"><%= label %></label>
+                                            <p class="block text-xs font-bold text-gray-600 uppercase tracking-widest"><%= label %></p>
                                             <p class="text-[13px] text-gray-400 mt-0.5"><%= hint %> <span class="text-[11px] text-gray-300"><%= badge %></span></p>
                                         </div>
+                                        <svg class="w-4 h-4 text-gray-400 flex-shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+                                    </summary>
+                                    <div class="px-4 sm:px-6 pb-5">
+                                        <textarea name="shipping_instructions[<%= key %>]" rows="6"
+                                            placeholder="Dejar vacío para usar el prompt de Envíos como fallback…"
+                                            class="w-full p-4 bg-white dark:bg-[#21242c] border-2 border-gray-200 dark:border-gray-700 rounded-xl focus-brand text-[15px] leading-relaxed resize-y transition hover:border-gray-300 dark:hover:border-gray-500 shadow-sm text-gray-800 dark:text-gray-100"><%= @shipping_instructions[key] %></textarea>
                                     </div>
-                                    <textarea name="shipping_instructions[<%= key %>]" rows="2"
-                                        placeholder="Dejar vacío para usar el prompt de Envíos como fallback…"
-                                        class="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus-brand text-[15px] leading-relaxed resize-none transition hover:border-gray-300"><%= @shipping_instructions[key] %></textarea>
-                                </div>
+                                </details>
                             <% end %>
                         </div>
                     </div>
@@ -1362,28 +1372,6 @@ style="border-color:#fd5101; border-top-color:transparent"></div>
                             </div>
                         </div>
 
-                        <div class="px-4 sm:px-6 py-5">
-                            <label class="block text-xs font-bold text-gray-500 mb-1 uppercase tracking-widest">Modelo OpenAI</label>
-                            <p class="text-[13px] text-gray-400 mb-3">
-                                <code class="text-xs bg-gray-100 px-1 py-0.5 rounded">gpt-4o-mini</code> es más rápido y económico.
-                                <code class="text-xs bg-gray-100 px-1 py-0.5 rounded">gpt-4o</code> da respuestas de mayor calidad para consultas complejas.
-                            </p>
-                            <div class="flex gap-4">
-                                <label class="flex items-center gap-2 cursor-pointer">
-                                    <input type="radio" name="post_venta_ia[model]" value="gpt-4o-mini"
-                                           <%= (@pv_ia['model'] || 'gpt-4o-mini') == 'gpt-4o-mini' ? 'checked' : '' %>
-                                           class="accent-[#fd5101]">
-                                    <span class="text-sm text-gray-700 font-medium">gpt-4o-mini <span class="text-xs text-gray-400">(recomendado)</span></span>
-                                </label>
-                                <label class="flex items-center gap-2 cursor-pointer">
-                                    <input type="radio" name="post_venta_ia[model]" value="gpt-4o"
-                                           <%= @pv_ia['model'] == 'gpt-4o' ? 'checked' : '' %>
-                                           class="accent-[#fd5101]">
-                                    <span class="text-sm text-gray-700 font-medium">gpt-4o</span>
-                                </label>
-                            </div>
-                        </div>
-
                         <!-- Delay de respuesta post-venta (sincronizado desde Yobot) -->
                         <div class="border-t border-gray-50 dark:border-gray-800 px-4 sm:px-6 py-4 flex items-center gap-4 flex-wrap">
                             <label class="flex items-center gap-2 cursor-pointer">
@@ -1410,40 +1398,50 @@ style="border-color:#fd5101; border-top-color:transparent"></div>
                 <!-- ─── Panel: Prompts (Post-venta) ─── -->
                 <div id="panel-postventa-prompts" class="main-content hidden">
 
-                    <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-                        <div class="px-4 sm:px-6 py-5 border-b border-gray-50">
-                            <label class="block text-xs font-bold text-gray-500 mb-1 uppercase tracking-widest">Tono e identidad del agente</label>
-                            <p class="text-[13px] text-gray-400 mb-2">Describe cómo debe hablar el agente. Aplica a todas las ramas. Ej: <em>"Usar usted, tono formal, no usar emojis."</em></p>
-                            <textarea name="post_venta_ia[prompts][tono]" rows="2"
-                                placeholder="Cercano, profesional y empático. Tuteá al cliente. Mensajes de 2-4 oraciones, máximo 1 emoji. No menciones que sos una IA. Nunca inventes datos."
-                                class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus-brand text-[14px] leading-relaxed resize-none transition hover:border-gray-300"><%= @pv_ia.dig('prompts', 'tono') %></textarea>
-                        </div>
+                    <div class="bg-white dark:bg-[#1c1e22] rounded-2xl border border-gray-100 dark:border-[#2d3139] overflow-hidden">
+                        <details class="group border-b border-gray-100 dark:border-[#2d3139]">
+                            <summary class="px-4 sm:px-6 py-5 flex items-start justify-between gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden hover:bg-gray-50 dark:hover:bg-[#21242c] transition-colors">
+                                <div>
+                                    <p class="block text-xs font-bold text-gray-500 mb-1 uppercase tracking-widest">Tono e identidad del agente</p>
+                                    <p class="text-[13px] text-gray-400">Describe cómo debe hablar el agente. Aplica a todas las ramas. Ej: <em>"Usar usted, tono formal, no usar emojis."</em></p>
+                                </div>
+                                <svg class="w-4 h-4 text-gray-400 flex-shrink-0 mt-0.5 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+                            </summary>
+                            <div class="px-4 sm:px-6 pb-5">
+                                <textarea name="post_venta_ia[prompts][tono]" rows="8"
+                                    placeholder="Cercano, profesional y empático. Tuteá al cliente. Mensajes de 2-4 oraciones, máximo 1 emoji. No menciones que sos una IA. Nunca inventes datos."
+                                    class="w-full p-4 bg-white dark:bg-[#21242c] border-2 border-gray-200 dark:border-gray-700 rounded-xl focus-brand text-[14px] leading-relaxed resize-y transition hover:border-gray-300 dark:hover:border-gray-500 shadow-sm text-gray-800 dark:text-gray-100"><%= @pv_ia.dig('prompts', 'tono') %></textarea>
+                            </div>
+                        </details>
 
-                        <div class="px-4 sm:px-6 py-5 space-y-5">
+                        <div class="px-4 sm:px-6 py-5 space-y-4">
                             <p class="text-xs font-bold text-gray-500 uppercase tracking-widest">Comportamiento por tipo de consulta</p>
 
                             <!-- Logística -->
-                            <div class="rounded-xl border border-gray-100 overflow-hidden">
-                                <div class="px-4 py-3 intent-head-blue flex items-center justify-between">
-                                    <div class="flex items-center gap-2">
+                            <details class="group rounded-xl border border-gray-100 dark:border-[#2d3139] overflow-hidden">
+                                <summary class="px-4 py-3 intent-head-blue flex items-center justify-between gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                                    <div class="flex items-center gap-2 min-w-0">
                                         <span class="text-base">🚚</span>
                                         <span class="font-semibold text-gray-800 text-sm">Logística</span>
                                         <span class="text-[12px] text-gray-400">tracking, envío, demoras</span>
                                     </div>
-                                    <label class="relative inline-flex items-center cursor-pointer">
-                                        <input type="checkbox" name="post_venta_ia[logistica][enabled]" value="1"
-                                               <%= @pv_ia.dig('logistica', 'enabled') != false ? 'checked' : '' %>
-                                               class="sr-only peer"
-                                               onchange="document.getElementById('pv-logistica-prompt').classList.toggle('hidden', !this.checked)">
-                                        <div class="w-10 h-5 bg-gray-200 rounded-full peer peer-checked:bg-[#fd5101] after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5 after:shadow-sm"></div>
-                                    </label>
-                                </div>
-                                <div id="pv-logistica-prompt" class="px-4 py-3 <%= @pv_ia.dig('logistica', 'enabled') == false ? 'hidden' : '' %>">
-                                    <label class="block text-xs text-gray-500 mb-1">Instrucciones adicionales para respuestas de envío</label>
-                                    <textarea name="post_venta_ia[prompts][logistica]" rows="2"
+                                    <div class="flex items-center gap-2 flex-shrink-0">
+                                        <label class="relative inline-flex items-center cursor-pointer" onclick="event.stopPropagation()">
+                                            <input type="checkbox" name="post_venta_ia[logistica][enabled]" value="1"
+                                                   <%= @pv_ia.dig('logistica', 'enabled') != false ? 'checked' : '' %>
+                                                   class="sr-only peer"
+                                                   onchange="document.getElementById('pv-logistica-prompt').classList.toggle('hidden', !this.checked)">
+                                            <div class="w-10 h-5 bg-gray-200 rounded-full peer peer-checked:bg-[#fd5101] after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5 after:shadow-sm"></div>
+                                        </label>
+                                        <svg class="w-4 h-4 text-gray-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+                                    </div>
+                                </summary>
+                                <div id="pv-logistica-prompt" class="px-4 py-4 <%= @pv_ia.dig('logistica', 'enabled') == false ? 'hidden' : '' %>">
+                                    <label class="block text-xs text-gray-500 dark:text-gray-400 mb-2">Instrucciones adicionales para respuestas de envío</label>
+                                    <textarea name="post_venta_ia[prompts][logistica]" rows="8"
                                         placeholder="Respondé con el estado real del envío (estado + tracking + fecha estimada del contexto). Si piden una fecha anterior a la estimada, explicá que no se puede garantizar y que vas a avisar ante cualquier novedad."
-                                        class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus-brand text-[13px] resize-none transition hover:border-gray-300"><%= @pv_ia.dig('prompts', 'logistica') %></textarea>
-                                    <label class="flex items-center gap-2.5 cursor-pointer mt-2">
+                                        class="w-full p-4 bg-white dark:bg-[#21242c] border-2 border-gray-200 dark:border-gray-700 rounded-xl focus-brand text-[14px] leading-relaxed resize-y transition hover:border-gray-300 dark:hover:border-gray-500 shadow-sm text-gray-800 dark:text-gray-100"><%= @pv_ia.dig('prompts', 'logistica') %></textarea>
+                                    <label class="flex items-center gap-2.5 cursor-pointer mt-3">
                                         <input type="checkbox" name="post_venta_ia[logistica][fallback_to_human]" value="1"
                                                <%= @pv_ia.dig('logistica', 'fallback_to_human') != false ? 'checked' : '' %>
                                                class="w-4 h-4 rounded accent-[#fd5101]">
@@ -1456,97 +1454,151 @@ style="border-color:#fd5101; border-top-color:transparent"></div>
                                         <span class="text-xs text-gray-600 dark:text-gray-300">Sincronizar mensajes enviados desde Mercado Libre</span>
                                     </label>
                                 </div>
-                            </div>
+                            </details>
 
                             <!-- Soporte -->
-                            <div class="rounded-xl border border-gray-100 overflow-hidden">
-                                <div class="px-4 py-3 intent-head-purple flex items-center justify-between">
-                                    <div class="flex items-center gap-2">
+                            <details class="group rounded-xl border border-gray-100 dark:border-[#2d3139] overflow-hidden">
+                                <summary class="px-4 py-3 intent-head-purple flex items-center justify-between gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                                    <div class="flex items-center gap-2 min-w-0">
                                         <span class="text-base">🔧</span>
                                         <span class="font-semibold text-gray-800 text-sm">Soporte técnico</span>
                                         <span class="text-[12px] text-gray-400">instrucciones, compatibilidad</span>
                                     </div>
-                                    <label class="relative inline-flex items-center cursor-pointer">
-                                        <input type="checkbox" name="post_venta_ia[soporte][enabled]" value="1"
-                                               <%= @pv_ia.dig('soporte', 'enabled') != false ? 'checked' : '' %>
-                                               class="sr-only peer"
-                                               onchange="document.getElementById('pv-soporte-fields').classList.toggle('hidden', !this.checked)">
-                                        <div class="w-10 h-5 bg-gray-200 rounded-full peer peer-checked:bg-[#fd5101] after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5 after:shadow-sm"></div>
-                                    </label>
-                                </div>
-                                <div id="pv-soporte-fields" class="px-4 py-3 space-y-3 <%= @pv_ia.dig('soporte', 'enabled') == false ? 'hidden' : '' %>">
+                                    <div class="flex items-center gap-2 flex-shrink-0">
+                                        <label class="relative inline-flex items-center cursor-pointer" onclick="event.stopPropagation()">
+                                            <input type="checkbox" name="post_venta_ia[soporte][enabled]" value="1"
+                                                   <%= @pv_ia.dig('soporte', 'enabled') != false ? 'checked' : '' %>
+                                                   class="sr-only peer"
+                                                   onchange="document.getElementById('pv-soporte-fields').classList.toggle('hidden', !this.checked)">
+                                            <div class="w-10 h-5 bg-gray-200 rounded-full peer peer-checked:bg-[#fd5101] after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5 after:shadow-sm"></div>
+                                        </label>
+                                        <svg class="w-4 h-4 text-gray-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+                                    </div>
+                                </summary>
+                                <div id="pv-soporte-fields" class="px-4 py-4 space-y-3 <%= @pv_ia.dig('soporte', 'enabled') == false ? 'hidden' : '' %>">
                                     <div>
-                                        <label class="block text-xs text-gray-500 mb-1">Instrucciones adicionales para soporte</label>
-                                        <textarea name="post_venta_ia[prompts][soporte]" rows="2"
+                                        <label class="block text-xs text-gray-500 dark:text-gray-400 mb-2">Instrucciones adicionales para soporte</label>
+                                        <textarea name="post_venta_ia[prompts][soporte]" rows="8"
                                             placeholder="Para consultas de uso, armado, cuidado o especificaciones, usá los atributos y la descripción del PRODUCTO del contexto. Si es un problema (falla, pieza faltante, daño), pedí los detalles y ofrecé la garantía del vendedor o la derivación a un especialista."
-                                            class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus-brand text-[13px] resize-none transition hover:border-gray-300"><%= @pv_ia.dig('prompts', 'soporte') %></textarea>
+                                            class="w-full p-4 bg-white dark:bg-[#21242c] border-2 border-gray-200 dark:border-gray-700 rounded-xl focus-brand text-[14px] leading-relaxed resize-y transition hover:border-gray-300 dark:hover:border-gray-500 shadow-sm text-gray-800 dark:text-gray-100"><%= @pv_ia.dig('prompts', 'soporte') %></textarea>
                                     </div>
                                     <label class="flex items-center gap-2.5 cursor-pointer">
                                         <input type="checkbox" name="post_venta_ia[soporte][fallback_to_human]" value="1"
                                                <%= @pv_ia.dig('soporte', 'fallback_to_human') != false ? 'checked' : '' %>
                                                class="w-4 h-4 rounded accent-[#fd5101]">
-                                        <span class="text-[13px] text-gray-700">Si la IA no encuentra solución, asignar automáticamente a agente humano (<code class="text-xs bg-gray-100 px-1 rounded">atencion-humana</code>)</span>
+                                        <span class="text-[13px] text-gray-700 dark:text-gray-300">Si la IA no encuentra solución, asignar automáticamente a agente humano (<code class="text-xs bg-gray-100 dark:bg-gray-800 px-1 rounded">atencion-humana</code>)</span>
                                     </label>
                                 </div>
-                            </div>
+                            </details>
 
                             <!-- Reclamo -->
-                            <div class="rounded-xl border border-gray-100 overflow-hidden">
-                                <div class="px-4 py-3 intent-head-red flex items-center">
+                            <details class="group rounded-xl border border-gray-100 dark:border-[#2d3139] overflow-hidden">
+                                <summary class="px-4 py-3 intent-head-red flex items-center justify-between gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                                     <div class="flex items-center gap-2">
                                         <span class="text-base">⚠️</span>
                                         <span class="font-semibold text-gray-800 text-sm">Reclamo</span>
                                         <span class="text-[12px] text-gray-400">daño, devolución, queja — siempre escala a humano</span>
                                     </div>
-                                </div>
-                                <div class="px-4 py-3 space-y-3">
+                                    <svg class="w-4 h-4 text-gray-400 flex-shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+                                </summary>
+                                <div class="px-4 py-4 space-y-3">
                                     <label class="flex items-center gap-2.5 cursor-pointer">
                                         <input type="checkbox" name="post_venta_ia[reclamo][notify_customer]" value="1"
                                                <%= @pv_ia.dig('reclamo', 'notify_customer') ? 'checked' : '' %>
                                                class="w-4 h-4 rounded accent-[#fd5101]"
                                                onchange="document.getElementById('pv-escalacion-prompt').classList.toggle('hidden', !this.checked)">
-                                        <span class="text-[13px] text-gray-700">Avisar al comprador que un especialista lo va a atender</span>
+                                        <span class="text-[13px] text-gray-700 dark:text-gray-300">Avisar al comprador que un especialista lo va a atender</span>
                                     </label>
                                     <div id="pv-escalacion-prompt" class="<%= @pv_ia.dig('reclamo', 'notify_customer') ? '' : 'hidden' %>">
-                                        <label class="block text-xs text-gray-500 mb-1">Mensaje visible al cliente al escalar</label>
-                                        <textarea name="post_venta_ia[prompts][escalacion]" rows="2"
+                                        <label class="block text-xs text-gray-500 dark:text-gray-400 mb-2">Mensaje visible al cliente al escalar</label>
+                                        <textarea name="post_venta_ia[prompts][escalacion]" rows="4"
                                             placeholder="Lamentamos el inconveniente. Un especialista de nuestro equipo se va a comunicar con vos a la brevedad."
-                                            class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus-brand text-[13px] resize-none transition hover:border-gray-300"><%= @pv_ia.dig('prompts', 'escalacion') %></textarea>
+                                            class="w-full p-4 bg-white dark:bg-[#21242c] border-2 border-gray-200 dark:border-gray-700 rounded-xl focus-brand text-[14px] leading-relaxed resize-y transition hover:border-gray-300 dark:hover:border-gray-500 shadow-sm text-gray-800 dark:text-gray-100"><%= @pv_ia.dig('prompts', 'escalacion') %></textarea>
                                     </div>
                                 </div>
-                            </div>
+                            </details>
+
+                            <!-- Facturación: comportamiento informativo -->
+                            <details open class="group rounded-xl border border-gray-100 dark:border-[#2d3139] overflow-hidden">
+                                <summary class="px-4 py-3 intent-head-green flex items-center justify-between gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <span class="text-base">🧾</span>
+                                        <span class="font-semibold text-gray-800 text-sm">Facturación</span>
+                                        <span class="text-[12px] text-gray-400">factura, comprobante, datos fiscales</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 flex-shrink-0">
+                                        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-brand/10 text-brand">Automático</span>
+                                        <svg class="w-4 h-4 text-gray-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+                                    </div>
+                                </summary>
+                                <div class="px-4 py-4 space-y-3">
+                                    <p class="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed">
+                                        Cuando el comprador solicita una factura o comprobante, la IA deriva la conversación a Post-Venta. No responde al comprador ni confirma que la factura haya sido emitida o registrada.
+                                    </p>
+                                    <div class="grid gap-2 sm:grid-cols-2">
+                                        <div class="rounded-lg bg-gray-50 dark:bg-[#21242c] border border-gray-100 dark:border-[#2d3139] px-3 py-3">
+                                            <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wide mb-2">Qué hace la IA</p>
+                                            <ul class="space-y-1.5 text-[12px] text-gray-600 dark:text-gray-300">
+                                                <li class="flex gap-2"><span class="text-brand font-bold">1.</span><span>Detecta pedidos de factura, comprobante, CUIT, DNI, razón social o condición fiscal.</span></li>
+                                                <li class="flex gap-2"><span class="text-brand font-bold">2.</span><span>Consulta los datos fiscales disponibles en Mercado Libre. Si no puede obtenerlos, lo deja asentado en la derivación.</span></li>
+                                                <li class="flex gap-2"><span class="text-brand font-bold">3.</span><span>No promete plazos ni afirma que la factura fue solicitada, registrada o emitida.</span></li>
+                                            </ul>
+                                        </div>
+                                        <div class="rounded-lg bg-gray-50 dark:bg-[#21242c] border border-gray-100 dark:border-[#2d3139] px-3 py-3">
+                                            <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wide mb-2">Qué recibe Post-Venta</p>
+                                            <ul class="space-y-1.5 text-[12px] text-gray-600 dark:text-gray-300">
+                                                <li class="flex gap-2"><span class="text-brand font-bold">•</span><span>Una nota privada con el pedido, el mensaje del comprador y los datos fiscales consultados.</span></li>
+                                                <li class="flex gap-2"><span class="text-brand font-bold">•</span><span>La etiqueta <code class="text-[11px] bg-gray-100 dark:bg-gray-800 px-1 rounded">atencion-humana</code>, el equipo Post-Venta y la persona <code class="text-[11px] bg-gray-100 dark:bg-gray-800 px-1 rounded">usuario-reply</code>.</span></li>
+                                                <li class="flex gap-2"><span class="text-brand font-bold">•</span><span>La conversación queda en atención humana hasta que un representante la resuelva.</span></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="rounded-lg border border-brand/20 bg-brand/5 px-3 py-3">
+                                        <p class="text-[12px] text-gray-600 dark:text-gray-300">
+                                            <span class="font-semibold text-gray-800 dark:text-gray-100">Al resolver la conversación:</span>
+                                            se libera la etiqueta <code class="text-[11px] bg-white/70 dark:bg-gray-800 px-1 rounded">atencion-humana</code> y la IA puede volver a intervenir. Si el comprador vuelve a pedir facturación, se genera una nueva derivación a Post-Venta.
+                                        </p>
+                                    </div>
+                                    <p class="text-[11px] text-gray-400">
+                                        Este comportamiento es automático para las cuentas con Post-Venta IA habilitado y no requiere configuración adicional.
+                                    </p>
+                                </div>
+                            </details>
 
                             <!-- Cierre -->
-                            <div class="rounded-xl border border-gray-100 overflow-hidden">
-                                <div class="px-4 py-3 intent-head-green flex items-center justify-between">
-                                    <div class="flex items-center gap-2">
+                            <details class="group rounded-xl border border-gray-100 dark:border-[#2d3139] overflow-hidden">
+                                <summary class="px-4 py-3 intent-head-green flex items-center justify-between gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                                    <div class="flex items-center gap-2 min-w-0">
                                         <span class="text-base">✅</span>
                                         <span class="font-semibold text-gray-800 text-sm">Cierre</span>
                                         <span class="text-[12px] text-gray-400">agradecimiento, todo bien, despedida</span>
                                     </div>
-                                    <label class="relative inline-flex items-center cursor-pointer">
-                                        <input type="checkbox" name="post_venta_ia[cierre][enabled]" value="1"
-                                               <%= @pv_ia.dig('cierre', 'enabled') != false ? 'checked' : '' %>
-                                               class="sr-only peer"
-                                               onchange="document.getElementById('pv-cierre-fields').classList.toggle('hidden', !this.checked)">
-                                        <div class="w-10 h-5 bg-gray-200 rounded-full peer peer-checked:bg-[#fd5101] after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5 after:shadow-sm"></div>
-                                    </label>
-                                </div>
-                                <div id="pv-cierre-fields" class="px-4 py-3 space-y-3 <%= @pv_ia.dig('cierre', 'enabled') == false ? 'hidden' : '' %>">
+                                    <div class="flex items-center gap-2 flex-shrink-0">
+                                        <label class="relative inline-flex items-center cursor-pointer" onclick="event.stopPropagation()">
+                                            <input type="checkbox" name="post_venta_ia[cierre][enabled]" value="1"
+                                                   <%= @pv_ia.dig('cierre', 'enabled') != false ? 'checked' : '' %>
+                                                   class="sr-only peer"
+                                                   onchange="document.getElementById('pv-cierre-fields').classList.toggle('hidden', !this.checked)">
+                                            <div class="w-10 h-5 bg-gray-200 rounded-full peer peer-checked:bg-[#fd5101] after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5 after:shadow-sm"></div>
+                                        </label>
+                                        <svg class="w-4 h-4 text-gray-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+                                    </div>
+                                </summary>
+                                <div id="pv-cierre-fields" class="px-4 py-4 space-y-3 <%= @pv_ia.dig('cierre', 'enabled') == false ? 'hidden' : '' %>">
                                     <div>
-                                        <label class="block text-xs text-gray-500 mb-1">Instrucciones para el mensaje de despedida</label>
-                                        <textarea name="post_venta_ia[prompts][cierre]" rows="2"
+                                        <label class="block text-xs text-gray-500 dark:text-gray-400 mb-2">Instrucciones para el mensaje de despedida</label>
+                                        <textarea name="post_venta_ia[prompts][cierre]" rows="8"
                                             placeholder="Agradecé la compra, deseá un buen descanso con el producto y dejá la puerta abierta para futuras consultas."
-                                            class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus-brand text-[13px] resize-none transition hover:border-gray-300"><%= @pv_ia.dig('prompts', 'cierre') %></textarea>
+                                            class="w-full p-4 bg-white dark:bg-[#21242c] border-2 border-gray-200 dark:border-gray-700 rounded-xl focus-brand text-[14px] leading-relaxed resize-y transition hover:border-gray-300 dark:hover:border-gray-500 shadow-sm text-gray-800 dark:text-gray-100"><%= @pv_ia.dig('prompts', 'cierre') %></textarea>
                                     </div>
                                     <label class="flex items-center gap-2.5 cursor-pointer">
                                         <input type="checkbox" name="post_venta_ia[cierre][auto_resolve]" value="1"
                                                <%= @pv_ia.dig('cierre', 'auto_resolve') != false ? 'checked' : '' %>
                                                class="w-4 h-4 rounded accent-[#fd5101]">
-                                        <span class="text-[13px] text-gray-700">Resolver conversación automáticamente al detectar cierre</span>
+                                        <span class="text-[13px] text-gray-700 dark:text-gray-300">Resolver conversación automáticamente al detectar cierre</span>
                                     </label>
                                 </div>
-                            </div>
+                            </details>
                         </div>
                     </div>
 
@@ -2722,7 +2774,12 @@ style="border-color:#fd5101; border-top-color:transparent"></div>
         showPanel('panel-pv-instrucciones');
         setTimeout(() => {
             const el = document.querySelector('textarea[name="prompts[saludoGeneral]"]');
-            if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus(); }
+            if (el) {
+                const section = el.closest('details');
+                if (section) section.open = true;
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.focus();
+            }
         }, 100);
     }
 
