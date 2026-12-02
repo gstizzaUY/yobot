@@ -19,6 +19,9 @@
         class="px-4 py-2 rounded-xl text-sm font-bold border border-[#ffd0b8] text-[#fd5101] hover:bg-[#fff4ef] transition">
         Sincronizar
     </button>
+    <%= link_to 'Exportar CSV', reply_ai_products_export_path,
+        class: "px-4 py-2 rounded-xl text-sm font-bold border border-[#ffd0b8] text-[#fd5101] hover:bg-[#fff4ef] transition",
+        title: 'Exportar todas las publicaciones con su estado RAG de post-venta' %>
     <% if @q.present? %>
         <a href="<%= reply_ai_dashboard_path(tab: tab_param) %>"
             class="text-xs text-gray-400 hover:text-gray-600">Limpiar</a>
