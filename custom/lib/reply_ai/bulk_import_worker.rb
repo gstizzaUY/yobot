@@ -1,3 +1,7 @@
+require 'fileutils'
+require 'net/http'
+require 'uri'
+
 module ReplyAi
   class BulkImportWorker
     include Sidekiq::Worker
@@ -12,7 +16,8 @@ module ReplyAi
     def perform(account_id, file_path, item_id_col, content_cols, mode)
       account = Account.find_by(id: account_id)
       return Rails.logger.warn("BulkImportWorker: account #{account_id} no encontrada") unless account
-      return Rails.logger.warn("BulkImportWorker: archivo no encontrado #{file_path}") unless File.exist?(file_path.to_s)
+
+      file_path = ensure_file_available(file_path)
 
       model_class = mode == 'pv' ? ReplyAiPvDocument : ReplyAiDocument
       webhook_url = if mode == 'pv'
@@ -52,10 +57,11 @@ module ReplyAi
           source:       'bulk_import'
         )
 
-        if mode == 'pv'
-          RestClient.post(webhook_url, { doc_id: doc.id, doc_type: 'pv' }.to_json, { content_type: :json }) rescue nil
-        else
-          RestClient.post(webhook_url, { doc_id: doc.id }.to_json, { content_type: :json }) rescue nil
+        begin
+          payload = mode == 'pv' ? { doc_id: doc.id, doc_type: 'pv' } : { doc_id: doc.id }
+          RestClient.post(webhook_url, payload.to_json, { content_type: :json })
+        rescue StandardError => e
+          Rails.logger.error "BulkImportWorker: embedding doc=#{doc.id} mode=#{mode} #{e.class}: #{e.message}"
         end
 
         imported += 1
@@ -67,6 +73,49 @@ module ReplyAi
     end
 
     private
+
+    # El archivo se escribe en el contenedor de la app. En producción el worker
+    # corre en otro contenedor, así que si no ve la ruta la pide a la app.
+    def ensure_file_available(file_path)
+      path = file_path.to_s
+      return path if File.exist?(path)
+
+      token = File.basename(path, '.*')
+      raise "BulkImportWorker: token de archivo inválido #{token.inspect}" unless token.match?(/\A[0-9a-f]{32}\z/)
+
+      content = fetch_file_from_app(token)
+      FileUtils.mkdir_p(File.dirname(path))
+      File.binwrite(path, content)
+      Rails.logger.info("BulkImportWorker: archivo #{token} descargado desde la app")
+      path
+    end
+
+    def fetch_file_from_app(token)
+      uri = URI.join(internal_app_base, "api/internal/bulk-import/#{token}/file")
+      request = Net::HTTP::Get.new(uri)
+      request['x-internal-secret'] = internal_api_secret
+
+      http = Net::HTTP.new(uri.host, uri.port)
+      http.use_ssl = uri.scheme == 'https'
+      http.open_timeout = 10
+      http.read_timeout = 60
+      response = http.start { |connection| connection.request(request) }
+
+      raise "BulkImportWorker: no se pudo obtener el archivo desde la app (HTTP #{response.code})" unless response.is_a?(Net::HTTPSuccess)
+
+      response.body
+    end
+
+    def internal_app_base
+      base = ENV['INTERNAL_BASE_URL'].presence&.sub(%r{/$}, '')
+      base = nil if Rails.env.production? && base == 'http://localhost:3000'
+      base ||= Rails.env.production? ? 'http://yobot_cw_yobot-app:3000' : 'http://localhost:3000'
+      "#{base}/"
+    end
+
+    def internal_api_secret
+      ENV['INTERNAL_API_SECRET'].presence || 'reply_ai_internal_2026'
+    end
 
     def parse_file(path)
       ext = File.extname(path).downcase

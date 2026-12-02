@@ -47,6 +47,7 @@ Rails.application.routes.prepend do
   # Importación masiva desde Excel/CSV
   post   '/dashboard/bulk-import/preview' => 'landing#bulk_import_preview',  as: :bulk_import_preview
   post   '/dashboard/bulk-import'         => 'landing#bulk_import',           as: :bulk_import
+  get    '/api/internal/bulk-import/:token/file' => 'landing#bulk_import_file'
   post   '/dashboard/bridge-sync-config'  => 'landing#bridge_sync_config',     as: :bridge_sync_config
   # Migración RAG desde Yobot (Supabase) — perfil MIGRADO (2026-08-08)
   post   '/dashboard/migrate-rag-pre'     => 'landing#migrate_rag_pre',  as: :migrate_rag_pre
