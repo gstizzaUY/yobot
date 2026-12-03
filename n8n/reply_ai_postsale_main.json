@@ -2397,7 +2397,7 @@
         "sendBody": true,
         "contentType": "raw",
         "rawContentType": "application/json",
-        "body": "={{ JSON.stringify({ account_id: $('get_account_details').first().json.chatwoot_account_id, conversation_id: $('get_or_create_conversation').first().json.id }) }}",
+        "body": "={{ JSON.stringify({ account_id: $('get_account_details').first().json.chatwoot_account_id, conversation_id: $('get_or_create_conversation').first().json.id, simulation: $('Execute Workflow Trigger').first().json.body.simulation === true }) }}",
         "options": {}
       },
       "id": "6d2f0d4a-2f6f-4f4e-9f0e-8b1a7c3d5e20",
@@ -2426,7 +2426,7 @@
         "sendBody": true,
         "contentType": "raw",
         "rawContentType": "application/json",
-        "body": "={{ JSON.stringify({ account_id: $('get_account_details').first().json.chatwoot_account_id, conversation_id: $('get_or_create_conversation').first().json.id }) }}",
+        "body": "={{ JSON.stringify({ account_id: $('get_account_details').first().json.chatwoot_account_id, conversation_id: $('get_or_create_conversation').first().json.id, simulation: $('Execute Workflow Trigger').first().json.body.simulation === true }) }}",
         "options": {}
       },
       "id": "6d2f0d4a-2f6f-4f4e-9f0e-8b1a7c3d5e21",

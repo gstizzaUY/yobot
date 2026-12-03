@@ -1746,6 +1746,8 @@ class LandingController < ApplicationController
   # Sincroniza los mensajes enviados desde Mercado Libre y los refleja en Reply.
   # Lo usan n8n (auth interna) y el panel de venta (sesión del usuario).
   def sync_postsale_ml_messages
+    return render json: { ok: true, skipped: true, simulation: true } if ActiveModel::Type::Boolean.new.cast(params[:simulation])
+
     conversation = resolve_postsale_ml_conversation
     return render json: { error: 'Conversación no encontrada' }, status: :not_found unless conversation
 
@@ -1756,6 +1758,8 @@ class LandingController < ApplicationController
   # Revalida antes del envío si hubo una respuesta humana posterior a la última
   # consulta del comprador. Cancelar no deriva ni cambia la conversación.
   def check_postsale_human_reply
+    return render json: { cancel: false, reason: 'simulation' } if ActiveModel::Type::Boolean.new.cast(params[:simulation])
+
     conversation = resolve_postsale_ml_conversation
     return render json: { error: 'Conversación no encontrada' }, status: :not_found unless conversation
 
