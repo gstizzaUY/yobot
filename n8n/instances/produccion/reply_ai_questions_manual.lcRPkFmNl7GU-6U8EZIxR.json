@@ -1,0 +1,482 @@
+{
+  "name": "reply_ai_questions_manual",
+  "active": true,
+  "id": "lcRPkFmNl7GU-6U8EZIxR",
+  "nodes": [
+    {
+      "id": "ae343f5f-6bac-4fe2-813e-d17cb14ae2e3",
+      "name": "chatwoot_outbound",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "4a26f4e3-6b9d-483b-b071-d0a5dc5ac441",
+      "parameters": {
+        "path": "4a26f4e3-6b9d-483b-b071-d0a5dc5ac441",
+        "options": {},
+        "httpMethod": "POST",
+        "responseData": "allEntries",
+        "responseMode": "lastNode"
+      },
+      "typeVersion": 2.1
+    },
+    {
+      "id": "51f6c2fe-1e7d-4ab9-bdd9-1f82f7549c32",
+      "name": "Filter",
+      "type": "n8n-nodes-base.filter",
+      "position": [
+        208,
+        0
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a2a4e22e-06c4-430b-aaef-3b89dc92377c",
+              "operator": {
+                "name": "filter.operator.equals",
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.body.event }}",
+              "rightValue": "message_created"
+            },
+            {
+              "id": "2d1e3b14-17ee-40a4-8f4a-f73f7d9ed73a",
+              "operator": {
+                "name": "filter.operator.equals",
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.body.message_type }}",
+              "rightValue": "outgoing"
+            },
+            {
+              "id": "1a3fbf2c-8881-4b6a-afed-9ee793453f3b",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.body.private }}",
+              "rightValue": ""
+            },
+            {
+              "id": "267bac72-74c1-4bc8-9658-e3774a431523",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.body.inbox.name }}",
+              "rightValue": "Pre-venta (MercadoLibre)"
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.3
+    },
+    {
+      "id": "bed6f282-dff6-4300-bbbe-3dfbf4c41a0c",
+      "name": "mercadolibre_post_answer",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const __ra_helpers = this.helpers;\nconst __ra_toBuf = (b) => {\n  if (Buffer.isBuffer(b)) return b;\n  if (b && typeof b === 'object' && b.type === 'Buffer' && Array.isArray(b.data)) return Buffer.from(b.data);\n  if (typeof b === 'string') return Buffer.from(b);\n  if (b && typeof b === 'object') return Buffer.from(JSON.stringify(b));\n  return Buffer.from(String(b));\n};\nconst __ra_toText = (b) => __ra_toBuf(b).toString('utf8');\nconst fetch = (url, opts = {}) => (async () => {\n  try {\n    const res = await __ra_helpers.httpRequest({\n      method: (opts.method || 'GET').toUpperCase(),\n      url,\n      headers: opts.headers || {},\n      body: opts.body,\n      json: false,\n      encoding: 'arraybuffer',\n      returnFullResponse: true\n    });\n    return {\n      ok: res.statusCode >= 200 && res.statusCode < 300,\n      status: res.statusCode,\n      json: async () => { const t = __ra_toText(res.body); try { return JSON.parse(t); } catch (e) { return t; } },\n      text: async () => __ra_toText(res.body),\n      arrayBuffer: async () => __ra_toBuf(res.body)\n    };\n  } catch (e) {\n    return { ok: false, status: e.status || e.statusCode || 0, json: async () => ({}), text: async () => String(e.message || ''), arrayBuffer: async () => Buffer.alloc(0) };\n  }\n})();\n\n\n\nconst account = $('get_question_details').first().json;\nconst isBridge = account.status === 'bridge' && account.bridge_enabled === true;\nif ($env.REPLY_RECEIVE_ONLY === 'true' && account.receive_only === 'true') return { receive_only: true, text: text, skipped: true };\nconst questionId = $json.question_id;\nconst text = $('chatwoot_outbound').item.json.body.content;\nif (isBridge) {\n  if (!$env.BRIDGE_SECRET || !$env.YOBOT_BRIDGE_URL) throw new Error('Bridge: BRIDGE_SECRET/YOBOT_BRIDGE_URL no configurados en n8n');\n  const body = JSON.stringify({ ml_user_id: String(account.ml_user_id), question_id: questionId, answer_text: text });\n  const signature = (await (await fetch('http://rails:3000/bridge/sign', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json', 'X-Bridge-Secret': $env.BRIDGE_SECRET },\n  body: JSON.stringify({ body })\n})).json()).signature;\n  const res = await fetch($env.YOBOT_BRIDGE_URL + '/api/bridge/send-answer', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + $env.BRIDGE_SECRET, 'X-Bridge-Signature': signature }, body: body });\n  if (!res.ok) throw new Error('Bridge send-answer: ' + res.status);\n  return await res.json();\n}\nconst res = await fetch('https://api.mercadolibre.com/answers', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + account.access_token }, body: JSON.stringify({ question_id: questionId, text: text }) });\nif (!res.ok) throw new Error('ML answer: ' + res.status);\nreturn await res.json();"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "6883e7de-f8a9-49a9-a0f4-9e0ffee4b417",
+      "name": "get_question_details",
+      "type": "n8n-nodes-base.postgres",
+      "position": [
+        416,
+        0
+      ],
+      "parameters": {
+        "query": "SELECT q.question_id, c.access_token, c.ml_user_id, c.status, c.bridge_enabled,\n       (SELECT a.custom_attributes->>'receive_only' FROM accounts a WHERE a.id = c.account_id) AS receive_only \nFROM meli_questions q\nJOIN meli_credentials c ON c.account_id = q.account_id\nWHERE q.cw_conversation_id = {{ parseInt($json.body.conversation.id) }} AND q.status != 'completed'",
+        "options": {},
+        "operation": "executeQuery"
+      },
+      "credentials": {
+        "postgres": {
+          "id": "3sMbSrK2N5Vz3Xew",
+          "name": "Postgres chatwoot_development"
+        }
+      },
+      "typeVersion": 2.6,
+      "alwaysOutputData": false
+    },
+    {
+      "id": "fe22f77f-ec03-4c5b-b048-1174c36389bc",
+      "name": "chatwoot_remove_manual_label",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        896,
+        0
+      ],
+      "parameters": {
+        "url": "=https://w1206-app.site/api/v1/accounts/{{ $('chatwoot_outbound').item.json.body.account.id }}/conversations/{{ $('chatwoot_outbound').item.json.body.conversation.id }}/labels",
+        "method": "POST",
+        "options": {},
+        "jsonBody": "{\n  \"labels\": []\n}",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "api_access_token",
+              "value": "TSL8r4ctWYzXJF9fiAS1Z8RV"
+            }
+          ]
+        }
+      },
+      "typeVersion": 4.4
+    },
+    {
+      "id": "4d347f11-a1ea-44d9-b1d1-f3b022feff29",
+      "name": "update_question_details_db",
+      "type": "n8n-nodes-base.postgres",
+      "position": [
+        1328,
+        0
+      ],
+      "parameters": {
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "meli_questions"
+        },
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "columns": {
+          "value": {
+            "status": "completed",
+            "question_id": "={{ $('chatwoot_outbound').item.json.body.conversation.contact_inbox.source_id }}",
+            "cw_conversation_id": "={{ $('chatwoot_outbound').item.json.body.conversation.id }}"
+          },
+          "schema": [
+            {
+              "id": "question_id",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": true,
+              "displayName": "question_id",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "account_id",
+              "type": "number",
+              "display": true,
+              "removed": true,
+              "required": true,
+              "displayName": "account_id",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cw_conversation_id",
+              "type": "number",
+              "display": true,
+              "required": false,
+              "displayName": "cw_conversation_id",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "status",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "type": "dateTime",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "created_at",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "question_id"
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {},
+        "operation": "update"
+      },
+      "credentials": {
+        "postgres": {
+          "id": "3sMbSrK2N5Vz3Xew",
+          "name": "Postgres chatwoot_development"
+        }
+      },
+      "typeVersion": 2.6
+    },
+    {
+      "id": "8049c898-ec9f-414f-8661-1bb17695b9ab",
+      "name": "chatwoot_conversation_close",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1568,
+        0
+      ],
+      "parameters": {
+        "url": "=https://w1206-app.site/api/v1/accounts/{{ $('chatwoot_outbound').item.json.body.account.id }}/conversations/{{ $('chatwoot_outbound').item.json.body.conversation.id }}/toggle_status",
+        "method": "POST",
+        "options": {},
+        "jsonBody": "{\n  \"status\": \"resolved\"\n}",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "api_access_token",
+              "value": "TSL8r4ctWYzXJF9fiAS1Z8RV"
+            }
+          ]
+        }
+      },
+      "typeVersion": 4.4
+    },
+    {
+      "id": "b4313429-d6a6-4e2e-86c1-4c0643dfd594",
+      "name": "chatwoot_add_manual_answer_completed",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1104,
+        0
+      ],
+      "parameters": {
+        "url": "=https://w1206-app.site/api/v1/accounts/{{ $('chatwoot_outbound').item.json.body.account.id }}/conversations/{{ $('chatwoot_outbound').item.json.body.conversation.id }}/labels",
+        "method": "POST",
+        "options": {},
+        "jsonBody": "{\n  \"labels\": [\"respondida_manualmente\"]\n}",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "api_access_token",
+              "value": "TSL8r4ctWYzXJF9fiAS1Z8RV"
+            }
+          ]
+        }
+      },
+      "typeVersion": 4.4
+    },
+    {
+      "parameters": {
+        "jsCode": "const __ra_helpers = this.helpers;\nconst __ra_toBuf = (b) => {\n  if (Buffer.isBuffer(b)) return b;\n  if (b && typeof b === 'object' && b.type === 'Buffer' && Array.isArray(b.data)) return Buffer.from(b.data);\n  if (typeof b === 'string') return Buffer.from(b);\n  if (b && typeof b === 'object') return Buffer.from(JSON.stringify(b));\n  return Buffer.from(String(b));\n};\nconst __ra_toText = (b) => __ra_toBuf(b).toString('utf8');\nconst fetch = (url, opts = {}) => (async () => {\n  try {\n    const res = await __ra_helpers.httpRequest({\n      method: (opts.method || 'GET').toUpperCase(),\n      url,\n      headers: opts.headers || {},\n      body: opts.body,\n      json: false,\n      encoding: 'arraybuffer',\n      returnFullResponse: true\n    });\n    return {\n      ok: res.statusCode >= 200 && res.statusCode < 300,\n      status: res.statusCode,\n      json: async () => { const t = __ra_toText(res.body); try { return JSON.parse(t); } catch (e) { return t; } },\n      text: async () => __ra_toText(res.body),\n      arrayBuffer: async () => __ra_toBuf(res.body)\n    };\n  } catch (e) {\n    return { ok: false, status: e.status || e.statusCode || 0, json: async () => ({}), text: async () => String(e.message || ''), arrayBuffer: async () => Buffer.alloc(0) };\n  }\n})();\n\n\n\nconst body = $('chatwoot_outbound').first().json.body;\nconst sendRes = $('mercadolibre_post_answer').first().json;\n// Receive-only: no se envió a ML — no marcar delivered.\nif (sendRes?.skipped || sendRes?.receive_only) return sendRes;\nconst messageId = body.message?.id;\nif (!messageId) return sendRes;\ntry {\n  await fetch('http://rails:3000/api/bridge/message-status', {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', 'x-internal-secret': 'reply_ai_internal_2026' },\n    body: JSON.stringify({ account_id: body.account?.id, message_id: messageId, status: 'delivered' })\n  });\n} catch (e) {}\nreturn sendRes;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        784,
+        0
+      ],
+      "id": "1c38794e-9a9a-4948-8f2c-6c6b2ba8411e",
+      "name": "chatwoot_mark_delivered"
+    },
+    {
+      "parameters": {
+        "jsCode": "const __ra_helpers = this.helpers;\nconst __ra_toBuf = (b) => {\n  if (Buffer.isBuffer(b)) return b;\n  if (b && typeof b === 'object' && b.type === 'Buffer' && Array.isArray(b.data)) return Buffer.from(b.data);\n  if (typeof b === 'string') return Buffer.from(b);\n  if (b && typeof b === 'object') return Buffer.from(JSON.stringify(b));\n  return Buffer.from(String(b));\n};\nconst __ra_toText = (b) => __ra_toBuf(b).toString('utf8');\nconst fetch = (url, opts = {}) => (async () => {\n  try {\n    const res = await __ra_helpers.httpRequest({\n      method: (opts.method || 'GET').toUpperCase(),\n      url,\n      headers: opts.headers || {},\n      body: opts.body,\n      json: false,\n      encoding: 'arraybuffer',\n      returnFullResponse: true\n    });\n    return {\n      ok: res.statusCode >= 200 && res.statusCode < 300,\n      status: res.statusCode,\n      json: async () => { const t = __ra_toText(res.body); try { return JSON.parse(t); } catch (e) { return t; } },\n      text: async () => __ra_toText(res.body),\n      arrayBuffer: async () => __ra_toBuf(res.body)\n    };\n  } catch (e) {\n    return { ok: false, status: e.status || e.statusCode || 0, json: async () => ({}), text: async () => String(e.message || ''), arrayBuffer: async () => Buffer.alloc(0) };\n  }\n})();\n\n// A1 (2026-10-16): aprende la respuesta humana como documento RAG (nivel producto).\n// La respuesta ya se publico OK en MercadoLibre (nodo anterior). Si el guardado\n// falla, la cadena CONTINUA (cleanup) y la nota avisa que no se guardo.\nconst API = 'https://w1206-app.site';\nconst TOKEN = 'TSL8r4ctWYzXJF9fiAS1Z8RV';\n\ntry {\n  const body = $('chatwoot_outbound').first().json.body;\n  const accountId = body.account?.id;\n  const conv = body.conversation || {};\n  const answer = String(body.content || '').trim();\n  const itemId = String((conv.additional_attributes || {}).item_id || '').trim();\n\n  if (!itemId) return { ok: false, error: 'la conversacion no tiene item_id' };\n  if (!answer) return { ok: false, error: 'respuesta vacia' };\n\n  const msgsRes = await fetch(`${API}/api/v1/accounts/${accountId}/conversations/${conv.id}/messages`, {\n    headers: { api_access_token: TOKEN }\n  });\n  const msgs = (await msgsRes.json()).payload || [];\n  const question = String((msgs.find(m => m.message_type === 0 && !m.private && String(m.content || '').trim()) || {}).content || '').trim();\n\n  const saveRes = await fetch(`${API}/rag/human_answer`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', 'x-internal-secret': 'reply_ai_internal_2026' },\n    body: JSON.stringify({ account_id: accountId, reference_id: itemId, question, answer })\n  });\n  const save = await saveRes.json();\n  if (!saveRes.ok || !save || !save.ok) return { ok: false, error: `endpoint ${saveRes.status}: ${JSON.stringify(save)}` };\n\n  return { ok: true, doc_id: save.doc_id, item_id: itemId, question };\n} catch (e) {\n  return { ok: false, error: String(e.message || e) };\n}\n"
+      },
+      "id": "b7eaba3e-036e-47a3-85c0-637659406d40",
+      "name": "save_human_answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        840,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://w1206-app.site/api/v1/accounts/{{ $('chatwoot_outbound').item.json.body.account.id }}/conversations/{{ $('chatwoot_outbound').item.json.body.conversation.id }}/messages",
+        "method": "POST",
+        "options": {},
+        "sendBody": true,
+        "sendHeaders": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $('save_human_answer').item.json.ok ? '✓ Respuesta guardada en la base de conocimiento (producto ' + $('save_human_answer').item.json.item_id + '). La IA ya puede responder preguntas similares automáticamente.' : '⚠️ No se pudo guardar esta respuesta en la base de conocimiento (' + $('save_human_answer').item.json.error + ').' }}"
+            },
+            {
+              "name": "message_type",
+              "value": "outgoing"
+            },
+            {
+              "name": "private",
+              "value": "true"
+            }
+          ]
+        },
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "api_access_token",
+              "value": "TSL8r4ctWYzXJF9fiAS1Z8RV"
+            }
+          ]
+        }
+      },
+      "id": "df14f4d4-2e67-4cdd-be4e-a89a966426ca",
+      "name": "chatwoot_answer_saved_note",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1040,
+        208
+      ]
+    }
+  ],
+  "connections": {
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "get_question_details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "chatwoot_outbound": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_question_details": {
+      "main": [
+        [
+          {
+            "node": "mercadolibre_post_answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mercadolibre_post_answer": {
+      "main": [
+        [
+          {
+            "node": "save_human_answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update_question_details_db": {
+      "main": [
+        [
+          {
+            "node": "chatwoot_conversation_close",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "chatwoot_remove_manual_label": {
+      "main": [
+        [
+          {
+            "node": "chatwoot_add_manual_answer_completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "chatwoot_add_manual_answer_completed": {
+      "main": [
+        [
+          {
+            "node": "update_question_details_db",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "chatwoot_mark_delivered": {
+      "main": [
+        [
+          {
+            "node": "chatwoot_remove_manual_label",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "save_human_answer": {
+      "main": [
+        [
+          {
+            "node": "chatwoot_answer_saved_note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "chatwoot_answer_saved_note": {
+      "main": [
+        [
+          {
+            "node": "chatwoot_mark_delivered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}

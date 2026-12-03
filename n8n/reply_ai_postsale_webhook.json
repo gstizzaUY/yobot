@@ -1,7 +1,7 @@
 {
   "name": "reply_ai_postsale_webhook",
   "active": true,
-  "id": "aaaaaa01-0000-4000-8000-000000000005",
+  "id": "WyQp1RcHlM5KyJqz",
   "nodes": [
     {
       "parameters": {
@@ -23,9 +23,9 @@
       "parameters": {
         "workflowId": {
           "__rl": true,
-          "value": "ryXMiGxGs0CBpknCbzpFB",
+          "value": "Fe22nDQMPMOiSiEk",
           "mode": "list",
-          "cachedResultUrl": "/workflow/ryXMiGxGs0CBpknCbzpFB",
+          "cachedResultUrl": "/workflow/Fe22nDQMPMOiSiEk",
           "cachedResultName": "reply_ai_postsale_main"
         },
         "workflowInputs": {
@@ -68,7 +68,7 @@
   },
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate",
+    "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   }
 }

@@ -1,0 +1,84 @@
+{
+  "instance": "produccion",
+  "base_url": "https://n8nn.w1206-app.site",
+  "postsale_main_canonical_id": "Fe22nDQMPMOiSiEk",
+  "workflows": [
+    {
+      "id": "MClyYoLA6DHgznhr",
+      "name": "reply_ai_claims_outbound",
+      "file": "instances/produccion/reply_ai_claims_outbound.MClyYoLA6DHgznhr.json",
+      "active": true,
+      "updated_at": "2026-10-14T21:43:27.948Z"
+    },
+    {
+      "id": "pSXLNRAG3-_-PI9HDt94v",
+      "name": "reply_ai_embedding_generator",
+      "file": "instances/produccion/reply_ai_embedding_generator.pSXLNRAG3-_-PI9HDt94v.json",
+      "active": true,
+      "updated_at": "2026-03-03T14:57:04.065Z"
+    },
+    {
+      "id": "267yHu6ne62J8FZjiMlMc",
+      "name": "reply_ai_orders_main",
+      "file": "instances/produccion/reply_ai_orders_main.267yHu6ne62J8FZjiMlMc.json",
+      "active": true,
+      "updated_at": "2026-08-04T00:31:31.944Z"
+    },
+    {
+      "id": "Fe22nDQMPMOiSiEk",
+      "name": "reply_ai_postsale_main",
+      "file": "instances/produccion/reply_ai_postsale_main.Fe22nDQMPMOiSiEk.json",
+      "active": true,
+      "updated_at": "2026-12-01T21:36:57.238Z"
+    },
+    {
+      "id": "mkquso5lRF8JGsDY",
+      "name": "reply_ai_postsale_main",
+      "file": "instances/produccion/reply_ai_postsale_main.mkquso5lRF8JGsDY.json",
+      "active": false,
+      "updated_at": "2026-12-01T09:21:34.179Z"
+    },
+    {
+      "id": "ryXMiGxGs0CBpknCbzpFB",
+      "name": "reply_ai_postsale_main",
+      "file": "instances/produccion/reply_ai_postsale_main.ryXMiGxGs0CBpknCbzpFB.json",
+      "active": false,
+      "updated_at": "2026-11-30T18:10:49.558Z"
+    },
+    {
+      "id": "EOirkdbhNAvwul4I",
+      "name": "reply_ai_postsale_outbound",
+      "file": "instances/produccion/reply_ai_postsale_outbound.EOirkdbhNAvwul4I.json",
+      "active": true,
+      "updated_at": "2026-12-01T09:20:16.192Z"
+    },
+    {
+      "id": "WyQp1RcHlM5KyJqz",
+      "name": "reply_ai_postsale_webhook",
+      "file": "instances/produccion/reply_ai_postsale_webhook.WyQp1RcHlM5KyJqz.json",
+      "active": true,
+      "updated_at": "2026-12-01T21:54:11.231Z"
+    },
+    {
+      "id": "c91c2f34-183d-4cda-a703-3044cbe86ee5",
+      "name": "reply_ai_pv_embedding_generator",
+      "file": "instances/produccion/reply_ai_pv_embedding_generator.c91c2f34-183d-4cda-a703-3044cbe86ee5.json",
+      "active": true,
+      "updated_at": "2026-08-05T13:12:30.162Z"
+    },
+    {
+      "id": "pc5gBIyf0xgilQ44E786P",
+      "name": "reply_ai_questions_main",
+      "file": "instances/produccion/reply_ai_questions_main.pc5gBIyf0xgilQ44E786P.json",
+      "active": true,
+      "updated_at": "2026-12-03T18:25:20.500Z"
+    },
+    {
+      "id": "lcRPkFmNl7GU-6U8EZIxR",
+      "name": "reply_ai_questions_manual",
+      "file": "instances/produccion/reply_ai_questions_manual.lcRPkFmNl7GU-6U8EZIxR.json",
+      "active": true,
+      "updated_at": "2026-10-16T16:01:54.480Z"
+    }
+  ]
+}

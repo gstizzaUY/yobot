@@ -1,7 +1,7 @@
 {
   "name": "reply_ai_postsale_main",
   "active": true,
-  "id": "ryXMiGxGs0CBpknCbzpFB",
+  "id": "Fe22nDQMPMOiSiEk",
   "nodes": [
     {
       "parameters": {
@@ -11,8 +11,8 @@
       "name": "Execute Workflow Trigger",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "position": [
-        -41696,
-        -1440
+        -42304,
+        -1056
       ],
       "typeVersion": 1.1
     },
@@ -26,8 +26,8 @@
       "name": "get_account_details",
       "type": "n8n-nodes-base.postgres",
       "position": [
-        -41152,
-        -1120
+        -40960,
+        -1088
       ],
       "typeVersion": 2.6,
       "credentials": {
@@ -45,8 +45,8 @@
       "name": "get_message_details",
       "type": "n8n-nodes-base.code",
       "position": [
-        -40928,
-        -1568
+        -41728,
+        -1472
       ],
       "typeVersion": 2
     },
@@ -58,8 +58,8 @@
       "name": "normalize_message",
       "type": "n8n-nodes-base.code",
       "position": [
-        -40672,
-        -1568
+        -41456,
+        -1472
       ],
       "typeVersion": 2
     },
@@ -89,8 +89,8 @@
       "name": "is_incoming_from_buyer?",
       "type": "n8n-nodes-base.if",
       "position": [
-        -40432,
-        -1568
+        -41136,
+        -1472
       ],
       "typeVersion": 2.3
     },
@@ -105,8 +105,8 @@
       "name": "get_buyer_details",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -40160,
-        -1584
+        -40544,
+        -1488
       ],
       "typeVersion": 4.4,
       "credentials": {
@@ -134,8 +134,8 @@
       "name": "chatwoot_search_contact",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -39920,
-        -1584
+        -40304,
+        -1488
       ],
       "typeVersion": 4.4
     },
@@ -165,8 +165,8 @@
       "name": "contact_exists?",
       "type": "n8n-nodes-base.if",
       "position": [
-        -39696,
-        -1584
+        -39920,
+        -1488
       ],
       "typeVersion": 2.3
     },
@@ -200,14 +200,14 @@
     },
     {
       "parameters": {
-        "jsCode": "const acct = $('get_account_details').first().json;\nconst msg  = $('normalize_message').first().json;\nconst API  = 'https://w1206-app.site';\nconst TOKEN = 'TSL8r4ctWYzXJF9fiAS1Z8RV';\nconst packId    = String(msg.pack_id || msg.order_id || '');\nconst inboxId   = String(acct.meli_inbox_id);\nconst accountId = acct.chatwoot_account_id;\n\nconst prev = $input.first().json;\nconst contactId = prev.payload?.contact?.id\n                || prev.payload?.[0]?.id\n                || prev.id;\nif (!contactId) throw new Error('No contact_id: ' + JSON.stringify(prev));\n\nasync function apiGet(path) {\n  try {\n    const r = await this.helpers.httpRequest({\n      method: 'GET',\n      url: `${API}${path}`,\n      headers: { api_access_token: TOKEN },\n      returnFullResponse: false,\n    });\n    return r;\n  } catch (e) {\n    return null;\n  }\n}\n\nasync function apiPost(path, body) {\n  return await this.helpers.httpRequest({\n    method: 'POST',\n    url: `${API}${path}`,\n    headers: { api_access_token: TOKEN, 'Content-Type': 'application/json' },\n    body: JSON.stringify(body),\n  });\n}\n\nasync function apiPostSafe(path, body) {\n  try {\n    return await apiPost.call(this, path, body);\n  } catch (e) {\n    return null;\n  }\n}\n\n// Asignacion deterministica (A 2026-10-16): agente Reply (y equipo si faltara),\n// sin depender de quien este online. Best-effort: no rompe el flujo si falla.\nasync function ensureAssignment(conv) {\n  if (!conv || !conv.id) return;\n  const hasAgent = !!(conv.meta && conv.meta.assignee && conv.meta.assignee.id);\n  const hasTeam  = !!(conv.meta && conv.meta.team && conv.meta.team.id);\n  if (!hasAgent && acct.reply_agent_id) {\n    await apiPostSafe.call(this, `/api/v1/accounts/${accountId}/conversations/${conv.id}/assignments`, { assignee_id: Number(acct.reply_agent_id) });\n  }\n  if (!hasTeam && acct.meli_team_id) {\n    await apiPostSafe.call(this, `/api/v1/accounts/${accountId}/conversations/${conv.id}/assignments`, { team_id: Number(acct.meli_team_id) });\n  }\n}\n\nlet existing = null;\n\n// El search de contacto puede devolver un contacto duplicado (p. ej. el del bridge:\n// identifier ml_buyer_<id>) que NO tiene la conversación post-venta. La conversación\n// real puede existir bajo otro contacto con el mismo source_id (pack_id) del\n// contact_inbox. Se resuelve el contacto dueño por source_id y se reusa su conversación.\nasync function findBySourceId() {\n  if (!packId) return null;\n  const owner = await apiPostSafe.call(this, `/api/v1/accounts/${accountId}/contact_inboxes/filter`, {\n    inbox_id: Number(inboxId),\n    source_id: packId\n  });\n  if (!owner || !owner.id) return null;\n  const ownerData = await apiGet.call(this, `/api/v1/accounts/${accountId}/contacts/${owner.id}/conversations`);\n  const ownerConvs = ownerData?.payload || [];\n  return ownerConvs.find(c => {\n    const attrs = c.additional_attributes || {};\n    return (\n      String(c.inbox_id) === inboxId &&\n      (String(c.meta?.source_id) === packId ||\n       String(attrs.pack_id) === packId ||\n       String(attrs.order_id) === String(msg.order_id || ''))\n    );\n  }) || null;\n}\n\nconst data = await apiGet.call(this, `/api/v1/accounts/${accountId}/contacts/${contactId}/conversations`);\nconst convs = data?.payload || [];\nexisting = convs.find(c => {\n  const attrs = c.additional_attributes || {};\n  return (\n    String(c.inbox_id) === inboxId &&\n    (String(c.meta?.source_id) === packId ||\n     String(attrs.pack_id) === packId ||\n     String(attrs.order_id) === String(msg.order_id || ''))\n  );\n});\nif (!existing) {\n  existing = await findBySourceId();\n}\n\n// La conversación post-venta puede existir bajo otro contacto (p. ej. creada por\n// el setup manual del puente). La rescatamos por pack_id a nivel cuenta para no\n// duplicar ni chocar con el source_id único de contact_inboxes.\nconst reusedFromDb = existing ? null : (acct.existing_pv_conversation_id || null);\nif (reusedFromDb) {\n  const got = await apiGet.call(this, `/api/v1/accounts/${accountId}/conversations/${reusedFromDb}`);\n  if (got && got.id) {\n    if (got.status === 'resolved' || got.status === 'snoozed') {\n      await apiPost.call(this, `/api/v1/accounts/${accountId}/conversations/${got.id}/toggle_status`, { status: 'open' });\n    }\n    await ensureAssignment.call(this, got);\n    return { id: got.id, _reused: true, _from_db: true };\n  }\n}\n\nif (existing) {\n  if (existing.status === 'resolved' || existing.status === 'snoozed') {\n    await apiPost.call(this, `/api/v1/accounts/${accountId}/conversations/${existing.id}/toggle_status`, { status: 'open' });\n  }\n  await ensureAssignment.call(this, existing);\n  return { id: existing.id, _reused: true };\n}\n\nconst created = await apiPost.call(this, `/api/v1/accounts/${accountId}/conversations`, {\n  source_id:  packId,\n  contact_id: contactId,\n  inbox_id:   acct.meli_inbox_id,\n  team_id:    acct.meli_team_id,\n  status: 'open',\n  additional_attributes: {\n    type: 'post-venta',\n    order_id: String(msg.order_id || ''),\n    pack_id: packId\n  }\n});\nawait ensureAssignment.call(this, created);\nreturn { id: created.id, _reused: false };\n"
+        "jsCode": "const acct = $('get_account_details').first().json;\nconst msg  = $('normalize_message').first().json;\nconst API  = 'https://w1206-app.site';\nconst TOKEN = 'TSL8r4ctWYzXJF9fiAS1Z8RV';\nconst packId    = String(msg.pack_id || msg.order_id || '');\nconst inboxId   = String(acct.meli_inbox_id);\nconst accountId = acct.chatwoot_account_id;\n\nconst prev = $input.first().json;\nconst contactId = prev.payload?.contact?.id\n                || prev.payload?.[0]?.id\n                || prev.id;\nif (!contactId) throw new Error('No contact_id: ' + JSON.stringify(prev));\n\nasync function apiGet(path) {\n  try {\n    const r = await this.helpers.httpRequest({\n      method: 'GET',\n      url: `${API}${path}`,\n      headers: { api_access_token: TOKEN },\n      returnFullResponse: false,\n    });\n    return r;\n  } catch (e) {\n    return null;\n  }\n}\n\nasync function apiPost(path, body) {\n  return await this.helpers.httpRequest({\n    method: 'POST',\n    url: `${API}${path}`,\n    headers: { api_access_token: TOKEN, 'Content-Type': 'application/json' },\n    body: JSON.stringify(body),\n  });\n}\n\nasync function apiPostSafe(path, body) {\n  try {\n    return await apiPost.call(this, path, body);\n  } catch (e) {\n    return null;\n  }\n}\n\n// Asignacion deterministica (A 2026-10-16): agente Reply (y equipo si faltara),\n// sin depender de quien este online. Best-effort: no rompe el flujo si falla.\nasync function ensureAssignment(conv) {\n  if (!conv || !conv.id) return;\n  const hasAgent = !!(conv.meta && conv.meta.assignee && conv.meta.assignee.id);\n  const hasTeam  = !!(conv.meta && conv.meta.team && conv.meta.team.id);\n  if (!hasAgent && acct.reply_agent_id) {\n    await apiPostSafe.call(this, `/api/v1/accounts/${accountId}/conversations/${conv.id}/assignments`, { assignee_id: Number(acct.reply_agent_id) });\n  }\n  if (!hasTeam && acct.meli_team_id) {\n    await apiPostSafe.call(this, `/api/v1/accounts/${accountId}/conversations/${conv.id}/assignments`, { team_id: Number(acct.meli_team_id) });\n  }\n}\n\nlet existing = null;\n\n// El search de contacto puede devolver un contacto duplicado (p. ej. el del bridge:\n// identifier ml_buyer_<id>) que NO tiene la conversaci├│n post-venta. La conversaci├│n\n// real puede existir bajo otro contacto con el mismo source_id (pack_id) del\n// contact_inbox. Se resuelve el contacto due├▒o por source_id y se reusa su conversaci├│n.\nasync function findBySourceId() {\n  if (!packId) return null;\n  const owner = await apiPostSafe.call(this, `/api/v1/accounts/${accountId}/contact_inboxes/filter`, {\n    inbox_id: Number(inboxId),\n    source_id: packId\n  });\n  if (!owner || !owner.id) return null;\n  const ownerData = await apiGet.call(this, `/api/v1/accounts/${accountId}/contacts/${owner.id}/conversations`);\n  const ownerConvs = ownerData?.payload || [];\n  return ownerConvs.find(c => {\n    const attrs = c.additional_attributes || {};\n    return (\n      String(c.inbox_id) === inboxId &&\n      (String(c.meta?.source_id) === packId ||\n       String(attrs.pack_id) === packId ||\n       String(attrs.order_id) === String(msg.order_id || ''))\n    );\n  }) || null;\n}\n\nconst data = await apiGet.call(this, `/api/v1/accounts/${accountId}/contacts/${contactId}/conversations`);\nconst convs = data?.payload || [];\nexisting = convs.find(c => {\n  const attrs = c.additional_attributes || {};\n  return (\n    String(c.inbox_id) === inboxId &&\n    (String(c.meta?.source_id) === packId ||\n     String(attrs.pack_id) === packId ||\n     String(attrs.order_id) === String(msg.order_id || ''))\n  );\n});\nif (!existing) {\n  existing = await findBySourceId();\n}\n\n// La conversaci├│n post-venta puede existir bajo otro contacto (p. ej. creada por\n// el setup manual del puente). La rescatamos por pack_id a nivel cuenta para no\n// duplicar ni chocar con el source_id ├║nico de contact_inboxes.\nconst reusedFromDb = existing ? null : (acct.existing_pv_conversation_id || null);\nif (reusedFromDb) {\n  const got = await apiGet.call(this, `/api/v1/accounts/${accountId}/conversations/${reusedFromDb}`);\n  if (got && got.id) {\n    if (got.status === 'resolved' || got.status === 'snoozed') {\n      await apiPost.call(this, `/api/v1/accounts/${accountId}/conversations/${got.id}/toggle_status`, { status: 'open' });\n    }\n    await ensureAssignment.call(this, got);\n    return { id: got.id, _reused: true, _from_db: true };\n  }\n}\n\nif (existing) {\n  if (existing.status === 'resolved' || existing.status === 'snoozed') {\n    await apiPost.call(this, `/api/v1/accounts/${accountId}/conversations/${existing.id}/toggle_status`, { status: 'open' });\n  }\n  await ensureAssignment.call(this, existing);\n  return { id: existing.id, _reused: true };\n}\n\nconst created = await apiPost.call(this, `/api/v1/accounts/${accountId}/conversations`, {\n  source_id:  packId,\n  contact_id: contactId,\n  inbox_id:   acct.meli_inbox_id,\n  team_id:    acct.meli_team_id,\n  status: 'open',\n  additional_attributes: {\n    type: 'post-venta',\n    order_id: String(msg.order_id || ''),\n    pack_id: packId\n  }\n});\nawait ensureAssignment.call(this, created);\nreturn { id: created.id, _reused: false };\n"
       },
       "id": "e66eafe0-6d35-4562-9369-64273619debf",
       "name": "get_or_create_conversation",
       "type": "n8n-nodes-base.code",
       "position": [
         -39312,
-        -1424
+        -1360
       ],
       "typeVersion": 2
     },
@@ -342,14 +342,14 @@
     },
     {
       "parameters": {
-        "jsCode": "const __ra_helpers = this.helpers;\nconst __ra_toBuf = (b) => {\n  if (Buffer.isBuffer(b)) return b;\n  if (b && typeof b === 'object' && b.type === 'Buffer' && Array.isArray(b.data)) return Buffer.from(b.data);\n  if (typeof b === 'string') return Buffer.from(b);\n  if (b && typeof b === 'object') return Buffer.from(JSON.stringify(b));\n  return Buffer.from(String(b));\n};\nconst __ra_toText = (b) => __ra_toBuf(b).toString('utf8');\nconst fetch = (url, opts = {}) => (async () => {\n  try {\n    const res = await __ra_helpers.httpRequest({\n      method: (opts.method || 'GET').toUpperCase(),\n      url,\n      headers: opts.headers || {},\n      body: opts.body,\n      json: false,\n      encoding: 'arraybuffer',\n      returnFullResponse: true\n    });\n    return {\n      ok: res.statusCode >= 200 && res.statusCode < 300,\n      status: res.statusCode,\n      json: async () => { const t = __ra_toText(res.body); try { return JSON.parse(t); } catch (e) { return t; } },\n      text: async () => __ra_toText(res.body),\n      arrayBuffer: async () => __ra_toBuf(res.body)\n    };\n  } catch (e) {\n    return { ok: false, status: e.status || e.statusCode || 0, json: async () => ({}), text: async () => String(e.message || ''), arrayBuffer: async () => Buffer.alloc(0) };\n  }\n})();\n\n\n\nfunction getSafe(n) { try { return $(n).first().json; } catch(e) { return {}; } }\n\nasync function safeFetch(url, headers) {\n  try {\n    const r = await fetch(url, { method: 'GET', headers });\n    if (!r.ok) return null;\n    return await r.json();\n  } catch(e) { return null; }\n}\n\nconst account     = getSafe('get_account_details');\nconst msgDetails  = getSafe('normalize_message');\nconst ragResult   = getSafe('rag_search');\nconst convDetails = getSafe('get_or_create_conversation');\nconst token       = account.access_token;\n\nconst orderId = msgDetails.order_id;\nlet order    = null;\nlet shipment = null;\n\nif (account.bridge_enabled === true) {\n  const triggerBody = $('Execute Workflow Trigger').first().json.body;\n  order = triggerBody.order || null;\n  shipment = triggerBody.shipment || null;\n} else if (orderId && token) {\n  let orderIds = [String(orderId)];\n  const pack = await safeFetch(\n    `https://api.mercadolibre.com/packs/${orderId}`,\n    { Authorization: `Bearer ${token}` }\n  );\n  if (pack && Array.isArray(pack.orders) && pack.orders.length) {\n    orderIds = pack.orders.map(o => String(o.id)).filter(Boolean);\n  }\n  const orders = [];\n  for (const oid of orderIds) {\n    const od = await safeFetch(\n      `https://api.mercadolibre.com/orders/${oid}`,\n      { Authorization: `Bearer ${token}` }\n    );\n    if (od) orders.push(od);\n  }\n  order = orders[0] || null;\n  if (order) order._all_items = orders.flatMap(o => o.order_items || []);\n  if (order?.shipping?.id) {\n    shipment = await safeFetch(\n      `https://api.mercadolibre.com/shipments/${order.shipping.id}`,\n      { Authorization: `Bearer ${token}` }\n    );\n  }\n}\n\n// Fetch últimos 8 mensajes para contexto de conversación\nconst histData = await safeFetch(\n  `https://w1206-app.site/api/v1/accounts/${account.chatwoot_account_id}/conversations/${convDetails.id}/messages`,\n  { api_access_token: 'TSL8r4ctWYzXJF9fiAS1Z8RV' }\n);\n// Solo mensajes reales (0=cliente, 1=vendedor): excluye actividad (2) y plantillas (3)\nconst histMsgs = (histData?.payload || []).filter(m => !m.private && m.content && (m.message_type === 0 || m.message_type === 1));\nconst messageDate = (m) => {\n  if (!m.created_at) return '';\n  const date = new Date(typeof m.created_at === 'number' ? m.created_at * 1000 : m.created_at);\n  return isNaN(date) ? '' : date.toISOString().slice(0, 16).replace('T', ' ');\n};\nconst history = histMsgs.slice(-20).map(m =>\n  `${messageDate(m) ? '[' + messageDate(m) + '] ' : ''}${m.message_type === 0 ? 'Cliente' : 'Vendedor'}: ${m.content}`\n).join('\\n');\n\nconst orderItems = order ? (order._all_items || order.order_items || []) : [];\nconst orderCtx = order\n  ? `ID: ${order.id} | Estado: ${order.status} | Total: ${order.currency_id} ${order.total_amount} | Productos: ${orderItems.map(i=>i.item?.title).filter(Boolean).join(', ') || '(sin títulos)'}`\n  : '(Sin datos de pedido)';\n\nconst shippingData = shipment || order?.shipping || null;\nconst logisticType = String(shippingData?.logistic_type || order?.shipping?.logistic_type || '').toLowerCase();\nconst shippingMode = String(shippingData?.mode || order?.shipping?.mode || '').toLowerCase();\nconst shippingTags = Array.isArray(shippingData?.tags)\n  ? shippingData.tags.map(tag => String(tag).toLowerCase())\n  : [];\nconst shippingMethod = String(\n  shippingData?.shipping_method?.name ||\n  shippingData?.shipping_method?.type ||\n  order?.shipping?.method?.name ||\n  order?.shipping?.method?.type ||\n  ''\n).toLowerCase();\n\nfunction shippingModality() {\n  if (logisticType === 'fulfillment') return 'Full';\n  if (logisticType === 'self_service' || shippingTags.includes('self_service_in') || shippingTags.includes('flex')) return 'Flex';\n  if (shippingMode === 'me2' || logisticType === 'cross_docking') return 'ME2';\n  if (shippingMode === 'me1' || logisticType === 'xd_drop_off' || logisticType === 'drop_off') return 'ME1';\n  if (shippingData?.local_pick_up === true || logisticType === 'not_specified' || shippingMode === 'not_specified') return 'Colecta/Retiro';\n  if (shippingMode === 'custom' || logisticType === 'custom') return 'Custom';\n  return 'No informada';\n}\n\nconst shipModality = shippingModality();\nconst shipDate = shipment\n  ? (shipment.shipping_option?.estimated_delivery_final?.date\n    || shipment.shipping_option?.estimated_delivery_time?.date\n    || shipment.estimated_delivery_final?.date\n    || shipment.estimated_delivery_time?.date\n    || shipment.estimated_handling_limit?.date\n    || 'N/A')\n  : 'N/A';\nconst shipmentStatus = shippingData?.status || order?.shipping?.status || '';\nconst shipmentSubstatus = shippingData?.substatus || order?.shipping?.substatus || '';\nconst shipmentTracking = shippingData?.tracking_number || order?.shipping?.tracking_number || '';\nconst shipmentLookupFailed = !shipment && Boolean(order?.shipping?.id);\nconst logisticsDataMissing = !shipmentStatus;\nconst shippingModalityAvailable = shipModality !== 'No informada';\n\nconst shipCtx = shippingData\n  ? `ID: ${shippingData.id || 'N/A'} | Modalidad: ${shipModality} | logistic_type: ${logisticType || 'N/A'} | mode: ${shippingMode || 'N/A'} | Método: ${shippingMethod || 'N/A'} | Estado: ${shipmentStatus || 'N/A'} | Subestado: ${shipmentSubstatus || 'N/A'} | Tracking: ${shipmentTracking || 'N/A'} | Fecha estimada de entrega: ${shipDate}`\n  : '(Sin datos de envío)';\n\n// Detalle del producto comprado: ML directo (item + description) con fallback al item de la orden\nconst orderItem = orderItems[0]?.item || {};\nconst firstItemId = orderItem.id || '';\nlet item = null;\nlet itemDesc = '';\nif (firstItemId && token) {\n  item = await safeFetch(\n    `https://api.mercadolibre.com/items/${firstItemId}`,\n    { Authorization: `Bearer ${token}` }\n  );\n  const desc = await safeFetch(\n    `https://api.mercadolibre.com/items/${firstItemId}/description`,\n    { Authorization: `Bearer ${token}` }\n  );\n  itemDesc = String(desc?.plain_text || desc?.text || '').slice(0, 400);\n}\nconst itemAttrs = (item?.attributes || [])\n  .filter(a => a && a.value_name)\n  .slice(0, 10)\n  .map(a => `${a.name || a.id}: ${a.value_name}`)\n  .join(' | ');\nconst variationAttrs = (orderItem.variation_attributes || [])\n  .filter(a => a && a.value_name)\n  .map(a => `${a.name || a.id}: ${a.value_name}`)\n  .join(' | ');\nconst productCtx = item\n  ? `Título: ${item.title || orderItem.title || '(sin título)'} | Condición: ${item.condition || orderItem.condition || 'N/A'} | Precio: ${item.currency_id || ''} ${item.price || ''}${variationAttrs ? ' | Variante comprada: ' + variationAttrs : ''}${itemAttrs ? ' | Atributos: ' + itemAttrs : ''}${item.warranty ? ' | Garantía: ' + item.warranty : ''}${itemDesc ? ' | Descripción: ' + itemDesc : ''}`\n  : (orderItem.title\n      ? `Título: ${orderItem.title} | Condición: ${orderItem.condition || 'N/A'}${variationAttrs ? ' | Variante comprada: ' + variationAttrs : ''}${orderItem.warranty ? ' | Garantía: ' + orderItem.warranty : ''}`\n      : '(Sin datos de producto)');\n\nconst buyerData = getSafe('get_buyer_details');\nconst buyerName = buyerData.nickname || '';\nconst buyerCity = buyerData.address?.city || '';\n\n// Registro de la interpretación del adjunto como nota privada (visible para agentes)\nconst attachmentCtx = getSafe('process_attachments').attachment_context || '';\nif (attachmentCtx) {\n  await fetch(\n    `https://w1206-app.site/api/v1/accounts/${account.chatwoot_account_id}/conversations/${convDetails.id}/messages`,\n    {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json', api_access_token: 'TSL8r4ctWYzXJF9fiAS1Z8RV' },\n      body: JSON.stringify({ content: `📎 Interpretación del adjunto (IA):\\n${attachmentCtx}`, message_type: 'outgoing', private: true })\n    }\n  );\n}\n\n// Bloque de contexto único: mismo contenido para clasificador y generadores\nconst contextBlock = [\n  `COMPRADOR: ${buyerName || '(sin nombre)'}${buyerCity ? ' — ' + buyerCity : ''}`,\n  `PEDIDO: ${orderCtx}`,\n  `PRODUCTO: ${productCtx}`,\n  `ENVÍO: ${shipCtx}`,\n  `ADJUNTO DEL CLIENTE: ${attachmentCtx || '(ninguno)'}`,\n  `INSTRUCCIONES DEL VENDEDOR: ${(account.prompts && account.prompts.otros) || '(ninguna)'}`,\n  `BASE DE CONOCIMIENTO:\\n${ragResult?.context || '(sin documentación)'}`,\n  `HISTORIAL:\\n${history || '(ninguno)'}`,\n].join('\\n\\n');\n\nreturn {\n  message:               msgDetails.text || '',\n  conversation_id:       convDetails.id,\n  account_id:            account.chatwoot_account_id,\n  ml_user_id:            $('Execute Workflow Trigger').first().json.body.user_id,\n  buyer_user_id:         String(msgDetails.from?.user_id || ''),\n  buyer_name:            buyerName,\n  buyer_city:            buyerCity,\n  product_context:       productCtx,\n  pack_id:               msgDetails.pack_id,\n  order_id: order?.id || msgDetails.order_id,\n  order_context:         orderCtx,\n  shipment_context:      shipCtx,\n  shipping_modality:     shipModality,\n  shipment_available:    Boolean(shippingData),\n  shipment_status_available: Boolean(shipmentStatus),\n  tracking_available:    Boolean(shipmentTracking),\n  eta_available:         shipDate !== 'N/A',\n  shipping_modality_available: shippingModalityAvailable,\n  shipment_lookup_failed: shipmentLookupFailed,\n  logistics_data_missing: logisticsDataMissing,\n  rag_context:           ragResult.context || '',\n  conversation_history:  history,\n  prompts:               account.prompts || {},\n  pv_ia:                 (() => { try { const r = account.pv_ia; return (typeof r === 'string') ? JSON.parse(r) : (r || {}); } catch(e) { return {}; } })(),\n  attachment_context:    attachmentCtx,\n  context_block:         contextBlock\n};\n"
+        "jsCode": "const __ra_helpers = this.helpers;\nconst __ra_toBuf = (b) => {\n  if (Buffer.isBuffer(b)) return b;\n  if (b && typeof b === 'object' && b.type === 'Buffer' && Array.isArray(b.data)) return Buffer.from(b.data);\n  if (typeof b === 'string') return Buffer.from(b);\n  if (b && typeof b === 'object') return Buffer.from(JSON.stringify(b));\n  return Buffer.from(String(b));\n};\nconst __ra_toText = (b) => __ra_toBuf(b).toString('utf8');\nconst fetch = (url, opts = {}) => (async () => {\n  try {\n    const res = await __ra_helpers.httpRequest({\n      method: (opts.method || 'GET').toUpperCase(),\n      url,\n      headers: opts.headers || {},\n      body: opts.body,\n      json: false,\n      encoding: 'arraybuffer',\n      returnFullResponse: true\n    });\n    return {\n      ok: res.statusCode >= 200 && res.statusCode < 300,\n      status: res.statusCode,\n      json: async () => { const t = __ra_toText(res.body); try { return JSON.parse(t); } catch (e) { return t; } },\n      text: async () => __ra_toText(res.body),\n      arrayBuffer: async () => __ra_toBuf(res.body)\n    };\n  } catch (e) {\n    return { ok: false, status: e.status || e.statusCode || 0, json: async () => ({}), text: async () => String(e.message || ''), arrayBuffer: async () => Buffer.alloc(0) };\n  }\n})();\n\n\n\nfunction getSafe(n) { try { return $(n).first().json; } catch(e) { return {}; } }\n\nasync function safeFetch(url, headers) {\n  try {\n    const r = await fetch(url, { method: 'GET', headers });\n    if (!r.ok) return null;\n    return await r.json();\n  } catch(e) { return null; }\n}\n\nconst account     = getSafe('get_account_details');\nconst msgDetails  = getSafe('normalize_message');\nconst ragResult   = getSafe('rag_search');\nconst convDetails = getSafe('get_or_create_conversation');\nconst token       = account.access_token;\n\nconst orderId = msgDetails.order_id;\nlet order    = null;\nlet shipment = null;\n\nif (account.bridge_enabled === true) {\n  const triggerBody = $('Execute Workflow Trigger').first().json.body;\n  order = triggerBody.order || null;\n  shipment = triggerBody.shipment || null;\n} else if (orderId && token) {\n  let orderIds = [String(orderId)];\n  const pack = await safeFetch(\n    `https://api.mercadolibre.com/packs/${orderId}`,\n    { Authorization: `Bearer ${token}` }\n  );\n  if (pack && Array.isArray(pack.orders) && pack.orders.length) {\n    orderIds = pack.orders.map(o => String(o.id)).filter(Boolean);\n  }\n  const orders = [];\n  for (const oid of orderIds) {\n    const od = await safeFetch(\n      `https://api.mercadolibre.com/orders/${oid}`,\n      { Authorization: `Bearer ${token}` }\n    );\n    if (od) orders.push(od);\n  }\n  order = orders[0] || null;\n  if (order) order._all_items = orders.flatMap(o => o.order_items || []);\n  if (order?.shipping?.id) {\n    shipment = await safeFetch(\n      `https://api.mercadolibre.com/shipments/${order.shipping.id}`,\n      { Authorization: `Bearer ${token}` }\n    );\n  }\n}\n\n// Fetch ├║ltimos 8 mensajes para contexto de conversaci├│n\nconst histData = await safeFetch(\n  `https://w1206-app.site/api/v1/accounts/${account.chatwoot_account_id}/conversations/${convDetails.id}/messages`,\n  { api_access_token: 'TSL8r4ctWYzXJF9fiAS1Z8RV' }\n);\n// Solo mensajes reales (0=cliente, 1=vendedor): excluye actividad (2) y plantillas (3)\nconst histMsgs = (histData?.payload || []).filter(m => !m.private && m.content && (m.message_type === 0 || m.message_type === 1));\nconst messageDate = (m) => {\n  if (!m.created_at) return '';\n  const date = new Date(typeof m.created_at === 'number' ? m.created_at * 1000 : m.created_at);\n  return isNaN(date) ? '' : date.toISOString().slice(0, 16).replace('T', ' ');\n};\nconst history = histMsgs.slice(-20).map(m =>\n  `${messageDate(m) ? '[' + messageDate(m) + '] ' : ''}${m.message_type === 0 ? 'Cliente' : 'Vendedor'}: ${m.content}`\n).join('\\n');\n\nconst orderItems = order ? (order._all_items || order.order_items || []) : [];\nconst orderCtx = order\n  ? `ID: ${order.id} | Estado: ${order.status} | Total: ${order.currency_id} ${order.total_amount} | Productos: ${orderItems.map(i=>i.item?.title).filter(Boolean).join(', ') || '(sin t├¡tulos)'}`\n  : '(Sin datos de pedido)';\n\n\n/*\nconst shipDate = shipment\n  ? (shipment.shipping_option?.estimated_delivery_final?.date\n    || shipment.shipping_option?.estimated_delivery_time?.date\n    || shipment.estimated_delivery_final?.date\n    || shipment.estimated_delivery_time?.date\n    || shipment.estimated_handling_limit?.date\n    || 'N/A')\n  : 'N/A';\nconst shipCtx = shipment\n  ? `ID: ${shipment.id} | Estado: ${shipment.status} | Tracking: ${shipment.tracking_number||'N/A'} | Fecha estimada de entrega: ${shipDate}`\n  : '(Sin datos de env├¡o)';\n*/ \n\nconst shippingData = shipment || order?.shipping || null;\nconst logisticType = String(shippingData?.logistic_type || order?.shipping?.logistic_type || '').toLowerCase();\nconst shippingMode = String(shippingData?.mode || order?.shipping?.mode || '').toLowerCase();\nconst shippingTags = Array.isArray(shippingData?.tags)\n  ? shippingData.tags.map(tag => String(tag).toLowerCase())\n  : [];\nconst shippingMethod = String(\n  shippingData?.shipping_method?.name ||\n  shippingData?.shipping_method?.type ||\n  order?.shipping?.method?.name ||\n  order?.shipping?.method?.type ||\n  ''\n).toLowerCase();\n\nfunction shippingModality() {\n  if (logisticType === 'fulfillment') return 'Full';\n  if (logisticType === 'self_service' || shippingTags.includes('self_service_in') || shippingTags.includes('flex')) return 'Flex';\n  if (shippingMode === 'me2' || logisticType === 'cross_docking') return 'ME2';\n  if (shippingMode === 'me1' || logisticType === 'xd_drop_off' || logisticType === 'drop_off') return 'ME1';\n  if (shippingData?.local_pick_up === true || logisticType === 'not_specified' || shippingMode === 'not_specified') return 'Colecta/Retiro';\n  if (shippingMode === 'custom' || logisticType === 'custom') return 'Custom';\n  return 'No informada';\n}\n\nconst shipModality = shippingModality();\nconst shipDate = shipment\n  ? (shipment.shipping_option?.estimated_delivery_final?.date\n    || shipment.shipping_option?.estimated_delivery_time?.date\n    || shipment.estimated_delivery_final?.date\n    || shipment.estimated_delivery_time?.date\n    || shipment.estimated_handling_limit?.date\n    || 'N/A')\n  : 'N/A';\n\n/*\nconst shipCtx = shippingData\n  ? `ID: ${shippingData.id || 'N/A'} | Modalidad: ${shipModality} | logistic_type: ${logisticType || 'N/A'} | mode: ${shippingMode || 'N/A'} | M├®todo: ${shippingMethod || 'N/A'} | Estado: ${shippingData.status || 'N/A'} | Subestado: ${shippingData.substatus || 'N/A'} | Tracking: ${shippingData.tracking_number || 'N/A'} | Fecha estimada de entrega: ${shipDate}`\n  : '(Sin datos de env├¡o)';\n*/\n\nconst shipmentStatus = shippingData?.status || order?.shipping?.status || '';\nconst shipmentSubstatus = shippingData?.substatus || order?.shipping?.substatus || '';\nconst shipmentTracking = shippingData?.tracking_number || order?.shipping?.tracking_number || '';\nconst shipmentLookupFailed = !shipment && Boolean(order?.shipping?.id);\nconst logisticsDataMissing = !shipmentStatus;\nconst shippingModalityAvailable = shipModality !== 'No informada';\n\nconst shipCtx = shippingData\n  ? `ID: ${shippingData.id || 'N/A'} | Modalidad: ${shipModality} | logistic_type: ${logisticType || 'N/A'} | mode: ${shippingMode || 'N/A'} | M├®todo: ${shippingMethod || 'N/A'} | Estado: ${shipmentStatus || 'N/A'} | Subestado: ${shipmentSubstatus || 'N/A'} | Tracking: ${shipmentTracking || 'N/A'} | Fecha estimada de entrega: ${shipDate}`\n  : '(Sin datos de env├¡o)';\n\n\n// Detalle del producto comprado: ML directo (item + description) con fallback al item de la orden\nconst orderItem = orderItems[0]?.item || {};\nconst firstItemId = orderItem.id || '';\nlet item = null;\nlet itemDesc = '';\nif (firstItemId && token) {\n  item = await safeFetch(\n    `https://api.mercadolibre.com/items/${firstItemId}`,\n    { Authorization: `Bearer ${token}` }\n  );\n  const desc = await safeFetch(\n    `https://api.mercadolibre.com/items/${firstItemId}/description`,\n    { Authorization: `Bearer ${token}` }\n  );\n  itemDesc = String(desc?.plain_text || desc?.text || '').slice(0, 400);\n}\nconst itemAttrs = (item?.attributes || [])\n  .filter(a => a && a.value_name)\n  .slice(0, 10)\n  .map(a => `${a.name || a.id}: ${a.value_name}`)\n  .join(' | ');\nconst variationAttrs = (orderItem.variation_attributes || [])\n  .filter(a => a && a.value_name)\n  .map(a => `${a.name || a.id}: ${a.value_name}`)\n  .join(' | ');\nconst productCtx = item\n  ? `T├¡tulo: ${item.title || orderItem.title || '(sin t├¡tulo)'} | Condici├│n: ${item.condition || orderItem.condition || 'N/A'} | Precio: ${item.currency_id || ''} ${item.price || ''}${variationAttrs ? ' | Variante comprada: ' + variationAttrs : ''}${itemAttrs ? ' | Atributos: ' + itemAttrs : ''}${item.warranty ? ' | Garant├¡a: ' + item.warranty : ''}${itemDesc ? ' | Descripci├│n: ' + itemDesc : ''}`\n  : (orderItem.title\n      ? `T├¡tulo: ${orderItem.title} | Condici├│n: ${orderItem.condition || 'N/A'}${variationAttrs ? ' | Variante comprada: ' + variationAttrs : ''}${orderItem.warranty ? ' | Garant├¡a: ' + orderItem.warranty : ''}`\n      : '(Sin datos de producto)');\n\nconst buyerData = getSafe('get_buyer_details');\nconst buyerName = buyerData.nickname || '';\nconst buyerCity = buyerData.address?.city || '';\n\n// Registro de la interpretaci├│n del adjunto como nota privada (visible para agentes)\nconst attachmentCtx = getSafe('process_attachments').attachment_context || '';\nif (attachmentCtx) {\n  await fetch(\n    `https://w1206-app.site/api/v1/accounts/${account.chatwoot_account_id}/conversations/${convDetails.id}/messages`,\n    {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json', api_access_token: 'TSL8r4ctWYzXJF9fiAS1Z8RV' },\n      body: JSON.stringify({ content: `­ƒôÄ Interpretaci├│n del adjunto (IA):\\n${attachmentCtx}`, message_type: 'outgoing', private: true })\n    }\n  );\n}\n\n// Bloque de contexto ├║nico: mismo contenido para clasificador y generadores\nconst contextBlock = [\n  `COMPRADOR: ${buyerName || '(sin nombre)'}${buyerCity ? ' ÔÇö ' + buyerCity : ''}`,\n  `PEDIDO: ${orderCtx}`,\n  `PRODUCTO: ${productCtx}`,\n  `ENV├ìO: ${shipCtx}`,\n  `ADJUNTO DEL CLIENTE: ${attachmentCtx || '(ninguno)'}`,\n  `INSTRUCCIONES DEL VENDEDOR: ${(account.prompts && account.prompts.otros) || '(ninguna)'}`,\n  `BASE DE CONOCIMIENTO:\\n${ragResult?.context || '(sin documentaci├│n)'}`,\n  `HISTORIAL:\\n${history || '(ninguno)'}`,\n].join('\\n\\n');\n\nreturn {\n  message:               msgDetails.text || '',\n  conversation_id:       convDetails.id,\n  account_id:            account.chatwoot_account_id,\n  ml_user_id:            $('Execute Workflow Trigger').first().json.body.user_id,\n  buyer_user_id:         String(msgDetails.from?.user_id || ''),\n  buyer_name:            buyerName,\n  buyer_city:            buyerCity,\n  product_context:       productCtx,\n  pack_id:               msgDetails.pack_id,\n  order_id: order?.id || msgDetails.order_id,\n  order_context:         orderCtx,\n  shipping_modality:     shipModality,\n  shipment_available:    Boolean(shippingData),\n  shipment_status_available: Boolean(shipmentStatus),\n  tracking_available:    Boolean(shipmentTracking),\n  eta_available:         shipDate !== 'N/A',\n  shipping_modality_available: shippingModalityAvailable,\n  shipment_lookup_failed: shipmentLookupFailed,\n  logistics_data_missing: logisticsDataMissing,\n  shipment_context:      shipCtx,\n  rag_context:           ragResult.context || '',\n  conversation_history:  history,\n  prompts:               account.prompts || {},\n  pv_ia:                 (() => { try { const r = account.pv_ia; return (typeof r === 'string') ? JSON.parse(r) : (r || {}); } catch(e) { return {}; } })(),\n  attachment_context:    attachmentCtx,\n  context_block:         contextBlock\n};\n"
       },
       "id": "2cd14ff4-8235-486e-970d-aa8961a29914",
       "name": "context_assembler",
       "type": "n8n-nodes-base.code",
       "position": [
         -38192,
-        -1440
+        -1616
       ],
       "typeVersion": 2
     },
@@ -389,7 +389,7 @@
         "sendBody": true,
         "contentType": "raw",
         "rawContentType": "application/json",
-        "body": "={{ JSON.stringify({\n  model: ($('context_assembler').item.json.pv_ia?.model || 'gpt-4o-mini'),\n  temperature: 0,\n  max_tokens: 10,\n  messages: [\n    {\n      role: 'system',\n      content: 'Clasificá el mensaje de un cliente en una conversación de e-commerce post-venta. Respondé ÚNICAMENTE con una sola palabra sin puntuación: saludo, logistica, soporte, reclamo, facturacion, o cierre.\\n- saludo: saludo, presentación, mensaje conversacional sin consulta específica (ej: hola, buenas noches, cómo estás, gracias sin cerrar)\\n- logistica: tracking, cuándo llega, demoras, dirección, estado del envío\\n- soporte: cómo usar el producto, compatibilidad, instrucciones, especificaciones técnicas\\n- reclamo: producto dañado, falta pieza, no funciona, devolución, reembolso, queja formal\\n- facturacion: factura, comprobante, CUIT, DNI, razón social, condición fiscal, datos de facturación, factura A/B\\n- cierre: conformidad explícita con la solución recibida, despedida clara después de resolver (ej: muchas gracias quedé conforme, listo todo solucionado)\\n- Si hay un adjunto (imagen/archivo) con un producto dañado, distinto al comprado o con un problema, clasificá soporte o reclamo (nunca saludo)'\n    },\n    {\n      role: 'user',\n      content: `CONTEXTO:\\n${$('context_assembler').item.json.context_block || '(sin contexto)'}\\n\\nMENSAJE ACTUAL: ${$('context_assembler').item.json.message}`\n    }\n  ]\n}) }}",
+        "body": "={{ JSON.stringify({\n  model: ($('context_assembler').item.json.pv_ia?.model || 'gpt-4o-mini'),\n  temperature: 0,\n  max_tokens: 10,\n  messages: [\n    {\n      role: 'system',\n      content: 'Clasific├í el mensaje de un cliente en una conversaci├│n de e-commerce post-venta. Respond├® ├ÜNICAMENTE con una sola palabra sin puntuaci├│n: saludo, logistica, soporte, reclamo, facturacion, o cierre.\\n- saludo: saludo, presentaci├│n, mensaje conversacional sin consulta espec├¡fica (ej: hola, buenas noches, c├│mo est├ís, gracias sin cerrar)\\n- logistica: tracking, cu├índo llega, demoras, direcci├│n, estado del env├¡o\\n- soporte: c├│mo usar el producto, compatibilidad, instrucciones, especificaciones t├®cnicas\\n- reclamo: producto da├▒ado, falta pieza, no funciona, devoluci├│n, reembolso, queja formal\\n- facturacion: factura, comprobante, CUIT, DNI, razón social, condición fiscal, datos de facturación, factura A/B\\n- cierre: conformidad expl├¡cita con la soluci├│n recibida, despedida clara despu├®s de resolver (ej: muchas gracias qued├® conforme, listo todo solucionado)\\n- Si hay un adjunto (imagen/archivo) con un producto da├▒ado, distinto al comprado o con un problema, clasific├í soporte o reclamo (nunca saludo)'\n    },\n    {\n      role: 'user',\n      content: `CONTEXTO:\\n${$('context_assembler').item.json.context_block || '(sin contexto)'}\\n\\nMENSAJE ACTUAL: ${$('context_assembler').item.json.message}`\n    }\n  ]\n}) }}",
         "options": {}
       },
       "id": "71d9f1c4-f4c5-47e3-b2c6-1d4fac470246",
@@ -574,15 +574,15 @@
         "sendBody": true,
         "contentType": "raw",
         "rawContentType": "application/json",
-        "body": "={{ JSON.stringify({\n  model: ($('context_assembler').item.json.pv_ia?.model || 'gpt-4o-mini'),\n  temperature: 0.7,\n  messages: [\n    {\n      role: 'system',\n      content: 'Sos un agente de post-venta experto y empático. Respondé SIEMPRE en el idioma del cliente. Dá información logística precisa basada en el contexto.\\nNo ofrezcas acciones que no podés ejecutar (no preguntes \"¿querés que consulte?\" ni prometas verificaciones ni avisos futuros). Si no tenés la info exacta, respondé exactamente: \"Voy a consultar el estado y te aviso a la brevedad.\" Nunca inventes fechas ni números de tracking.\\n\\n' + ($('context_assembler').item.json.context_block || '') + '\\n\\nTONO: ' + ($('context_assembler').item.json.pv_ia?.prompts?.tono || '') + '\\n\\nINSTRUCCIONES ADICIONALES LOGÍSTICA: ' + ($('context_assembler').item.json.pv_ia?.prompts?.logistica || '')\n    },\n    { 'role': 'user', 'content': $('context_assembler').item.json.message }\n  ]\n}) }}",
+        "body": "={{ JSON.stringify({\n  model: ($('context_assembler').item.json.pv_ia?.model || 'gpt-4o-mini'),\n  temperature: 0.7,\n  messages: [\n    {\n      role: 'system',\n      content: 'Sos un agente de post-venta experto y emp├ítico. Respond├® SIEMPRE en el idioma del cliente. D├í informaci├│n log├¡stica precisa basada en el contexto.\\nNo ofrezcas acciones que no pod├®s ejecutar (no preguntes \"┬┐quer├®s que consulte?\" ni prometas verificaciones ni avisos futuros). Si no ten├®s la info exacta, respond├® exactamente: \"Voy a consultar el estado y te aviso a la brevedad.\" Nunca inventes fechas ni n├║meros de tracking.\\n\\n' + ($('context_assembler').item.json.context_block || '') + '\\n\\nTONO: ' + ($('context_assembler').item.json.pv_ia?.prompts?.tono || '') + '\\n\\nINSTRUCCIONES ADICIONALES LOG├ìSTICA: ' + ($('context_assembler').item.json.pv_ia?.prompts?.logistica || '')\n    },\n    { 'role': 'user', 'content': $('context_assembler').item.json.message }\n  ]\n}) }}",
         "options": {}
       },
       "id": "ba776298-7ebd-4f6e-8712-912e3d45b372",
       "name": "generate_logistics_response",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -37216,
-        -1920
+        -36992,
+        -2144
       ],
       "typeVersion": 4.4,
       "credentials": {
@@ -600,8 +600,8 @@
       "name": "send_logistics_reply_ml",
       "type": "n8n-nodes-base.code",
       "position": [
-        -36992,
-        -1920
+        -36688,
+        -2144
       ],
       "typeVersion": 2
     },
@@ -613,8 +613,8 @@
       "name": "mirror_logistics_to_chatwoot",
       "type": "n8n-nodes-base.code",
       "position": [
-        -36768,
-        -1920
+        -36336,
+        -2144
       ],
       "typeVersion": 2
     },
@@ -640,8 +640,8 @@
       "name": "label_logistics_done",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -36560,
-        -1920
+        -35440,
+        -1984
       ],
       "typeVersion": 4.4
     },
@@ -654,15 +654,15 @@
         "sendBody": true,
         "contentType": "raw",
         "rawContentType": "application/json",
-        "body": "={{ JSON.stringify({\n  model: ($('context_assembler').item.json.pv_ia?.model || 'gpt-4o-mini'),\n  temperature: 0.7,\n  messages: [\n    {\n      role: 'system',\n      content: 'Sos un especialista técnico de post-venta empático. Respondé SIEMPRE en el idioma del cliente. Usá la BASE DE CONOCIMIENTO y los datos del PRODUCTO del contexto.\\nNo ofrezcas acciones que no podés ejecutar. Si no encontrás la solución, respondé exactamente: \"Para darte una solución precisa, he transferido este chat a uno de mis compañeros especialistas. Te responderán a la brevedad.\"\\n\\n' + ($('context_assembler').item.json.context_block || '') + '\\n\\nTONO: ' + ($('context_assembler').item.json.pv_ia?.prompts?.tono || '') + '\\n\\nINSTRUCCIONES ADICIONALES SOPORTE: ' + ($('context_assembler').item.json.pv_ia?.prompts?.soporte || '')\n    },\n    { 'role': 'user', 'content': $('context_assembler').item.json.message }\n  ]\n}) }}",
+        "body": "={{ JSON.stringify({\n  model: ($('context_assembler').item.json.pv_ia?.model || 'gpt-4o-mini'),\n  temperature: 0.7,\n  messages: [\n    {\n      role: 'system',\n      content: 'Sos un especialista t├®cnico de post-venta emp├ítico. Respond├® SIEMPRE en el idioma del cliente. Us├í la BASE DE CONOCIMIENTO y los datos del PRODUCTO del contexto.\\nNo ofrezcas acciones que no pod├®s ejecutar. Si no encontr├ís la soluci├│n, respond├® exactamente: \"Para darte una soluci├│n precisa, he transferido este chat a uno de mis compa├▒eros especialistas. Te responder├ín a la brevedad.\"\\n\\n' + ($('context_assembler').item.json.context_block || '') + '\\n\\nTONO: ' + ($('context_assembler').item.json.pv_ia?.prompts?.tono || '') + '\\n\\nINSTRUCCIONES ADICIONALES SOPORTE: ' + ($('context_assembler').item.json.pv_ia?.prompts?.soporte || '')\n    },\n    { 'role': 'user', 'content': $('context_assembler').item.json.message }\n  ]\n}) }}",
         "options": {}
       },
       "id": "38974229-5c28-4713-b8c3-f0271694e7b9",
       "name": "generate_support_response",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -37264,
-        -1600
+        -36864,
+        -1776
       ],
       "typeVersion": 4.4,
       "credentials": {
@@ -680,8 +680,8 @@
       "name": "send_support_reply_ml",
       "type": "n8n-nodes-base.code",
       "position": [
-        -37072,
-        -1600
+        -36592,
+        -1776
       ],
       "typeVersion": 2
     },
@@ -693,8 +693,8 @@
       "name": "mirror_support_to_chatwoot",
       "type": "n8n-nodes-base.code",
       "position": [
-        -36864,
-        -1600
+        -36288,
+        -1776
       ],
       "typeVersion": 2
     },
@@ -720,8 +720,8 @@
       "name": "label_support_done",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -36384,
-        -1552
+        -35696,
+        -1568
       ],
       "typeVersion": 4.4
     },
@@ -743,7 +743,7 @@
           "parameters": [
             {
               "name": "content",
-              "value": "=⚠️ Handover Sugerido\n\nEl cliente envió un mensaje clasificado como **RECLAMO** y la IA ha silenciado sus respuestas automáticas.\n\n📝 Mensaje del cliente:\n\"{{ $('context_assembler').item.json.message }}\"\n\n📦 Contexto del pedido:\n{{ $('context_assembler').item.json.order_context }}\n\n🚚 Estado del envío:\n{{ $('context_assembler').item.json.shipment_context }}\n\nPor favor intervenís a la brevedad."
+              "value": "=ÔÜá´©Å Handover Sugerido\n\nEl cliente envi├│ un mensaje clasificado como **RECLAMO** y la IA ha silenciado sus respuestas autom├íticas.\n\n­ƒôØ Mensaje del cliente:\n\"{{ $('context_assembler').item.json.message }}\"\n\n­ƒôª Contexto del pedido:\n{{ $('context_assembler').item.json.order_context }}\n\n­ƒÜÜ Estado del env├¡o:\n{{ $('context_assembler').item.json.shipment_context }}\n\nPor favor interven├¡s a la brevedad."
             },
             {
               "name": "message_type",
@@ -761,8 +761,8 @@
       "name": "post_handover_note",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -37392,
-        -1264
+        -36368,
+        -1472
       ],
       "typeVersion": 4.4
     },
@@ -788,8 +788,8 @@
       "name": "set_human_label",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -37184,
-        -1264
+        -36176,
+        -1328
       ],
       "typeVersion": 4.4
     },
@@ -802,7 +802,7 @@
         "sendBody": true,
         "contentType": "raw",
         "rawContentType": "application/json",
-        "body": "={{ JSON.stringify({\n  model: ($('context_assembler').item.json.pv_ia?.model || 'gpt-4o-mini'),\n  temperature: 0.8,\n  messages: [\n    {\n      role: 'system',\n      content: 'Sos un agente de post-venta cordial. El cliente está cerrando la conversación con un mensaje positivo. Respondé brevemente (máximo 2 oraciones): agradecés su elección y te despedís alentando futuras compras. Respondé SIEMPRE en el mismo idioma del cliente.\\n\\n' + ($('context_assembler').item.json.context_block || '') + '\\n\\nTONO: ' + ($('context_assembler').item.json.pv_ia?.prompts?.tono || '') + '\\n\\nINSTRUCCIONES CIERRE: ' + ($('context_assembler').item.json.pv_ia?.prompts?.cierre || '')\n    },\n    { 'role': 'user', 'content': $('context_assembler').item.json.message }\n  ]\n}) }}",
+        "body": "={{ JSON.stringify({\n  model: ($('context_assembler').item.json.pv_ia?.model || 'gpt-4o-mini'),\n  temperature: 0.8,\n  messages: [\n    {\n      role: 'system',\n      content: 'Sos un agente de post-venta cordial. El cliente est├í cerrando la conversaci├│n con un mensaje positivo. Respond├® brevemente (m├íximo 2 oraciones): agradec├®s su elecci├│n y te desped├¡s alentando futuras compras. Respond├® SIEMPRE en el mismo idioma del cliente.\\n\\n' + ($('context_assembler').item.json.context_block || '') + '\\n\\nTONO: ' + ($('context_assembler').item.json.pv_ia?.prompts?.tono || '') + '\\n\\nINSTRUCCIONES CIERRE: ' + ($('context_assembler').item.json.pv_ia?.prompts?.cierre || '')\n    },\n    { 'role': 'user', 'content': $('context_assembler').item.json.message }\n  ]\n}) }}",
         "options": {}
       },
       "id": "a163dc56-c63c-4ab1-a358-6552704af0e3",
@@ -868,8 +868,8 @@
       "name": "resolve_conversation",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -36208,
-        -704
+        -35840,
+        -688
       ],
       "typeVersion": 4.4
     },
@@ -899,8 +899,8 @@
       "name": "logistica_enabled?",
       "type": "n8n-nodes-base.if",
       "position": [
-        -37488,
-        -1904
+        -37280,
+        -2128
       ],
       "typeVersion": 2.3
     },
@@ -930,8 +930,8 @@
       "name": "soporte_enabled?",
       "type": "n8n-nodes-base.if",
       "position": [
-        -37488,
-        -1584
+        -37136,
+        -1760
       ],
       "typeVersion": 2.3
     },
@@ -982,7 +982,7 @@
                 "operation": "true",
                 "singleValue": true
               },
-              "leftValue": "={{ $('generate_support_response').first().json.choices[0].message.content.includes('Para darte una solución precisa') && $('context_assembler').first().json.pv_ia?.soporte?.fallback_to_human !== false }}",
+              "leftValue": "={{ $('generate_support_response').first().json.choices[0].message.content.includes('Para darte una soluci├│n precisa') && $('context_assembler').first().json.pv_ia?.soporte?.fallback_to_human !== false }}",
               "rightValue": ""
             }
           ]
@@ -993,8 +993,8 @@
       "name": "if_fallback_to_human?",
       "type": "n8n-nodes-base.if",
       "position": [
-        -36640,
-        -1648
+        -36016,
+        -1776
       ],
       "typeVersion": 2.3
     },
@@ -1020,8 +1020,8 @@
       "name": "set_human_label_support",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -36384,
-        -1744
+        -34736,
+        -1792
       ],
       "typeVersion": 4.4
     },
@@ -1053,8 +1053,8 @@
       "name": "notify_customer?",
       "type": "n8n-nodes-base.if",
       "position": [
-        -36912,
-        -1264
+        -35936,
+        -1328
       ],
       "typeVersion": 2.3
     },
@@ -1066,8 +1066,8 @@
       "name": "send_escalation_to_buyer_ml",
       "type": "n8n-nodes-base.code",
       "position": [
-        -36592,
-        -1280
+        -35696,
+        -1344
       ],
       "typeVersion": 2
     },
@@ -1142,7 +1142,7 @@
         "sendBody": true,
         "contentType": "raw",
         "rawContentType": "application/json",
-        "body": "={{ JSON.stringify({\n  model: ($('context_assembler').item.json.pv_ia?.model || 'gpt-4o-mini'),\n  temperature: 0.8,\n  messages: [\n    {\n      role: 'system',\n      content: 'Sos un agente de post-venta amigable. El cliente te envió un saludo o mensaje de apertura. Respondé con un saludo cálido, breve y natural. Preguntale en qué podés ayudarle con su compra. Respondé SIEMPRE en el mismo idioma del cliente. Máximo 2 oraciones.\\nSi tenés el nombre del comprador, usalo con naturalidad. Si hay un adjunto, tenelo en cuenta y mencionalo; si no coincide con el producto comprado o es ambiguo, preguntá al cliente por qué lo envió. No ofrezcas acciones que no podés ejecutar.\\n\\n' + ($('context_assembler').item.json.context_block || '') + '\\n\\nTONO: ' + ($('context_assembler').item.json.pv_ia?.prompts?.tono || '')\n    },\n    { 'role': 'user', 'content': $('context_assembler').item.json.message }\n  ]\n}) }}",
+        "body": "={{ JSON.stringify({\n  model: ($('context_assembler').item.json.pv_ia?.model || 'gpt-4o-mini'),\n  temperature: 0.8,\n  messages: [\n    {\n      role: 'system',\n      content: 'Sos un agente de post-venta amigable. El cliente te envi├│ un saludo o mensaje de apertura. Respond├® con un saludo c├ílido, breve y natural. Preguntale en qu├® pod├®s ayudarle con su compra. Respond├® SIEMPRE en el mismo idioma del cliente. M├íximo 2 oraciones.\\nSi ten├®s el nombre del comprador, usalo con naturalidad. Si hay un adjunto, tenelo en cuenta y mencionalo; si no coincide con el producto comprado o es ambiguo, pregunt├í al cliente por qu├® lo envi├│. No ofrezcas acciones que no pod├®s ejecutar.\\n\\n' + ($('context_assembler').item.json.context_block || '') + '\\n\\nTONO: ' + ($('context_assembler').item.json.pv_ia?.prompts?.tono || '')\n    },\n    { 'role': 'user', 'content': $('context_assembler').item.json.message }\n  ]\n}) }}",
         "options": {}
       },
       "id": "659c9b32-b0c3-4b83-a6c7-a78c2dfca781",
@@ -1177,7 +1177,7 @@
       "parameters": {
         "jsCode": "const __ra_helpers = this.helpers;\nconst __ra_toBuf = (b) => {\n  if (Buffer.isBuffer(b)) return b;\n  if (b && typeof b === 'object' && b.type === 'Buffer' && Array.isArray(b.data)) return Buffer.from(b.data);\n  if (typeof b === 'string') return Buffer.from(b);\n  if (b && typeof b === 'object') return Buffer.from(JSON.stringify(b));\n  return Buffer.from(String(b));\n};\nconst __ra_toText = (b) => __ra_toBuf(b).toString('utf8');\nconst fetch = (url, opts = {}) => (async () => {\n  try {\n    const res = await __ra_helpers.httpRequest({\n      method: (opts.method || 'GET').toUpperCase(),\n      url,\n      headers: opts.headers || {},\n      body: opts.body,\n      json: false,\n      encoding: 'arraybuffer',\n      returnFullResponse: true\n    });\n    return {\n      ok: res.statusCode >= 200 && res.statusCode < 300,\n      status: res.statusCode,\n      json: async () => { const t = __ra_toText(res.body); try { return JSON.parse(t); } catch (e) { return t; } },\n      text: async () => __ra_toText(res.body),\n      arrayBuffer: async () => __ra_toBuf(res.body)\n    };\n  } catch (e) {\n    return { ok: false, status: e.status || e.statusCode || 0, json: async () => ({}), text: async () => String(e.message || ''), arrayBuffer: async () => Buffer.alloc(0) };\n  }\n})();\n\n\n\nconst ctx = $('context_assembler').first().json;\nconst account = $('get_account_details').first().json;\nconst text = $('generate_saludo_response').first().json.choices?.[0]?.message?.content || '';\nconst sendRes = $('send_saludo_reply_ml').first().json;\nconst isReceiveOnly = $env.REPLY_RECEIVE_ONLY === 'true' && account.receive_only === 'true';\nconst mlMessageId = String(sendRes.message_id || sendRes.id || '');\nconst API = 'https://w1206-app.site';\nconst TOKEN = 'TSL8r4ctWYzXJF9fiAS1Z8RV';\n\nconst createdRes = await fetch(`${API}/api/v1/accounts/${ctx.account_id}/conversations/${ctx.conversation_id}/messages`, {\n  method: 'POST',\n  headers: { api_access_token: TOKEN, 'Content-Type': 'application/json' },\n  body: JSON.stringify({\n    content: text,\n    message_type: 'outgoing',\n    private: isReceiveOnly,\n    content_attributes: { source: 'n8n_ai', ml_message_id: mlMessageId }\n  })\n});\nif (!createdRes.ok) throw new Error('Chatwoot mirror create: ' + createdRes.status);\nconst created = await createdRes.json();\n\nif (!isReceiveOnly && mlMessageId && created.id) {\n  try {\n    await fetch('http://rails:3000/api/bridge/message-status', {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json', 'x-internal-secret': 'reply_ai_internal_2026' },\n      body: JSON.stringify({ account_id: ctx.account_id, message_id: created.id, status: 'delivered', ml_message_id: mlMessageId })\n    });\n  } catch (e) {}\n}\n\nreturn created;"
       },
-      "id": "aeb827f5-2a35-4e5d-91c7-6e3edfe347ed",
+      "id": "aeb827f5-2a35-4e5d-91c7-6e3edfe347ed-copy",
       "name": "mirror_saludo_to_chatwoot",
       "type": "n8n-nodes-base.code",
       "position": [
@@ -1214,8 +1214,8 @@
       "name": "es_bridge_message?",
       "type": "n8n-nodes-base.if",
       "position": [
-        -41360,
-        -1440
+        -42048,
+        -1056
       ],
       "typeVersion": 2.3
     },
@@ -1229,8 +1229,8 @@
       "name": "check_idempotency",
       "type": "n8n-nodes-base.postgres",
       "position": [
-        -41216,
-        -1440
+        -41632,
+        -1072
       ],
       "typeVersion": 2.6,
       "credentials": {
@@ -1269,8 +1269,8 @@
       "name": "is_new_message?",
       "type": "n8n-nodes-base.if",
       "position": [
-        -40944,
-        -1312
+        -41392,
+        -1072
       ],
       "typeVersion": 2.3
     },
@@ -1284,8 +1284,8 @@
       "name": "get_order_state",
       "type": "n8n-nodes-base.postgres",
       "position": [
-        -40560,
-        -1680
+        -40944,
+        -1728
       ],
       "typeVersion": 2.6,
       "credentials": {
@@ -1303,8 +1303,8 @@
       "name": "check_lifecycle",
       "type": "n8n-nodes-base.code",
       "position": [
-        -40320,
-        -1680
+        -40752,
+        -1728
       ],
       "typeVersion": 2
     },
@@ -1435,8 +1435,8 @@
       "name": "lifecycle_router",
       "type": "n8n-nodes-base.switch",
       "position": [
-        -40080,
-        -1680
+        -40464,
+        -1776
       ],
       "typeVersion": 3.4
     },
@@ -1459,8 +1459,8 @@
       "name": "reopen_conversation_chatwoot",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -39840,
-        -2000
+        -39520,
+        -2048
       ],
       "typeVersion": 4.4
     },
@@ -1474,8 +1474,8 @@
       "name": "reopen_order_db",
       "type": "n8n-nodes-base.postgres",
       "position": [
-        -39600,
-        -2000
+        -39264,
+        -2048
       ],
       "typeVersion": 2.6,
       "credentials": {
@@ -1495,8 +1495,8 @@
       "name": "close_cortesia_db",
       "type": "n8n-nodes-base.postgres",
       "position": [
-        -39840,
-        -1360
+        -39888,
+        -1072
       ],
       "typeVersion": 2.6,
       "credentials": {
@@ -1524,7 +1524,7 @@
           "parameters": [
             {
               "name": "content",
-              "value": "Conversación cerrada automáticamente por mensaje de cortesía del comprador."
+              "value": "Conversaci├│n cerrada autom├íticamente por mensaje de cortes├¡a del comprador."
             },
             {
               "name": "message_type",
@@ -1542,8 +1542,8 @@
       "name": "close_cortesia_note",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -39600,
-        -1360
+        -39696,
+        -1072
       ],
       "typeVersion": 4.4
     },
@@ -1557,8 +1557,8 @@
       "name": "block_order_db",
       "type": "n8n-nodes-base.postgres",
       "position": [
-        -39840,
-        -1008
+        -40320,
+        -768
       ],
       "typeVersion": 2.6,
       "credentials": {
@@ -1586,7 +1586,7 @@
           "parameters": [
             {
               "name": "content",
-              "value": "Mensajería bloqueada por MercadoLibre ({{ $json.blocked_substatus }}). La IA no responde."
+              "value": "Mensajer├¡a bloqueada por MercadoLibre ({{ $json.blocked_substatus }}). La IA no responde."
             },
             {
               "name": "message_type",
@@ -1604,8 +1604,8 @@
       "name": "block_note",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -39600,
-        -1008
+        -40128,
+        -752
       ],
       "typeVersion": 4.4
     },
@@ -1618,15 +1618,15 @@
         "sendBody": true,
         "contentType": "raw",
         "rawContentType": "application/json",
-        "body": "={{ JSON.stringify({\n  model: ($('context_assembler').item.json.pv_ia?.model || 'gpt-4o-mini'),\n  temperature: 0,\n  max_tokens: 40,\n  response_format: { type: 'json_object' },\n  messages: [\n    {\n      role: 'system',\n      content: 'Analizá el sentimiento del mensaje de un comprador en una conversación post-venta de e-commerce. Respondé ÚNICAMENTE con JSON válido sin markdown: {\"sentiment\": \"POSITIVO\" | \"NEUTRAL\" | \"INSATISFECHO\" | \"ENOJADO\", \"requiere_humano\": true|false, \"motivo\": \"razón corta en español\"}. Mark requiere_humano=true SOLO si: pide explícitamente hablar con un humano, menciona abogado/denuncia/defensa del consumidor, o el problema es grave (estafa, reclamo formal).'\n    },\n    {\n      role: 'user',\n      content: `HISTORIAL:\\n${$('context_assembler').item.json.conversation_history || '(sin historial)'}\\n\\nMENSAJE ACTUAL: ${$('context_assembler').item.json.message}`\n    }\n  ]\n}) }}\n",
+        "body": "={{ JSON.stringify({\n  model: ($('context_assembler').item.json.pv_ia?.model || 'gpt-4o-mini'),\n  temperature: 0,\n  max_tokens: 40,\n  response_format: { type: 'json_object' },\n  messages: [\n    {\n      role: 'system',\n      content: 'Analiz├í el sentimiento del mensaje de un comprador en una conversaci├│n post-venta de e-commerce. Respond├® ├ÜNICAMENTE con JSON v├ílido sin markdown: {\"sentiment\": \"POSITIVO\" | \"NEUTRAL\" | \"INSATISFECHO\" | \"ENOJADO\", \"requiere_humano\": true|false, \"motivo\": \"raz├│n corta en espa├▒ol\"}. Mark requiere_humano=true SOLO si: pide expl├¡citamente hablar con un humano, menciona abogado/denuncia/defensa del consumidor, o el problema es grave (estafa, reclamo formal).'\n    },\n    {\n      role: 'user',\n      content: `HISTORIAL:\\n${$('context_assembler').item.json.conversation_history || '(sin historial)'}\\n\\nMENSAJE ACTUAL: ${$('context_assembler').item.json.message}`\n    }\n  ]\n}) }}\n",
         "options": {}
       },
       "id": "2cfae10a-4a5a-4519-9e18-b185c238aba0",
       "name": "detect_sentiment",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -38320,
-        -1264
+        -38448,
+        -1024
       ],
       "typeVersion": 4.4,
       "credentials": {
@@ -1644,8 +1644,8 @@
       "name": "parse_sentiment",
       "type": "n8n-nodes-base.code",
       "position": [
-        -38080,
-        -1264
+        -38192,
+        -992
       ],
       "typeVersion": 2
     },
@@ -1659,8 +1659,8 @@
       "name": "update_sentiment_db",
       "type": "n8n-nodes-base.postgres",
       "position": [
-        -37840,
-        -1264
+        -37888,
+        -1088
       ],
       "typeVersion": 2.6,
       "credentials": {
@@ -1678,8 +1678,8 @@
       "name": "detect_loop",
       "type": "n8n-nodes-base.code",
       "position": [
-        -37600,
-        -1264
+        -37360,
+        -1200
       ],
       "typeVersion": 2
     },
@@ -1693,8 +1693,8 @@
       "name": "update_loop_db",
       "type": "n8n-nodes-base.postgres",
       "position": [
-        -37360,
-        -1264
+        -36176,
+        -1136
       ],
       "typeVersion": 2.6,
       "credentials": {
@@ -1712,8 +1712,8 @@
       "name": "eval_handoff",
       "type": "n8n-nodes-base.code",
       "position": [
-        -37120,
-        -1264
+        -35904,
+        -1136
       ],
       "typeVersion": 2
     },
@@ -1773,8 +1773,8 @@
       "name": "handoff_router",
       "type": "n8n-nodes-base.switch",
       "position": [
-        -36880,
-        -1264
+        -35680,
+        -1136
       ],
       "typeVersion": 3.4
     },
@@ -1788,8 +1788,8 @@
       "name": "apply_handoff_db",
       "type": "n8n-nodes-base.postgres",
       "position": [
-        -36640,
-        -1600
+        -34752,
+        -1344
       ],
       "typeVersion": 2.6,
       "credentials": {
@@ -1801,14 +1801,14 @@
     },
     {
       "parameters": {
-        "jsCode": "const __ra_helpers = this.helpers;\nconst __ra_toBuf = (b) => {\n  if (Buffer.isBuffer(b)) return b;\n  if (b && typeof b === 'object' && b.type === 'Buffer' && Array.isArray(b.data)) return Buffer.from(b.data);\n  if (typeof b === 'string') return Buffer.from(b);\n  if (b && typeof b === 'object') return Buffer.from(JSON.stringify(b));\n  return Buffer.from(String(b));\n};\nconst __ra_toText = (b) => __ra_toBuf(b).toString('utf8');\nconst fetch = (url, opts = {}) => (async () => {\n  try {\n    const res = await __ra_helpers.httpRequest({\n      method: (opts.method || 'GET').toUpperCase(),\n      url,\n      headers: opts.headers || {},\n      body: opts.body,\n      json: false,\n      encoding: 'arraybuffer',\n      returnFullResponse: true\n    });\n    return {\n      ok: res.statusCode >= 200 && res.statusCode < 300,\n      status: res.statusCode,\n      json: async () => { const t = __ra_toText(res.body); try { return JSON.parse(t); } catch (e) { return t; } },\n      text: async () => __ra_toText(res.body),\n      arrayBuffer: async () => __ra_toBuf(res.body)\n    };\n  } catch (e) {\n    return { ok: false, status: e.status || e.statusCode || 0, json: async () => ({}), text: async () => String(e.message || ''), arrayBuffer: async () => Buffer.alloc(0) };\n  }\n})();\n\n\n\nconst msg = $('normalize_message').first().json;\nconst account = $('get_account_details').first().json;\nconst TIKA_URL = $env.TIKA_URL || 'http://yobot_cw_tika:9998';\nconst OPENAI_KEY = $env.OPENAI_API_KEY || '';\nconst descs = [];\n\nasync function processBuffer(att, buf) {\n  const mime = att.mime_type || att.type || '';\n  try {\n    if (mime.startsWith('image/')) {\n      const r = await fetch('https://api.openai.com/v1/chat/completions', {\n        method: 'POST',\n        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${OPENAI_KEY}` },\n        body: JSON.stringify({\n          model: $env.OPENAI_VISION_MODEL || 'gpt-4o-mini',\n          messages: [{ role: 'user', content: [\n            { type: 'text', text: 'Describí brevemente esta imagen enviada por un comprador en contexto post-venta (daño, falta de pieza, etc.).' },\n            { type: 'image_url', image_url: { url: `data:${mime};base64,${buf.toString('base64')}` } }\n          ] }],\n          max_tokens: 200\n        })\n      });\n      if (r.ok) { const j = await r.json(); descs.push(`Imagen: ${j.choices?.[0]?.message?.content || 'imagen recibida'}`); }\n    } else if (mime === 'application/pdf' || mime.includes('pdf')) {\n      const r = await fetch(`${TIKA_URL}/tika`, { method: 'PUT', body: buf, headers: { 'Content-Type': 'application/pdf' } });\n      if (r.ok) { const t = await r.text(); descs.push(`PDF: ${t.slice(0, 1500)}`); }\n    } else if (mime.startsWith('audio/')) {\n      const form = new FormData();\n      form.append('file', new Blob([buf], { type: mime }), `audio.${mime.split('/')[1] || 'mp3'}`);\n      form.append('model', $env.OPENAI_WHISPER_MODEL || 'whisper-1');\n      const r = await fetch('https://api.openai.com/v1/audio/transcriptions', {\n        method: 'POST',\n        headers: { Authorization: `Bearer ${OPENAI_KEY}` },\n        body: form\n      });\n      if (r.ok) { const j = await r.json(); descs.push(`Audio (transcripción): ${j.text || ''}`); }\n    } else {\n      descs.push(`Adjunto recibido (${mime || 'desconocido'})`);\n    }\n  } catch (e) {\n    descs.push('Adjunto recibido (no procesado)');\n  }\n}\n\n// Bridge: los adjuntos vienen en el forward (URLs de message_attachments, sin token ML)\nif (account.status === 'bridge' && account.bridge_enabled === true) {\n  const fwd = $('Execute Workflow Trigger').first().json.body || {};\n  const urls = Array.isArray(fwd.attachments) ? fwd.attachments : [];\n  for (const att of urls) {\n    try {\n      const url = typeof att === 'string' ? att : (att.url || att.id);\n      if (!url) continue;\n      const res = await fetch(url);\n      if (!res.ok) continue;\n      const buf = Buffer.from(await res.arrayBuffer());\n      await processBuffer(att, buf);\n    } catch (e) { /* sigue con el siguiente adjunto */ }\n  }\n  return { ...$input.first().json, attachment_context: descs.length ? descs.join('\\n') : '' };\n}\n\nconst token = account.access_token;\nconst attachments = msg.attachments || [];\nfor (const att of attachments) {\n  try {\n    const res = await fetch(`https://api.mercadolibre.com/messages/attachments/${att.filename || att.id}?tag=post_sale&site_id=${msg.site_id || ''}`, { headers: { Authorization: `Bearer ${token}` } });\n    if (!res.ok) continue;\n    const buf = Buffer.from(await res.arrayBuffer());\n    await processBuffer(att, buf);\n  } catch (e) { /* sigue con el siguiente adjunto */ }\n}\nreturn { ...$input.first().json, attachment_context: descs.length ? descs.join('\\n') : '' };\n"
+        "jsCode": "const __ra_helpers = this.helpers;\nconst __ra_toBuf = (b) => {\n  if (Buffer.isBuffer(b)) return b;\n  if (b && typeof b === 'object' && b.type === 'Buffer' && Array.isArray(b.data)) return Buffer.from(b.data);\n  if (typeof b === 'string') return Buffer.from(b);\n  if (b && typeof b === 'object') return Buffer.from(JSON.stringify(b));\n  return Buffer.from(String(b));\n};\nconst __ra_toText = (b) => __ra_toBuf(b).toString('utf8');\nconst fetch = (url, opts = {}) => (async () => {\n  try {\n    const res = await __ra_helpers.httpRequest({\n      method: (opts.method || 'GET').toUpperCase(),\n      url,\n      headers: opts.headers || {},\n      body: opts.body,\n      json: false,\n      encoding: 'arraybuffer',\n      returnFullResponse: true\n    });\n    return {\n      ok: res.statusCode >= 200 && res.statusCode < 300,\n      status: res.statusCode,\n      json: async () => { const t = __ra_toText(res.body); try { return JSON.parse(t); } catch (e) { return t; } },\n      text: async () => __ra_toText(res.body),\n      arrayBuffer: async () => __ra_toBuf(res.body)\n    };\n  } catch (e) {\n    return { ok: false, status: e.status || e.statusCode || 0, json: async () => ({}), text: async () => String(e.message || ''), arrayBuffer: async () => Buffer.alloc(0) };\n  }\n})();\n\n\n\nconst msg = $('normalize_message').first().json;\nconst account = $('get_account_details').first().json;\nconst TIKA_URL = $env.TIKA_URL || 'http://yobot_cw_tika:9998';\nconst OPENAI_KEY = $env.OPENAI_API_KEY || '';\nconst descs = [];\n\nasync function processBuffer(att, buf) {\n  const mime = att.mime_type || att.type || '';\n  try {\n    if (mime.startsWith('image/')) {\n      const r = await fetch('https://api.openai.com/v1/chat/completions', {\n        method: 'POST',\n        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${OPENAI_KEY}` },\n        body: JSON.stringify({\n          model: $env.OPENAI_VISION_MODEL || 'gpt-4o-mini',\n          messages: [{ role: 'user', content: [\n            { type: 'text', text: 'Describ├¡ brevemente esta imagen enviada por un comprador en contexto post-venta (da├▒o, falta de pieza, etc.).' },\n            { type: 'image_url', image_url: { url: `data:${mime};base64,${buf.toString('base64')}` } }\n          ] }],\n          max_tokens: 200\n        })\n      });\n      if (r.ok) { const j = await r.json(); descs.push(`Imagen: ${j.choices?.[0]?.message?.content || 'imagen recibida'}`); }\n    } else if (mime === 'application/pdf' || mime.includes('pdf')) {\n      const r = await fetch(`${TIKA_URL}/tika`, { method: 'PUT', body: buf, headers: { 'Content-Type': 'application/pdf' } });\n      if (r.ok) { const t = await r.text(); descs.push(`PDF: ${t.slice(0, 1500)}`); }\n    } else if (mime.startsWith('audio/')) {\n      const form = new FormData();\n      form.append('file', new Blob([buf], { type: mime }), `audio.${mime.split('/')[1] || 'mp3'}`);\n      form.append('model', $env.OPENAI_WHISPER_MODEL || 'whisper-1');\n      const r = await fetch('https://api.openai.com/v1/audio/transcriptions', {\n        method: 'POST',\n        headers: { Authorization: `Bearer ${OPENAI_KEY}` },\n        body: form\n      });\n      if (r.ok) { const j = await r.json(); descs.push(`Audio (transcripci├│n): ${j.text || ''}`); }\n    } else {\n      descs.push(`Adjunto recibido (${mime || 'desconocido'})`);\n    }\n  } catch (e) {\n    descs.push('Adjunto recibido (no procesado)');\n  }\n}\n\n// Bridge: los adjuntos vienen en el forward (URLs de message_attachments, sin token ML)\nif (account.status === 'bridge' && account.bridge_enabled === true) {\n  const fwd = $('Execute Workflow Trigger').first().json.body || {};\n  const urls = Array.isArray(fwd.attachments) ? fwd.attachments : [];\n  for (const att of urls) {\n    try {\n      const url = typeof att === 'string' ? att : (att.url || att.id);\n      if (!url) continue;\n      const res = await fetch(url);\n      if (!res.ok) continue;\n      const buf = Buffer.from(await res.arrayBuffer());\n      await processBuffer(att, buf);\n    } catch (e) { /* sigue con el siguiente adjunto */ }\n  }\n  return { ...$input.first().json, attachment_context: descs.length ? descs.join('\\n') : '' };\n}\n\nconst token = account.access_token;\nconst attachments = msg.attachments || [];\nfor (const att of attachments) {\n  try {\n    const res = await fetch(`https://api.mercadolibre.com/messages/attachments/${att.filename || att.id}?tag=post_sale&site_id=${msg.site_id || ''}`, { headers: { Authorization: `Bearer ${token}` } });\n    if (!res.ok) continue;\n    const buf = Buffer.from(await res.arrayBuffer());\n    await processBuffer(att, buf);\n  } catch (e) { /* sigue con el siguiente adjunto */ }\n}\nreturn { ...$input.first().json, attachment_context: descs.length ? descs.join('\\n') : '' };\n"
       },
       "id": "2d3fb93e-5410-44e5-9316-b415974987f0",
       "name": "process_attachments",
       "type": "n8n-nodes-base.code",
       "position": [
-        -40720,
-        -1904
+        -41232,
+        -2112
       ],
       "typeVersion": 2
     },
@@ -1834,8 +1834,8 @@
       "name": "resolve_cortesia_conversation",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -39360,
-        -1360
+        -39472,
+        -1072
       ],
       "typeVersion": 4.4
     },
@@ -1861,8 +1861,8 @@
       "name": "set_blocked_label",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -39360,
-        -1008
+        -39872,
+        -752
       ],
       "typeVersion": 4.4
     },
@@ -1876,8 +1876,8 @@
       "name": "persist_cw_conversation",
       "type": "n8n-nodes-base.postgres",
       "position": [
-        -38640,
-        -1248
+        -38720,
+        -1040
       ],
       "typeVersion": 2.6,
       "credentials": {
@@ -1948,8 +1948,8 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        -38768,
-        -1440
+        -38640,
+        -1680
       ],
       "id": "bbbb1001-0000-4000-8000-000000000003",
       "name": "Wait delay pv",
@@ -1962,8 +1962,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -37696,
-        -1264
+        -37664,
+        -976
       ],
       "id": "ra-normalize-intent-01",
       "name": "normalize_intent"
@@ -1986,7 +1986,7 @@
           "parameters": [
             {
               "name": "content",
-              "value": "=⚠️ Respuesta automática no disponible\n\nEl mensaje del cliente no pudo ser procesado automáticamente:\n\"{{ $('context_assembler').item.json.message }}\"\n\n📦 Contexto del pedido:\n{{ $('context_assembler').item.json.order_context }}\n\n🚚 Estado del envío:\n{{ $('context_assembler').item.json.shipment_context }}\n\nPor favor intervenís a la brevedad."
+              "value": "=ÔÜá´©Å Respuesta autom├ítica no disponible\n\nEl mensaje del cliente no pudo ser procesado autom├íticamente:\n\"{{ $('context_assembler').item.json.message }}\"\n\n­ƒôª Contexto del pedido:\n{{ $('context_assembler').item.json.order_context }}\n\n­ƒÜÜ Estado del env├¡o:\n{{ $('context_assembler').item.json.shipment_context }}\n\nPor favor interven├¡s a la brevedad."
             },
             {
               "name": "message_type",
@@ -2003,8 +2003,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        -37488,
-        -1264
+        -36624,
+        -1312
       ],
       "id": "ra-postsale-unavailable-note-01",
       "name": "post_ai_unavailable_note"
@@ -2092,15 +2092,15 @@
     },
     {
       "parameters": {
-        "jsCode": "const __ra_helpers = this.helpers;\nconst __ra_toBuf = (b) => {\n  if (Buffer.isBuffer(b)) return b;\n  if (b && typeof b === 'object' && b.type === 'Buffer' && Array.isArray(b.data)) return Buffer.from(b.data);\n  if (typeof b === 'string') return Buffer.from(b);\n  if (b && typeof b === 'object') return Buffer.from(JSON.stringify(b));\n  return Buffer.from(String(b));\n};\nconst __ra_toText = (b) => __ra_toBuf(b).toString('utf8');\nconst fetch = (url, opts = {}) => (async () => {\n  try {\n    const res = await __ra_helpers.httpRequest({\n      method: (opts.method || 'GET').toUpperCase(),\n      url,\n      headers: opts.headers || {},\n      body: opts.body,\n      json: false,\n      encoding: 'arraybuffer',\n      returnFullResponse: true\n    });\n    return {\n      ok: res.statusCode >= 200 && res.statusCode < 300,\n      status: res.statusCode,\n      json: async () => { const t = __ra_toText(res.body); try { return JSON.parse(t); } catch (e) { return t; } },\n      text: async () => __ra_toText(res.body),\n      arrayBuffer: async () => __ra_toBuf(res.body)\n    };\n  } catch (e) {\n    return { ok: false, status: e.status || e.statusCode || 0, json: async () => ({}), text: async () => String(e.message || ''), arrayBuffer: async () => Buffer.alloc(0) };\n  }\n})();\n\n\n\n// Marca los mensajes del comprador como leídos en ML (el comprador ve \"Visto\") y sincroniza\n// los ticks read (✓✓ azul) de los mensajes del vendedor. Best-effort: no bloquea el flujo.\ntry {\n  const acct = $('get_account_details').first().json;\n  const conv = $('get_or_create_conversation').first().json;\n  const res = await fetch('http://rails:3000/api/bridge/sync-conversation-reads', {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', 'x-internal-secret': 'reply_ai_internal_2026' },\n    body: JSON.stringify({ account_id: acct.chatwoot_account_id, conversation_id: conv.id })\n  });\n  return await res.json();\n} catch (e) {\n  return { ok: false, error: String(e.message || e) };\n}"
+        "jsCode": "const __ra_helpers = this.helpers;\nconst __ra_toBuf = (b) => {\n  if (Buffer.isBuffer(b)) return b;\n  if (b && typeof b === 'object' && b.type === 'Buffer' && Array.isArray(b.data)) return Buffer.from(b.data);\n  if (typeof b === 'string') return Buffer.from(b);\n  if (b && typeof b === 'object') return Buffer.from(JSON.stringify(b));\n  return Buffer.from(String(b));\n};\nconst __ra_toText = (b) => __ra_toBuf(b).toString('utf8');\nconst fetch = (url, opts = {}) => (async () => {\n  try {\n    const res = await __ra_helpers.httpRequest({\n      method: (opts.method || 'GET').toUpperCase(),\n      url,\n      headers: opts.headers || {},\n      body: opts.body,\n      json: false,\n      encoding: 'arraybuffer',\n      returnFullResponse: true\n    });\n    return {\n      ok: res.statusCode >= 200 && res.statusCode < 300,\n      status: res.statusCode,\n      json: async () => { const t = __ra_toText(res.body); try { return JSON.parse(t); } catch (e) { return t; } },\n      text: async () => __ra_toText(res.body),\n      arrayBuffer: async () => __ra_toBuf(res.body)\n    };\n  } catch (e) {\n    return { ok: false, status: e.status || e.statusCode || 0, json: async () => ({}), text: async () => String(e.message || ''), arrayBuffer: async () => Buffer.alloc(0) };\n  }\n})();\n\n\n\n// Marca los mensajes del comprador como le├¡dos en ML (el comprador ve \"Visto\") y sincroniza\n// los ticks read (Ô£ôÔ£ô azul) de los mensajes del vendedor. Best-effort: no bloquea el flujo.\ntry {\n  const acct = $('get_account_details').first().json;\n  const conv = $('get_or_create_conversation').first().json;\n  const res = await fetch('http://rails:3000/api/bridge/sync-conversation-reads', {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', 'x-internal-secret': 'reply_ai_internal_2026' },\n    body: JSON.stringify({ account_id: acct.chatwoot_account_id, conversation_id: conv.id })\n  });\n  return await res.json();\n} catch (e) {\n  return { ok: false, error: String(e.message || e) };\n}"
       },
       "id": "ra-sync-message-reads-01",
       "name": "sync_message_reads",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -39264,
-        -1440
+        -39200,
+        -1568
       ]
     },
     {
@@ -2132,8 +2132,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        -40480,
-        -1904
+        -40960,
+        -2320
       ]
     },
     {
@@ -2145,8 +2145,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -40240,
-        -2000
+        -40208,
+        -2320
       ]
     },
     {
@@ -2193,29 +2193,31 @@
       "typeVersion": 4.4,
       "position": [
         -39984,
-        -2000
+        -2320
       ]
     },
     {
       "parameters": {
         "conditions": {
           "options": {
-            "version": 3,
-            "typeValidation": "loose"
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
           },
-          "combinator": "and",
           "conditions": [
             {
-              "id": "l1",
+              "id": "3bf9249e-8dd6-4cdc-ab0d-d40f64214c67",
+              "leftValue": "={{ $('context_assembler').first().json.pv_ia?.logistica?.fallback_to_human !== false && ($('context_assembler').first().json.logistics_data_missing === true || $('generate_logistics_response').first().json.choices[0].message.content.includes('Voy a consultar el estado')) }}",
+              "rightValue": "",
               "operator": {
                 "type": "boolean",
                 "operation": "true",
                 "singleValue": true
-              },
-              "leftValue": "={{ $('context_assembler').first().json.pv_ia?.logistica?.fallback_to_human !== false && ($('context_assembler').first().json.logistics_data_missing === true || $('generate_logistics_response').first().json.choices[0].message.content.includes('Voy a consultar el estado')) }}",
-              "rightValue": ""
+              }
             }
-          ]
+          ],
+          "combinator": "and"
         },
         "options": {}
       },
@@ -2224,8 +2226,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        -36576,
-        -1920
+        -36016,
+        -2144
       ]
     },
     {
@@ -2250,8 +2252,8 @@
       "name": "set_human_label_logistica",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -36384,
-        -1824
+        -34768,
+        -2208
       ],
       "typeVersion": 4.4
     },
@@ -2261,12 +2263,12 @@
         "query": "UPDATE meli_orders\nSET estado_conversacion = 'needs_human', handoff_reason = 'fallback_logistica', last_message_at = NOW()\nWHERE id = '{{ $('check_lifecycle').item.json.order_db_id }}';",
         "options": {}
       },
-      "id": "6d2f0d4a-2f6f-4f4e-9f0e-8b1a7c3d5e02",
+      "id": "14fb758e-f532-4985-9447-369371e4cdd6",
       "name": "apply_logistics_handoff_db",
       "type": "n8n-nodes-base.postgres",
       "position": [
-        -36640,
-        -1888
+        -35440,
+        -2208
       ],
       "typeVersion": 2.6,
       "credentials": {
@@ -2275,47 +2277,6 @@
           "name": "Postgres chatwoot_development"
         }
       }
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "=https://w1206-app.site/api/v1/accounts/{{ $('context_assembler').item.json.account_id }}/conversations/{{ $('context_assembler').item.json.conversation_id }}/messages",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "api_access_token",
-              "value": "TSL8r4ctWYzXJF9fiAS1Z8RV"
-            }
-          ]
-        },
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "content",
-              "value": "=⚠️ Derivación a humano — Logística\n\nMotivo: la IA no pudo confirmar el estado del envío (sin datos o consulta fallida).\n\n📝 Mensaje del cliente:\n\"{{ $('context_assembler').item.json.message }}\"\n\n📦 Contexto del pedido:\n{{ $('context_assembler').item.json.order_context }}\n\n🚚 Estado del envío:\n{{ $('context_assembler').item.json.shipment_context }}\n\nPor favor, intervenís a la brevedad."
-            },
-            {
-              "name": "message_type",
-              "value": "outgoing"
-            },
-            {
-              "name": "private",
-              "value": "true"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "id": "6d2f0d4a-2f6f-4f4e-9f0e-8b1a7c3d5e01",
-      "name": "logistics_handover_note",
-      "type": "n8n-nodes-base.httpRequest",
-      "position": [
-        -36560,
-        -1888
-      ],
-      "typeVersion": 4.4
     },
     {
       "parameters": {
@@ -2323,12 +2284,12 @@
         "query": "UPDATE meli_orders\nSET estado_conversacion = 'needs_human', handoff_reason = 'fallback_soporte', last_message_at = NOW()\nWHERE id = '{{ $('check_lifecycle').item.json.order_db_id }}';",
         "options": {}
       },
-      "id": "6d2f0d4a-2f6f-4f4e-9f0e-8b1a7c3d5e04",
+      "id": "af31905c-24c9-44c7-9d75-96d112c2dd10",
       "name": "apply_support_handoff_db",
       "type": "n8n-nodes-base.postgres",
       "position": [
-        -36640,
-        -1712
+        -35440,
+        -1792
       ],
       "typeVersion": 2.6,
       "credentials": {
@@ -2356,7 +2317,7 @@
           "parameters": [
             {
               "name": "content",
-              "value": "=⚠️ Derivación a humano — Soporte\n\nMotivo: la IA no pudo resolver la consulta técnica o el cliente requiere atención humana.\n\n📝 Mensaje del cliente:\n\"{{ $('context_assembler').item.json.message }}\"\n\n📦 Contexto del pedido:\n{{ $('context_assembler').item.json.order_context }}\n\n🚚 Estado del envío:\n{{ $('context_assembler').item.json.shipment_context }}\n\nPor favor, intervenís a la brevedad."
+              "value": "=ÔÜá´©Å Derivaci├│n a humano ÔÇö Log├¡stica\n\nMotivo: la IA no pudo confirmar el estado del env├¡o (sin datos o consulta fallida).\n\n­ƒôØ Mensaje del cliente:\n\"{{ $('context_assembler').item.json.message }}\"\n\n­ƒôª Contexto del pedido:\n{{ $('context_assembler').item.json.order_context }}\n\n­ƒÜÜ Estado del env├¡o:\n{{ $('context_assembler').item.json.shipment_context }}\n\nPor favor, interven├¡s a la brevedad."
             },
             {
               "name": "message_type",
@@ -2370,12 +2331,53 @@
         },
         "options": {}
       },
-      "id": "6d2f0d4a-2f6f-4f4e-9f0e-8b1a7c3d5e03",
+      "id": "fae3b5cd-7879-4bd6-902b-929c1fc46269",
+      "name": "logistics_handover_note",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -35120,
+        -2208
+      ],
+      "typeVersion": 4.4
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://w1206-app.site/api/v1/accounts/{{ $('context_assembler').item.json.account_id }}/conversations/{{ $('context_assembler').item.json.conversation_id }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "api_access_token",
+              "value": "TSL8r4ctWYzXJF9fiAS1Z8RV"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "=ÔÜá´©Å Derivaci├│n a humano ÔÇö Soporte\n\nMotivo: la IA no pudo resolver la consulta t├®cnica o el cliente requiere atenci├│n humana.\n\n­ƒôØ Mensaje del cliente:\n\"{{ $('context_assembler').item.json.message }}\"\n\n­ƒôª Contexto del pedido:\n{{ $('context_assembler').item.json.order_context }}\n\n­ƒÜÜ Estado del env├¡o:\n{{ $('context_assembler').item.json.shipment_context }}\n\nPor favor, interven├¡s a la brevedad."
+            },
+            {
+              "name": "message_type",
+              "value": "outgoing"
+            },
+            {
+              "name": "private",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bed4d8eb-e1fd-4b0c-b8e3-4e0303936147",
       "name": "support_handover_note",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -36560,
-        -1712
+        -35120,
+        -1792
       ],
       "typeVersion": 4.4
     },
@@ -2398,7 +2400,7 @@
         "body": "={{ JSON.stringify({ account_id: $('get_account_details').first().json.chatwoot_account_id, conversation_id: $('get_or_create_conversation').first().json.id }) }}",
         "options": {}
       },
-      "id": "6d2f0d4a-2f6f-4f4e-9f0e-8b1a7c3d5e10",
+      "id": "6d2f0d4a-2f6f-4f4e-9f0e-8b1a7c3d5e20",
       "name": "sync_ml_messages",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
@@ -2427,7 +2429,7 @@
         "body": "={{ JSON.stringify({ account_id: $('get_account_details').first().json.chatwoot_account_id, conversation_id: $('get_or_create_conversation').first().json.id }) }}",
         "options": {}
       },
-      "id": "6d2f0d4a-2f6f-4f4e-9f0e-8b1a7c3d5e11",
+      "id": "6d2f0d4a-2f6f-4f4e-9f0e-8b1a7c3d5e21",
       "name": "check_human_reply",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
@@ -2459,7 +2461,7 @@
         },
         "options": {}
       },
-      "id": "6d2f0d4a-2f6f-4f4e-9f0e-8b1a7c3d5e12",
+      "id": "6d2f0d4a-2f6f-4f4e-9f0e-8b1a7c3d5e22",
       "name": "should_send_ai?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
@@ -3519,9 +3521,8 @@
     }
   },
   "settings": {
-    "binaryMode": "separate",
-    "availableInMCP": false,
     "executionOrder": "v1",
-    "callerPolicy": "workflowsFromSameOwner"
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   }
 }

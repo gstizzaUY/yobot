@@ -2862,9 +2862,12 @@ cambia el **nombre** (`Postgres chatwoot_development` vs `..._production`).
 
 **Plan**:
 1. **Script** `n8n/sync/sync_from_prod.py` (implementado): baja cada workflow `reply_ai_*`
-   (`N8N_API_KEY` por entorno — nunca en el repo), sanitiza y escribe `n8n/<nombre>.json`
-   (solo `name/active/nodes/connections/settings`; sin `pinData/staticData/versionId`).
-   `--dry-run` solo reporta.
+   (`N8N_API_KEY` por entorno — nunca en el repo), sanitiza y escribe **todas las variantes**
+   en `n8n/instances/<instancia>/<nombre>.<id>.json` (solo
+   `name/active/nodes/connections/settings`; sin `pinData/staticData/versionId`). También mantiene
+   los archivos planos históricos `n8n/<nombre>.json`; cuando hay nombres repetidos, el plano usa
+   el `postsale_main` canónico resuelto desde el webhook y las demás variantes quedan solo por ID.
+   La instancia se elige con `N8N_INSTANCE` (default `produccion`). `--dry-run` solo reporta.
 2. **Sanitización (prod → dev)**:
    - `https://yobot-cw-yobot-app.bsj9p0.easypanel.host` → `https://w1206-app.site`
    - `http://yobot_cw_yobot-app:3000` → `http://rails:3000`
@@ -2884,6 +2887,12 @@ dev en el repo).
 (`postsale_main` 80 nodos, `postsale_outbound` 11, resto con tokens/URLs al día), sanitización
 verificada (0 referencias a hosts/tokens de producción), commit `268590febb`. Para repetirlo:
 `N8N_API_KEY=... python3 n8n/sync/sync_from_prod.py [--dry-run]`.
+
+**Actualización (2026-12-03)**: el script ahora conserva variantes con el mismo nombre por ID.
+`reply_ai_postsale_main` tiene tres versiones (`Fe22n...` canónica, `mkq...` y `ryX...` inactivas);
+el webhook `reply_ai_postsale_webhook` resuelve cuál es la canónica. No volver a ejecutar el script
+viejo plano: sobrescribiría las variantes.
+
 
 ---
 
