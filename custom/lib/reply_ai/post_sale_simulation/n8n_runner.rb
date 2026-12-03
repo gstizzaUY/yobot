@@ -6,7 +6,7 @@ require 'uri'
 # Ejecuta el workflow real de n8n en modo simulación y lee la respuesta
 # desde la conversación de prueba que el propio workflow crea en Chatwoot.
 class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runner
-  WAIT_TIMEOUT = 120
+  WAIT_TIMEOUT = 25
   POLL_INTERVAL = 0.5
 
   def perform
@@ -231,6 +231,11 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
   end
 
   def webhook_url
-    ENV.fetch('N8N_POSTSALE_WEBHOOK_URL', 'https://n8nn.w1206-app.site/webhook/chatwoot-postsale')
+    ENV['N8N_SIMULATION_WEBHOOK_URL'].presence ||
+      if Rails.env.production?
+        'http://yobot_cw_n8n-main:5678/webhook/chatwoot-postsale'
+      else
+        ENV.fetch('N8N_POSTSALE_WEBHOOK_URL', 'https://n8nn.w1206-app.site/webhook/chatwoot-postsale')
+      end
   end
 end
