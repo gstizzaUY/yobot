@@ -196,6 +196,7 @@ class LandingController < ApplicationController
   def post_sale_simulation
     setup_dashboard_vars
     @simulation_sessions = @account.reply_ai_simulation_sessions.order(created_at: :desc).limit(10)
+    @simulation_products = @account.meli_products.order(:title).limit(500)
   end
 
   def simulation_create

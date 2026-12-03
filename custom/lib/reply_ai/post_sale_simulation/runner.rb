@@ -34,10 +34,11 @@ module ReplyAi
           image_urls: image_urls
         )
 
-        {
+        result = {
           'answer' => answer,
           'intent' => intent,
           'sentiment' => sentiment,
+          'route' => route_for(intent),
           'rag_docs' => docs.map { |doc| document_trace(doc) },
           'actions' => simulated_actions(intent),
           'attachment_context' => attachment_context,
@@ -48,6 +49,7 @@ module ReplyAi
             'chatwoot' => 0
           }
         }
+        result
       end
 
       private
@@ -85,6 +87,9 @@ module ReplyAi
           Respondé al comprador en español, de forma clara, breve y útil.
           No inventes datos ni confirmes acciones que no figuren en el contexto.
           Si falta información, indicá que un representante puede revisarlo.
+          Si hay estado, tracking o fecha estimada de envío en el contexto, usalos.
+          Si no hay datos particulares del envío, usá los plazos generales del RAG y pedí el número de pedido;
+          no respondas solamente que no tenés información.
           No reveles que estás en un simulador.
 
           Instrucciones del vendedor:
@@ -132,8 +137,22 @@ module ReplyAi
         lines = []
         lines << "Producto: #{product.title} (#{item_id})" if product
         lines << "Categoría: #{category.name} (#{category_id})" if category
-        lines << "Contexto de la prueba: #{context.except('item_id', 'category_id').to_json}" if context.any?
+
+        order = context['order'].to_h
+        shipment = context['shipment'].to_h
+        lines << "Venta: #{order.to_json}" if order.any?
+        lines << "Envío: #{shipment.to_json}" if shipment.any?
         lines.presence&.join("\n") || '(sin contexto de compra)'
+      end
+
+      def route_for(intent)
+        human = %w[facturacion handoff].include?(intent)
+        {
+          'decision' => human ? 'derivacion_humana' : 'respuesta_ia',
+          'ai_responds' => !human,
+          'human_handoff' => human,
+          'reason' => human ? intent : 'respuesta_generada'
+        }
       end
 
       def rag_documents
