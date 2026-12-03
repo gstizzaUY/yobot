@@ -38,6 +38,12 @@ Rails.application.routes.prepend do
   # Vista dedicada de configuración IA Post-Venta
   get  '/dashboard/post-venta'        => 'landing#post_venta',           as: :reply_ai_post_venta
   post '/dashboard/post-venta/update' => 'landing#update_post_venta',    as: :update_post_venta
+  # Simulador interactivo de post-venta (aislado por cuenta)
+  get    '/dashboard/post-venta/simulador' => 'landing#post_sale_simulation', as: :post_sale_simulation
+  post   '/dashboard/post-venta/simulador/sessions' => 'landing#simulation_create', as: :post_sale_simulation_sessions
+  get    '/dashboard/post-venta/simulador/sessions/:id' => 'landing#simulation_show', as: :post_sale_simulation_session
+  post   '/dashboard/post-venta/simulador/sessions/:id/messages' => 'landing#simulation_message', as: :post_sale_simulation_messages
+  delete '/dashboard/post-venta/simulador/sessions/:id' => 'landing#simulation_destroy', as: :post_sale_simulation_session_delete
   post   '/dashboard/pv-upload'          => 'landing#pv_upload_document',  as: :pv_upload_document
   delete '/dashboard/pv-docs/:id'        => 'landing#pv_destroy_document', as: :reply_ai_pv_destroy_doc
   # Interno worker -> app: archivo, reproceso y estado de documentos post-venta.

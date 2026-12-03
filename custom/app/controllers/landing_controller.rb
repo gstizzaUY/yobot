@@ -8,9 +8,9 @@ class LandingController < ApplicationController
 
   PASSWORD_COMPLEXITY_REGEX = /(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])/.freeze
 
-  skip_before_action :authenticate_user!, only: [:index, :signup, :create_account, :meli_callback, :welcome, :go_to_chats, :dashboard, :logout, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :rag_search, :human_answer, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :bot_active, :conversation_ai_gate, :post_venta, :update_post_venta, :pv_upload_document, :pv_destroy_document, :pv_rag_search, :bulk_import_preview, :bulk_import, :bulk_import_file, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :bridge_question, :bridge_message, :bridge_order, :bridge_claim, :bridge_manual_response, :bridge_sign, :bridge_seller_status, :bridge_register, :bridge_sync_config, :bridge_message_status, :bridge_sync_conversation_reads, :claims_webhook, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_postsale_ml_messages, :check_postsale_human_reply, :dashboard_sync_postsale_ml_messages, :pv_document_file, :pv_document_reprocess, :pv_document_status, :export_products], raise: false
+  skip_before_action :authenticate_user!, only: [:index, :signup, :create_account, :meli_callback, :welcome, :go_to_chats, :dashboard, :logout, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :rag_search, :human_answer, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :bot_active, :conversation_ai_gate, :post_venta, :update_post_venta, :pv_upload_document, :pv_destroy_document, :pv_rag_search, :bulk_import_preview, :bulk_import, :bulk_import_file, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :bridge_question, :bridge_message, :bridge_order, :bridge_claim, :bridge_manual_response, :bridge_sign, :bridge_seller_status, :bridge_register, :bridge_sync_config, :bridge_message_status, :bridge_sync_conversation_reads, :claims_webhook, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_postsale_ml_messages, :check_postsale_human_reply, :dashboard_sync_postsale_ml_messages, :pv_document_file, :pv_document_reprocess, :pv_document_status, :export_products, :post_sale_simulation, :simulation_create, :simulation_show, :simulation_message, :simulation_destroy], raise: false
   layout false
-  before_action :set_account, only: [:dashboard, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :post_venta, :update_post_venta, :pv_upload_document, :pv_destroy_document, :bulk_import_preview, :bulk_import, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_products, :export_products, :bridge_sync_config, :dashboard_sync_postsale_ml_messages]
+  before_action :set_account, only: [:dashboard, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :post_venta, :update_post_venta, :pv_upload_document, :pv_destroy_document, :bulk_import_preview, :bulk_import, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_products, :export_products, :post_sale_simulation, :simulation_create, :simulation_show, :simulation_message, :simulation_destroy, :bridge_sync_config, :dashboard_sync_postsale_ml_messages]
   # Modo recepción (testing): cuentas marcadas receive_only reciben/ingestan el flujo
   # (preguntas, mensajes, reclamos → Chatwoot) pero NUNCA ejecutan acciones que escriban en ML/Yobot.
   before_action :reject_receive_only_write, only: [:claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_allow_return, :claim_open_dispute, :claim_agent_execute, :claim_agent_rerun, :return_review, :change_allow_replace]
@@ -191,6 +191,76 @@ class LandingController < ApplicationController
 
   def post_venta
     setup_dashboard_vars
+  end
+
+  def post_sale_simulation
+    setup_dashboard_vars
+    @simulation_sessions = @account.reply_ai_simulation_sessions.order(created_at: :desc).limit(10)
+  end
+
+  def simulation_create
+    session = @account.reply_ai_simulation_sessions.create!(
+      user_id: warden.user(:user)&.id,
+      mode: %w[free scenario].include?(params[:mode].to_s) ? params[:mode].to_s : 'free',
+      scenario_key: params[:scenario_key].to_s.presence,
+      context: simulation_context_params,
+      config_snapshot: @account.custom_attributes.to_h.dig('config', 'post_venta_ia') || {}
+    )
+    render json: simulation_session_json(session), status: :created
+  rescue ActiveRecord::RecordInvalid => e
+    render json: { error: e.record.errors.full_messages.to_sentence }, status: :unprocessable_entity
+  end
+
+  def simulation_show
+    session = @account.reply_ai_simulation_sessions.find(params[:id])
+    render json: simulation_session_json(session)
+  rescue ActiveRecord::RecordNotFound
+    head :not_found
+  end
+
+  def simulation_message
+    session = @account.reply_ai_simulation_sessions.find(params[:id])
+    content = params[:content].to_s.strip
+    files = Array(params[:attachments]).select { |file| file.respond_to?(:read) }
+
+    if content.blank? && files.empty?
+      return render json: { error: 'Escribí un mensaje o adjuntá un archivo.' }, status: :unprocessable_entity
+    end
+
+    if params[:context].present?
+      session.update!(context: simulation_context_params)
+    end
+
+    buyer_message = session.messages.create!(role: 'buyer', content: content)
+    files.each { |file| attach_simulation_file(buyer_message, file) }
+
+    result = ReplyAi::PostSaleSimulation::Runner.new(session, buyer_message).perform
+    assistant_message = session.messages.create!(
+      role: 'assistant',
+      content: result.delete('answer').to_s,
+      metadata: result
+    )
+    session.update!(last_error: nil)
+
+    render json: {
+      session_id: session.id,
+      messages: session.messages.includes(attachments: { file_attachment: :blob }).map { |message| simulation_message_json(message) },
+      trace: assistant_message.metadata
+    }
+  rescue ActiveRecord::RecordNotFound
+    head :not_found
+  rescue StandardError => e
+    Rails.logger.error("[post_sale_simulation] #{e.class}: #{e.message}")
+    session&.update_columns(last_error: e.message, status: 'error')
+    render json: { error: e.message }, status: :unprocessable_entity
+  end
+
+  def simulation_destroy
+    session = @account.reply_ai_simulation_sessions.find(params[:id])
+    session.destroy!
+    head :no_content
+  rescue ActiveRecord::RecordNotFound
+    head :not_found
   end
 
   def update_post_venta
@@ -2304,6 +2374,74 @@ class LandingController < ApplicationController
   rescue StandardError => e
     Rails.logger.error "ensure_reply_agent_user: #{e.message}"
     nil
+  end
+
+  def simulation_context_params
+    raw = params[:context]
+    raw = raw.to_unsafe_h if raw.respond_to?(:to_unsafe_h)
+    raw = raw.to_h if raw.respond_to?(:to_h)
+    raw = JSON.parse(raw) if raw.is_a?(String)
+    raw = raw.is_a?(Hash) ? raw : {}
+    raw.stringify_keys.slice('item_id', 'category_id', 'order', 'shipment', 'conversation_status')
+  rescue JSON::ParserError
+    {}
+  end
+
+  def simulation_session_json(session)
+    {
+      id: session.id,
+      mode: session.mode,
+      scenario_key: session.scenario_key,
+      status: session.status,
+      context: session.context,
+      created_at: session.created_at.iso8601,
+      messages: session.messages.includes(attachments: { file_attachment: :blob }).map { |message| simulation_message_json(message) }
+    }
+  end
+
+  def simulation_message_json(message)
+    {
+      id: message.id,
+      role: message.role,
+      content: message.content,
+      metadata: message.metadata,
+      created_at: message.created_at.iso8601,
+      attachments: message.attachments.map do |attachment|
+        {
+          id: attachment.id,
+          file_name: attachment.file_name,
+          content_type: attachment.content_type,
+          byte_size: attachment.byte_size,
+          kind: attachment.kind
+        }
+      end
+    }
+  end
+
+  def attach_simulation_file(message, file)
+    size = file.size.to_i
+    raise 'El archivo supera el máximo de 20 MB.' if size > 20.megabytes
+
+    content_type = file.content_type.to_s
+    kind = if content_type.start_with?('image/')
+             'image'
+           elsif content_type.start_with?('audio/')
+             'audio'
+           elsif content_type == 'application/pdf'
+             'pdf'
+           else
+             'text'
+           end
+
+    attachment = message.attachments.build(
+      file_name: file.original_filename,
+      content_type: content_type,
+      byte_size: size,
+      kind: kind
+    )
+    file.rewind
+    attachment.file.attach(io: file, filename: file.original_filename, content_type: content_type)
+    attachment.save!
   end
 
   def set_account
