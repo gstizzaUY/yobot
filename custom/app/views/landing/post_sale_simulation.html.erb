@@ -57,27 +57,85 @@
         </div>
         <div class="p-5 space-y-4">
           <label class="block">
+            <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Producto del catálogo</span>
+            <select id="ctx-product-picker"
+                    class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+              <option value="">Elegir producto...</option>
+              <% @simulation_products.each do |product| %>
+                <option value="<%= product.meli_item_id %>" data-category="<%= product.category_id %>">
+                  <%= product.title %> · <%= product.meli_item_id %>
+                </option>
+              <% end %>
+            </select>
+          </label>
+          <label class="block">
             <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Item ID</span>
-            <input id="ctx-item-id" type="text" placeholder="MLA1936722154"
+            <input id="ctx-item-id" type="text" placeholder="MLA1936722154" list="sim-products"
                    class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+            <datalist id="sim-products">
+              <% @simulation_products.each do |product| %>
+                <option value="<%= product.meli_item_id %>" data-category="<%= product.category_id %>"><%= product.title %></option>
+              <% end %>
+            </datalist>
           </label>
           <label class="block">
             <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Categoría</span>
-            <input id="ctx-category-id" type="text" placeholder="MLA1574"
+            <input id="ctx-category-id" type="text" placeholder="Se completa al elegir un producto"
                    class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+          </label>
+          <label class="block">
+            <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Estado de prueba</span>
+            <select id="ctx-state-template"
+                    class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+              <option value="">Personalizado</option>
+              <option value="pending_payment" data-order="payment_required" data-shipment="" data-message="Hola, ¿cómo está el estado de mi compra?">Pago pendiente</option>
+              <option value="paid_no_shipping" data-order="paid" data-shipment="" data-message="Hola, ¿cuándo llega mi compra?">Pagado, sin envío</option>
+              <option value="shipped" data-order="paid" data-shipment="shipped" data-tracking="SIM-TRACK-001" data-eta="2026-12-10" data-message="Hola, ¿dónde está mi pedido?">Despachado</option>
+              <option value="in_transit" data-order="paid" data-shipment="in_transit" data-tracking="SIM-TRACK-001" data-eta="2026-12-10" data-message="Hola, quiero saber por dónde va mi envío.">En camino</option>
+              <option value="out_for_delivery" data-order="paid" data-shipment="out_for_delivery" data-tracking="SIM-TRACK-001" data-eta="2026-12-10" data-message="Hola, ¿llega hoy mi pedido?">En reparto</option>
+              <option value="delivered" data-order="paid" data-shipment="delivered" data-tracking="SIM-TRACK-001" data-eta="2026-12-09" data-message="Hola, ya recibí mi pedido. Gracias.">Entregado</option>
+              <option value="not_delivered" data-order="paid" data-shipment="not_delivered" data-tracking="SIM-TRACK-001" data-eta="2026-12-10" data-message="Hola, el pedido no llegó. ¿Qué pasa?">No entregado</option>
+              <option value="cancelled" data-order="cancelled" data-shipment="cancelled" data-message="Hola, necesito saber por qué se canceló mi compra.">Cancelado</option>
+            </select>
           </label>
           <label class="block">
             <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Estado de venta</span>
-            <input id="ctx-order-status" type="text" placeholder="paid"
-                   class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+            <select id="ctx-order-status"
+                    class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+              <option value="payment_required">Pago pendiente</option>
+              <option value="paid" selected>Pagado</option>
+              <option value="cancelled">Cancelado</option>
+              <option value="delivered">Finalizado</option>
+            </select>
           </label>
           <label class="block">
             <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Estado de envío</span>
-            <input id="ctx-shipment-status" type="text" placeholder="shipped"
-                   class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+            <select id="ctx-shipment-status"
+                    class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+              <option value="">Sin envío</option>
+              <option value="ready_to_ship">Listo para despachar</option>
+              <option value="shipped">Despachado</option>
+              <option value="in_transit">En camino</option>
+              <option value="out_for_delivery">En reparto</option>
+              <option value="delivered">Entregado</option>
+              <option value="not_delivered">No entregado</option>
+              <option value="cancelled">Cancelado</option>
+            </select>
           </label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block">
+              <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Tracking</span>
+              <input id="ctx-tracking" type="text" placeholder="SIM-TRACK-001"
+                     class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+            </label>
+            <label class="block">
+              <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Fecha estimada</span>
+              <input id="ctx-eta" type="date"
+                     class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+            </label>
+          </div>
           <div class="rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 p-3 text-xs text-blue-700 dark:text-blue-300">
-            No se crean conversaciones reales ni se envían mensajes a Mercado Libre o Yobot.
+            Datos ficticios de prueba. No se crean conversaciones reales ni se envían mensajes a Mercado Libre o Yobot.
           </div>
         </div>
       </section>
@@ -157,10 +215,48 @@
       return {
         item_id: $('ctx-item-id').value.trim(),
         category_id: $('ctx-category-id').value.trim(),
-        order: { status: $('ctx-order-status').value.trim() },
-        shipment: { status: $('ctx-shipment-status').value.trim() }
+        order: { status: $('ctx-order-status').value },
+        shipment: {
+          status: $('ctx-shipment-status').value,
+          tracking: $('ctx-tracking').value.trim(),
+          estimated_delivery: $('ctx-eta').value
+        }
       };
     }
+
+    function applyProductOption(option) {
+      if (!option) return;
+      $('ctx-item-id').value = option.value;
+      $('ctx-category-id').value = option.dataset.category || '';
+    }
+
+    function syncProductFromPicker() {
+      const picker = $('ctx-product-picker');
+      applyProductOption(picker.selectedOptions[0]);
+    }
+
+    function syncCategoryFromItem() {
+      const itemId = $('ctx-item-id').value.trim();
+      const option = Array.from(document.querySelectorAll('#sim-products option')).find((op) => op.value === itemId);
+      if (option) $('ctx-category-id').value = option.dataset.category || '';
+    }
+
+    function applyStateTemplate() {
+      const select = $('ctx-state-template');
+      const option = select.selectedOptions[0];
+      if (!option || !option.value) return;
+      $('ctx-order-status').value = option.dataset.order || 'paid';
+      $('ctx-shipment-status').value = option.dataset.shipment || '';
+      $('ctx-tracking').value = option.dataset.tracking || '';
+      $('ctx-eta').value = option.dataset.eta || '';
+      if (option.dataset.message && !$('sim-input').value.trim()) {
+        $('sim-input').value = option.dataset.message;
+      }
+    }
+
+    $('ctx-product-picker').addEventListener('change', syncProductFromPicker);
+    $('ctx-item-id').addEventListener('change', syncCategoryFromItem);
+    $('ctx-state-template').addEventListener('change', applyStateTemplate);
 
     function setMode(mode) {
       currentMode = mode;
@@ -248,6 +344,9 @@
       `).join('') || '<p class="text-xs text-gray-400">Sin acciones simuladas.</p>';
       $('trace-panel').innerHTML = `
         <div class="space-y-5">
+          <div class="rounded-xl px-3 py-2 text-xs font-bold ${trace.route?.decision === 'derivacion_humana' ? 'bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-300' : 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-300'}">
+            ${trace.route?.decision === 'derivacion_humana' ? 'Derivado a humano · la IA se desconecta' : 'IA responde'}
+          </div>
           <div class="grid grid-cols-2 gap-2">
             <div class="rounded-xl bg-gray-50 dark:bg-[#21242c] p-3">
               <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Intención</p>
@@ -265,10 +364,6 @@
           <div>
             <p class="text-[10px] font-black uppercase tracking-wide text-gray-400 mb-2">Acciones simuladas</p>
             ${actions}
-          </div>
-          <div class="rounded-xl bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800 p-3">
-            <p class="text-xs font-bold text-green-700 dark:text-green-300">No se envió nada</p>
-            <p class="text-[11px] text-green-600 dark:text-green-400 mt-1">Mercado Libre: 0 · Yobot: 0 · Chatwoot: 0</p>
           </div>
         </div>
       `;
