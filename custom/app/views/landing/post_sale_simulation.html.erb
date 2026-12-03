@@ -37,7 +37,7 @@
            class="text-sm font-bold text-[#fd5101] hover:underline whitespace-nowrap">← Volver a Post-Venta</a>
         <div class="min-w-0">
           <h1 class="text-lg font-bold text-gray-900 dark:text-white truncate">Simulador Post-Venta</h1>
-          <p class="text-xs text-gray-500 dark:text-gray-400 truncate"><%= @account.name %> · prueba aislada, sin enviar mensajes</p>
+          <p class="text-xs text-gray-500 dark:text-gray-400 truncate"><%= @account.name %> · prueba aislada · no envía a Mercado Libre ni Yobot</p>
         </div>
       </div>
       <button id="new-session-btn" type="button"
@@ -135,7 +135,7 @@
             </label>
           </div>
           <div class="rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 p-3 text-xs text-blue-700 dark:text-blue-300">
-            Datos ficticios de prueba. No se crean conversaciones reales ni se envían mensajes a Mercado Libre o Yobot.
+            Datos ficticios de prueba. Se usa una conversación de prueba aislada de Chatwoot; no se envía nada a Mercado Libre ni a Yobot.
           </div>
         </div>
       </section>
@@ -188,7 +188,7 @@
       <section class="sim-card bg-white dark:bg-[#1c1e22] border border-gray-100 dark:border-[#2d3139] rounded-2xl overflow-hidden">
         <div class="px-5 py-4 border-b border-gray-100 dark:border-[#2d3139]">
           <h2 class="text-sm font-bold text-gray-800 dark:text-gray-100">Traza de la simulación</h2>
-          <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Todo lo que la IA habría usado y hecho.</p>
+          <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Todo lo que la IA usó y hizo en el flujo real.</p>
         </div>
         <div id="trace-panel" class="sim-scroll p-5 overflow-y-auto max-h-[720px] text-sm text-gray-500 dark:text-gray-400">
           <p class="text-xs">Todavía no hay una respuesta simulada.</p>
