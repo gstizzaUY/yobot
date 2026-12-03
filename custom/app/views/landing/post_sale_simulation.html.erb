@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="<%= form_authenticity_token %>">
+  <title>Simulador Post-Venta | reply-AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
+          colors: {
+            brand: {
+              DEFAULT: '#fd5101', dark: '#d94200', light: '#ff7c3f',
+              pale: '#fff4ef', border: '#ffd0b8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-gray-50 dark:bg-[#151718] font-sans">
+  <header class="bg-white dark:bg-[#1c1e22] border-b border-gray-100 dark:border-[#2d3139]">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-4 min-w-0">
+        <a href="<%= reply_ai_dashboard_path(tab: 'postventa', sub: 'docs') %>"
+           class="text-sm font-bold text-[#fd5101] hover:underline whitespace-nowrap">← Volver a Post-Venta</a>
+        <div class="min-w-0">
+          <h1 class="text-lg font-bold text-gray-900 dark:text-white truncate">Simulador Post-Venta</h1>
+          <p class="text-xs text-gray-500 dark:text-gray-400 truncate"><%= @account.name %> · prueba aislada, sin enviar mensajes</p>
+        </div>
+      </div>
+      <button id="new-session-btn" type="button"
+              class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-[#fd5101] hover:bg-[#d94200] transition whitespace-nowrap">
+        + Nueva prueba
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-[1600px] mx-auto p-4 sm:p-6">
+    <div class="grid grid-cols-1 xl:grid-cols-[280px_minmax(0,1fr)_360px] gap-4">
+      <!-- Contexto -->
+      <section class="sim-card bg-white border border-gray-100 rounded-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-100 dark:border-[#2d3139]">
+          <h2 class="text-sm font-bold text-gray-800 dark:text-gray-100">Contexto de prueba</h2>
+          <p class="text-xs text-gray-400 mt-1">El item/categoría se usan para probar RAG. La venta y el envío son ficticios.</p>
+        </div>
+        <div class="p-5 space-y-4">
+          <label class="block">
+            <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Item ID</span>
+            <input id="ctx-item-id" type="text" placeholder="MLA1936722154"
+                   class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+          </label>
+          <label class="block">
+            <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Categoría</span>
+            <input id="ctx-category-id" type="text" placeholder="MLA1574"
+                   class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+          </label>
+          <label class="block">
+            <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Estado de venta</span>
+            <input id="ctx-order-status" type="text" placeholder="paid"
+                   class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+          </label>
+          <label class="block">
+            <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Estado de envío</span>
+            <input id="ctx-shipment-status" type="text" placeholder="shipped"
+                   class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+          </label>
+          <div class="rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 p-3 text-xs text-blue-700 dark:text-blue-300">
+            No se crean conversaciones reales ni se envían mensajes a Mercado Libre o Yobot.
+          </div>
+        </div>
+      </section>
+
+      <!-- Chat -->
+      <section class="sim-card bg-white border border-gray-100 rounded-2xl overflow-hidden flex flex-col min-h-[640px]">
+        <div class="px-5 py-3 border-b border-gray-100 dark:border-[#2d3139] flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold uppercase tracking-wide text-gray-400">Modo</span>
+          <button id="mode-free" type="button" data-mode="free"
+                  class="mode-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#fd5101] text-white">Libre</button>
+          <button id="mode-scenario" type="button" data-mode="scenario"
+                  class="mode-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 dark:bg-[#21242c] text-gray-600 dark:text-gray-300">Escenario</button>
+        </div>
+
+        <div id="scenario-bar" class="hidden px-5 py-3 border-b border-gray-100 dark:border-[#2d3139] flex gap-2 flex-wrap">
+          <button type="button" class="scenario-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-orange-50 text-[#b04000] hover:bg-orange-100" data-scenario="facturacion" data-message="Hola, necesito la factura de mi compra.">Facturación</button>
+          <button type="button" class="scenario-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100" data-scenario="logistica" data-message="Hola, quería saber cuándo llega mi pedido.">Logística</button>
+          <button type="button" class="scenario-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200" data-scenario="soporte" data-message="Hola, tengo una consulta sobre el producto que compré.">Soporte</button>
+          <button type="button" class="scenario-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100" data-scenario="handoff" data-message="Estoy muy disconforme y quiero hablar con una persona.">Derivación humana</button>
+          <button type="button" class="scenario-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-green-50 text-green-700 hover:bg-green-100" data-scenario="cierre" data-message="Muchas gracias, ya está resuelto.">Cierre</button>
+          <button type="button" class="scenario-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 hover:bg-purple-100" data-scenario="rag_global" data-message="¿Cuáles son las políticas de garantía y devolución?">RAG global</button>
+          <button type="button" class="scenario-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 hover:bg-purple-100" data-scenario="rag_categoria" data-message="¿Qué información tienen sobre esta categoría de productos?">RAG categoría</button>
+          <button type="button" class="scenario-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 hover:bg-purple-100" data-scenario="rag_producto" data-message="¿Qué características tiene este producto?">RAG producto</button>
+        </div>
+
+        <div id="chat-messages" class="sim-scroll flex-1 overflow-y-auto p-5 space-y-4 bg-gray-50/60 dark:bg-[#181a1e]">
+          <div class="text-center py-10">
+            <p class="text-sm font-bold text-gray-500 dark:text-gray-400">Empezá una prueba</p>
+            <p class="text-xs text-gray-400 mt-1">Elegí un contexto o usá el modo libre y escribí como si fueras el comprador.</p>
+          </div>
+        </div>
+
+        <div class="border-t border-gray-100 dark:border-[#2d3139] p-4 bg-white dark:bg-[#1c1e22]">
+          <div id="sim-error" class="hidden mb-2 text-xs text-red-600 dark:text-red-400"></div>
+          <div class="flex items-end gap-2">
+            <label class="cursor-pointer p-2.5 rounded-xl bg-gray-100 dark:bg-[#21242c] text-gray-500 hover:text-[#fd5101]" title="Adjuntar archivo">
+              📎
+              <input id="sim-files" type="file" multiple accept="image/*,.pdf,audio/*,text/plain,.csv" class="hidden">
+            </label>
+            <textarea id="sim-input" rows="1" placeholder="Escribí el mensaje del comprador..."
+                      class="sim-input flex-1 resize-none px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30"></textarea>
+            <button id="sim-send" type="button"
+                    class="px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-[#fd5101] hover:bg-[#d94200] transition">Enviar</button>
+          </div>
+          <div id="file-names" class="text-xs text-gray-400 mt-2"></div>
+        </div>
+      </section>
+
+      <!-- Traza -->
+      <section class="sim-card bg-white border border-gray-100 rounded-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-100 dark:border-[#2d3139]">
+          <h2 class="text-sm font-bold text-gray-800 dark:text-gray-100">Traza de la simulación</h2>
+          <p class="text-xs text-gray-400 mt-1">Todo lo que la IA habría usado y hecho.</p>
+        </div>
+        <div id="trace-panel" class="sim-scroll p-5 overflow-y-auto max-h-[720px] text-sm text-gray-500 dark:text-gray-400">
+          <p class="text-xs">Todavía no hay una respuesta simulada.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const CSRF = document.querySelector('meta[name="csrf-token"]').content;
+    const SESSIONS_URL = '<%= post_sale_simulation_sessions_path %>';
+    const MESSAGES_URL = (id) => `<%= post_sale_simulation_session_path(id: '__ID__') %>`.replace('__ID__', id) + '/messages';
+    const CONTEXT_URL = (id) => `<%= post_sale_simulation_session_path(id: '__ID__') %>`.replace('__ID__', id);
+    let sessionId = null;
+    let currentMode = 'free';
+    let currentScenario = null;
+
+    const $ = (id) => document.getElementById(id);
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[char]));
+
+    function context() {
+      return {
+        item_id: $('ctx-item-id').value.trim(),
+        category_id: $('ctx-category-id').value.trim(),
+        order: { status: $('ctx-order-status').value.trim() },
+        shipment: { status: $('ctx-shipment-status').value.trim() }
+      };
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll('.mode-btn').forEach((button) => {
+        const active = button.dataset.mode === mode;
+        button.classList.toggle('bg-[#fd5101]', active);
+        button.classList.toggle('text-white', active);
+        button.classList.toggle('bg-gray-100', !active);
+        button.classList.toggle('dark:bg-[#21242c]', !active);
+        button.classList.toggle('text-gray-600', !active);
+        button.classList.toggle('dark:text-gray-300', !active);
+      });
+      $('scenario-bar').classList.toggle('hidden', mode !== 'scenario');
+    }
+
+    document.querySelectorAll('.mode-btn').forEach((button) => {
+      button.addEventListener('click', () => setMode(button.dataset.mode));
+    });
+
+    document.querySelectorAll('.scenario-btn').forEach((button) => {
+      button.addEventListener('click', () => {
+        currentMode = 'scenario';
+        currentScenario = button.dataset.scenario;
+        setMode('scenario');
+        $('sim-input').value = button.dataset.message || '';
+        $('sim-input').focus();
+      });
+    });
+
+    async function ensureSession() {
+      if (sessionId) return sessionId;
+      const response = await fetch(SESSIONS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CSRF },
+        body: JSON.stringify({ mode: currentMode, scenario_key: currentScenario, context: context() })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudo crear la sesión.');
+      sessionId = data.id;
+      return sessionId;
+    }
+
+    function showError(message) {
+      const element = $('sim-error');
+      element.textContent = message;
+      element.classList.toggle('hidden', !message);
+    }
+
+    function renderMessages(messages) {
+      if (!messages || messages.length === 0) return;
+      const container = $('chat-messages');
+      container.innerHTML = '';
+      messages.forEach((message) => {
+        const mine = message.role === 'buyer';
+        const attachments = (message.attachments || []).map((file) =>
+          `<div class="text-[11px] mt-1 opacity-80">📎 ${escapeHtml(file.file_name)}</div>`
+        ).join('');
+        container.insertAdjacentHTML('beforeend', `
+          <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[78%] px-4 py-3 rounded-2xl text-sm leading-relaxed ${mine ? 'bg-[#fd5101] text-white rounded-br-md' : 'bg-white dark:bg-[#1c1e22] text-gray-700 dark:text-gray-200 border border-gray-100 dark:border-[#2d3139] rounded-bl-md'}">
+              <p class="whitespace-pre-wrap">${escapeHtml(message.content)}</p>
+              ${attachments}
+            </div>
+          </div>
+        `);
+      });
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function renderTrace(trace) {
+      if (!trace) return;
+      const docs = (trace.rag_docs || []).map((doc) => `
+        <div class="rounded-xl border border-gray-100 dark:border-[#2d3139] p-3 mb-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-black uppercase tracking-wide text-[#fd5101]">${escapeHtml(doc.level)}</span>
+            <span class="text-[10px] text-gray-400">${escapeHtml(doc.reference_id)}</span>
+          </div>
+          <p class="text-xs text-gray-600 dark:text-gray-300 mt-1">${escapeHtml(doc.content)}</p>
+        </div>
+      `).join('') || '<p class="text-xs text-gray-400">Sin documentos RAG.</p>';
+      const actions = (trace.actions || []).map((action) => `
+        <div class="text-xs rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-300 px-3 py-2 mb-1">
+          ${escapeHtml(action.tipo)}${action.destino ? ' → ' + escapeHtml(action.destino) : ''} ${action.motivo ? '(' + escapeHtml(action.motivo) + ')' : ''} · simulado
+        </div>
+      `).join('') || '<p class="text-xs text-gray-400">Sin acciones simuladas.</p>';
+      $('trace-panel').innerHTML = `
+        <div class="space-y-5">
+          <div class="grid grid-cols-2 gap-2">
+            <div class="rounded-xl bg-gray-50 dark:bg-[#21242c] p-3">
+              <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Intención</p>
+              <p class="font-bold text-gray-800 dark:text-gray-100 mt-1">${escapeHtml(trace.intent)}</p>
+            </div>
+            <div class="rounded-xl bg-gray-50 dark:bg-[#21242c] p-3">
+              <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Sentimiento</p>
+              <p class="font-bold text-gray-800 dark:text-gray-100 mt-1">${escapeHtml(trace.sentiment)}</p>
+            </div>
+          </div>
+          <div>
+            <p class="text-[10px] font-black uppercase tracking-wide text-gray-400 mb-2">RAG usado</p>
+            ${docs}
+          </div>
+          <div>
+            <p class="text-[10px] font-black uppercase tracking-wide text-gray-400 mb-2">Acciones simuladas</p>
+            ${actions}
+          </div>
+          <div class="rounded-xl bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800 p-3">
+            <p class="text-xs font-bold text-green-700 dark:text-green-300">No se envió nada</p>
+            <p class="text-[11px] text-green-600 dark:text-green-400 mt-1">Mercado Libre: 0 · Yobot: 0 · Chatwoot: 0</p>
+          </div>
+        </div>
+      `;
+    }
+
+    async function sendMessage() {
+      const content = $('sim-input').value.trim();
+      const files = $('sim-files').files;
+      if (!content && (!files || files.length === 0)) {
+        showError('Escribí un mensaje o adjuntá un archivo.');
+        return;
+      }
+      showError('');
+      const button = $('sim-send');
+      button.disabled = true;
+      button.textContent = 'Simulando...';
+      try {
+        const id = await ensureSession();
+        const form = new FormData();
+        form.append('content', content);
+        form.append('context', JSON.stringify(context()));
+        Array.from(files || []).forEach((file) => form.append('attachments[]', file, file.name));
+        const response = await fetch(MESSAGES_URL(id), {
+          method: 'POST',
+          headers: { 'X-CSRF-Token': CSRF },
+          body: form
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'No se pudo ejecutar la simulación.');
+        renderMessages(data.messages);
+        renderTrace(data.trace);
+        $('sim-input').value = '';
+        $('sim-files').value = '';
+        $('file-names').textContent = '';
+      } catch (error) {
+        showError(error.message);
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Enviar';
+      }
+    }
+
+    $('sim-send').addEventListener('click', sendMessage);
+    $('sim-input').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+      }
+    });
+    $('sim-files').addEventListener('change', () => {
+      $('file-names').textContent = Array.from($('sim-files').files || []).map((file) => file.name).join(', ');
+    });
+    $('new-session-btn').addEventListener('click', () => {
+      sessionId = null;
+      currentScenario = null;
+      $('chat-messages').innerHTML = '<div class="text-center py-10"><p class="text-sm font-bold text-gray-500 dark:text-gray-400">Nueva prueba</p><p class="text-xs text-gray-400 mt-1">Elegí un contexto o escribí un mensaje.</p></div>';
+      $('trace-panel').innerHTML = '<p class="text-xs">Todavía no hay una respuesta simulada.</p>';
+      $('sim-input').value = '';
+      $('sim-files').value = '';
+      $('file-names').textContent = '';
+      showError('');
+    });
+  </script>
+</body>
+</html>

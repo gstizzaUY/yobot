@@ -1763,6 +1763,25 @@ ActiveRecord::Schema[7.2].define(version: 2099_01_01_000002) do
     t.index ["source_doc_id"], name: "index_reply_ai_documents_on_source_doc_id"
   end
 
+  create_table "reply_ai_ml_messages", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "conversation_id", null: false
+    t.bigint "message_id"
+    t.string "ml_message_id", null: false
+    t.datetime "ml_message_date"
+    t.string "sender_ml_user_id"
+    t.string "direction", default: "seller", null: false
+    t.string "sync_status", default: "pending", null: false
+    t.string "attachment_status", default: "none", null: false
+    t.text "error_message"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "ml_message_id"], name: "index_reply_ai_ml_messages_on_account_id_and_ml_message_id", unique: true
+    t.index ["conversation_id"], name: "index_reply_ai_ml_messages_on_conversation_id"
+    t.index ["message_id"], name: "index_reply_ai_ml_messages_on_message_id"
+  end
+
   create_table "reply_ai_pre_memory", id: :serial, force: :cascade do |t|
     t.string "session_id", limit: 255, null: false
     t.jsonb "message", null: false
@@ -1784,6 +1803,43 @@ ActiveRecord::Schema[7.2].define(version: 2099_01_01_000002) do
     t.index ["account_id", "yobot_chunk_id"], name: "idx_rag_pv_docs_account_yobot_chunk", unique: true
     t.index ["account_id"], name: "index_reply_ai_pv_documents_on_account_id"
     t.index ["source_doc_id"], name: "index_reply_ai_pv_documents_on_source_doc_id"
+  end
+
+  create_table "reply_ai_simulation_attachments", force: :cascade do |t|
+    t.bigint "simulation_message_id", null: false
+    t.string "file_name"
+    t.string "content_type"
+    t.bigint "byte_size"
+    t.string "kind"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["simulation_message_id"], name: "index_reply_ai_simulation_attachments_on_simulation_message_id"
+  end
+
+  create_table "reply_ai_simulation_messages", force: :cascade do |t|
+    t.bigint "simulation_session_id", null: false
+    t.string "role", null: false
+    t.text "content"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["simulation_session_id"], name: "index_reply_ai_simulation_messages_on_simulation_session_id"
+  end
+
+  create_table "reply_ai_simulation_sessions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id"
+    t.string "mode", default: "free", null: false
+    t.string "scenario_key"
+    t.string "status", default: "active", null: false
+    t.jsonb "context", default: {}, null: false
+    t.jsonb "config_snapshot", default: {}, null: false
+    t.string "n8n_execution_id"
+    t.text "last_error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "created_at"], name: "idx_on_account_id_created_at_f42172cc3f"
+    t.index ["account_id"], name: "index_reply_ai_simulation_sessions_on_account_id"
   end
 
   create_table "reporting_events", force: :cascade do |t|
