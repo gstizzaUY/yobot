@@ -1,0 +1,236 @@
+require 'json'
+require 'rest-client'
+require 'securerandom'
+require 'uri'
+
+# Ejecuta el workflow real de n8n en modo simulación y lee la respuesta
+# desde la conversación de prueba que el propio workflow crea en Chatwoot.
+class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runner
+  WAIT_TIMEOUT = 120
+  POLL_INTERVAL = 0.5
+
+  def perform
+    pack_id = "SIM-#{@session.account_id}-#{@session.id}"
+    request_id = "sim-#{@session.id}-#{@message.id}-#{SecureRandom.hex(4)}"
+    started_at = Time.current
+
+    post_to_n8n(pack_id: pack_id, request_id: request_id)
+    conversation = wait_for_conversation(pack_id)
+    answer_message = wait_for_answer(conversation, started_at)
+
+    labels = conversation.reload.label_list
+    intent = detect_intent(@message.content.to_s)
+    route = route_for(labels, intent)
+    docs = safe_rag_documents
+
+    {
+      'answer' => answer_message&.content.presence || 'La IA derivó la conversación a una persona.',
+      'intent' => intent,
+      'sentiment' => detect_sentiment(@message.content.to_s),
+      'route' => route,
+      'rag_docs' => docs.map { |doc| document_trace(doc) },
+      'actions' => actions_for(labels, intent),
+      'engine' => 'n8n',
+      'n8n' => {
+        'pack_id' => pack_id,
+        'request_id' => request_id,
+        'conversation_id' => conversation.id,
+        'conversation_display_id' => conversation.display_id,
+        'answer_message_id' => answer_message&.id
+      }
+    }.tap do |result|
+      result['outbound'] = {
+        'mercadolibre' => 0,
+        'yobot' => 0,
+        'chatwoot' => answer_message ? 1 : 0
+      }
+    end
+  end
+
+  private
+
+  def n8n_payload(pack_id, request_id)
+    {
+      event: 'bridge_message',
+      topic: 'messages',
+      user_id: credential.ml_user_id,
+      account_id: @account.id,
+      ml_user_id: credential.ml_user_id,
+      _id: request_id,
+      pack_id: pack_id,
+      message: {
+        id: request_id,
+        text: @message.content.to_s,
+        from: { user_id: simulation_buyer_id, nickname: 'Comprador de prueba' },
+        to: { user_id: credential.ml_user_id },
+        status: 'paid',
+        site_id: 'MLU',
+        message_resources: [],
+        message_attachments: []
+      },
+      order: order_payload,
+      shipment: shipment_payload,
+      conversation_status: 'open',
+      attachments: attachment_urls,
+      simulation: true
+    }
+  end
+
+  def attachment_urls
+    base = ENV.fetch('FRONTEND_URL', 'http://localhost:3000')
+    protocol = base.start_with?('https') ? 'https' : 'http'
+    @message.attachments.includes(file_attachment: :blob).filter_map do |attachment|
+      blob = attachment.file.blob
+      next unless blob
+
+      Rails.application.routes.url_helpers.rails_blob_url(
+        blob,
+        host: URI(base).host,
+        protocol: protocol
+      )
+    end
+  end
+
+  def post_to_n8n(pack_id:, request_id:)
+    RestClient::Request.execute(
+      method: :post,
+      url: webhook_url,
+      payload: n8n_payload(pack_id, request_id).to_json,
+      headers: { content_type: :json, accept: :json },
+      timeout: 30,
+      open_timeout: 10
+    )
+  rescue RestClient::ExceptionWithResponse => e
+    raise "n8n simulation webhook error (#{e.http_code}): #{e.response}"
+  rescue RestClient::Exception => e
+    raise "n8n simulation webhook error: #{e.message}"
+  end
+
+  def wait_for_conversation(pack_id)
+    deadline = Time.current + WAIT_TIMEOUT
+    loop do
+      conversation = ActiveRecord::Base.uncached do
+        @account.conversations
+                .where(inbox_id: post_sale_inbox.id)
+                .where("additional_attributes ->> 'pack_id' = ?", pack_id)
+                .order(:id)
+                .last
+      end
+      return conversation if conversation
+      raise "n8n no creó la conversación de prueba (pack #{pack_id}) dentro de #{WAIT_TIMEOUT}s" if Time.current > deadline
+
+      sleep POLL_INTERVAL
+    end
+  end
+
+  def wait_for_answer(conversation, started_at)
+    deadline = Time.current + WAIT_TIMEOUT
+    loop do
+      labels = ActiveRecord::Base.uncached { conversation.reload.label_list }
+      return nil if labels.include?('atencion-humana')
+
+      answer = ActiveRecord::Base.uncached do
+        conversation.messages
+                    .where(message_type: :outgoing, private: false)
+                    .where('created_at >= ?', started_at)
+                    .order(:id)
+                    .last
+      end
+      return answer if answer
+      raise "n8n no escribió una respuesta en la conversación de prueba dentro de #{WAIT_TIMEOUT}s" if Time.current > deadline
+
+      sleep POLL_INTERVAL
+    end
+  end
+
+  def order_payload
+    context_order = context['order'].to_h
+    product = @account.meli_products.find_by(meli_item_id: context['item_id'].to_s)
+    {
+      id: "SIM-ORDER-#{@session.id}",
+      status: context_order['status'].presence || 'paid',
+      currency_id: 'ARS',
+      total_amount: 0,
+      order_items: [
+        {
+          item: {
+            id: context['item_id'].to_s,
+            title: product&.title.presence || 'Producto de prueba',
+            condition: product&.condition.presence || 'new'
+          },
+          quantity: 1
+        }
+      ],
+      shipping: {
+        logistic_type: 'cross_docking',
+        status: context.dig('shipment', 'status').to_s,
+        tracking_number: context.dig('shipment', 'tracking').to_s
+      }
+    }
+  end
+
+  def shipment_payload
+    context_shipment = context['shipment'].to_h
+    {
+      id: "SIM-SHIPMENT-#{@session.id}",
+      status: context_shipment['status'].to_s,
+      tracking_number: context_shipment['tracking'].to_s,
+      shipping_option: {
+        estimated_delivery_final: { date: context_shipment['estimated_delivery'].to_s }
+      }
+    }
+  end
+
+  def route_for(labels, intent)
+    handoff_label = labels.include?('atencion-humana')
+    human = handoff_label || %w[facturacion handoff].include?(intent)
+    reason = if handoff_label
+               'n8n_handoff'
+             elsif human
+               intent
+             else
+               'n8n_response'
+             end
+    {
+      'decision' => human ? 'derivacion_humana' : 'respuesta_ia',
+      'ai_responds' => !human,
+      'human_handoff' => human,
+      'reason' => reason
+    }
+  end
+
+  def actions_for(labels, intent)
+    return [{ 'tipo' => 'derivar', 'destino' => 'humano', 'motivo' => 'n8n_handoff', 'simulado' => true }] if labels.include?('atencion-humana')
+
+    case intent
+    when 'logistica' then [{ 'tipo' => 'responder', 'canal' => 'mercadolibre', 'motivo' => 'logistica', 'simulado' => true }]
+    when 'cierre' then [{ 'tipo' => 'cerrar_conversacion', 'simulado' => true }]
+    else [{ 'tipo' => 'responder', 'canal' => 'mercadolibre', 'motivo' => intent, 'simulado' => true }]
+    end
+  end
+
+  def safe_rag_documents
+    rag_documents
+  rescue StandardError => e
+    Rails.logger.warn("[post_sale_simulation] RAG trace unavailable: #{e.message}")
+    []
+  end
+
+  def post_sale_inbox
+    @post_sale_inbox ||= @account.inboxes.find_by('name ILIKE ?', '%Post-venta (MercadoLibre)%') ||
+                         raise('No se encontró el inbox Post-venta (MercadoLibre) para la cuenta')
+  end
+
+  def credential
+    @credential ||= @account.meli_credentials.where(status: %w[active bridge]).order(:id).last ||
+                    raise('La cuenta no tiene credenciales de Mercado Libre activas')
+  end
+
+  def simulation_buyer_id
+    @simulation_buyer_id ||= 9_000_000_000 + @session.id
+  end
+
+  def webhook_url
+    ENV.fetch('N8N_POSTSALE_WEBHOOK_URL', 'https://n8nn.w1206-app.site/webhook/chatwoot-postsale')
+  end
+end

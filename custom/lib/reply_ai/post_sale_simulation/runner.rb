@@ -286,7 +286,7 @@ module ReplyAi
         normalized = ActiveSupport::Inflector.transliterate(text.to_s).downcase
         return 'facturacion' if normalized.match?(/factura|comprobante|iva|datos fiscales/)
         return 'handoff' if normalized.match?(/reclamo|devolucion|abogado|defensa al consumidor|roto|falla|mal estado/)
-        return 'logistica' if normalized.match?(/envio|entrega|llega|despacho|seguimiento|tracking|correo/)
+        return 'logistica' if normalized.match?(/envio|entrega|llega|despacho|seguimiento|tracking|correo|pedido|orden/)
         return 'cierre' if normalized.match?(/gracias|listo|perfecto|chau|hasta luego|resuelto/)
 
         'soporte'

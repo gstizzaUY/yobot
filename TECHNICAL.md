@@ -2780,6 +2780,29 @@ el nodo → Unpin).
 (`activated`) + restart de `n8n-main`/`n8n-worker`. El pinData local (datos de prueba del túnel) se
 dejó intacto.
 
+### 23.12 Simulador post-venta conectado a `postsale_main` (2026-12-03)
+
+El simulador del dashboard ya no usa el motor local de Rails para generar la respuesta. Ahora:
+
+- `ReplyAi::PostSaleSimulation::N8nRunner` arma un forward sintético con `simulation: true` y lo manda
+  al webhook `N8N_POSTSALE_WEBHOOK_URL`.
+- `reply_ai_postsale_main` reconoce `simulation` y:
+  - salta `get_buyer_details` y usa un comprador/contacto de prueba;
+  - usa la orden/envío ficticios del simulador;
+  - devuelve la respuesta por una conversación real de Chatwoot, aislada por `pack_id` `SIM-<cuenta>-<sesión>`;
+  - no envía a Mercado Libre, Yobot, ni sincroniza lecturas externas (los nodos de envío devuelven
+    `{ simulated: true, skipped: true }`).
+- El runner espera la conversación y la respuesta en Chatwoot; si el workflow deriva a humano
+  (`atencion-humana`) devuelve la traza de derivación sin fabricar una respuesta.
+- Al borrar la sesión de simulación se eliminan la conversación y el contacto de prueba.
+- Producción y local usan el mismo workflow, pero cada instancia conserva sus URLs/tokens. El JSON
+  del repo está sanitizado; para desplegar producción se parte del JSON descargado de producción y
+  se le aplican los mismos gates.
+
+**Verificación local**: ejecutar el simulador y confirmar que la respuesta coincide con una ejecución
+de `postsale_main`; revisar que no haya requests a `api.mercadolibre.com` ni a `YOBOT_BRIDGE_URL` en la
+ejecución. **Verificación producción**: mismo chequeo contra el workflow activo `Fe22nDQMPMOiSiEk`.
+
 ## 24. Entornos e infraestructura (2026-10-13)
 
 > **Clave para no confundirse**: `https://w1206-app.site` es la instancia **LOCAL (dev)** expuesta por un túnel Cloudflare — **no es producción**.

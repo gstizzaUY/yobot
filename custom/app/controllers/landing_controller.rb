@@ -235,7 +235,7 @@ class LandingController < ApplicationController
     buyer_message = session.messages.create!(role: 'buyer', content: content)
     files.each { |file| attach_simulation_file(buyer_message, file) }
 
-    result = ReplyAi::PostSaleSimulation::Runner.new(session, buyer_message).perform
+    result = ReplyAi::PostSaleSimulation::N8nRunner.new(session, buyer_message).perform
     assistant_message = session.messages.create!(
       role: 'assistant',
       content: result.delete('answer').to_s,
@@ -258,10 +258,20 @@ class LandingController < ApplicationController
 
   def simulation_destroy
     session = @account.reply_ai_simulation_sessions.find(params[:id])
+    destroy_simulation_external_conversation(session)
     session.destroy!
     head :no_content
   rescue ActiveRecord::RecordNotFound
     head :not_found
+  end
+
+  def destroy_simulation_external_conversation(session)
+    pack_id = "SIM-#{session.account_id}-#{session.id}"
+    conversation = session.account.conversations.find_by("additional_attributes ->> 'pack_id' = ?", pack_id)
+    conversation&.destroy!
+    session.account.contacts.find_by(identifier: (9_000_000_000 + session.id).to_s)&.destroy!
+  rescue StandardError => e
+    Rails.logger.warn("[post_sale_simulation] cleanup error: #{e.message}")
   end
 
   def update_post_venta
@@ -462,6 +472,8 @@ class LandingController < ApplicationController
     account = Account.find_by(id: params[:account_id])
     return render json: { active: false, reason: 'account_not_found' } unless account
 
+    return render json: { active: true, reason: 'simulation' } if ActiveModel::Type::Boolean.new.cast(params[:simulation])
+
     config = account.custom_attributes&.dig('config') || {}
     scope  = params[:scope].to_s == 'postventa' ? :postventa : :preventa
 
@@ -499,6 +511,10 @@ class LandingController < ApplicationController
 
     account = Account.find_by(id: params[:account_id])
     return render json: { should_respond: false, reason: 'account_not_found' } unless account
+
+    if ActiveModel::Type::Boolean.new.cast(params[:simulation])
+      return render json: { should_respond: true, reason: 'simulation', labels: [] }
+    end
 
     config = account.custom_attributes&.dig('config') || {}
 
