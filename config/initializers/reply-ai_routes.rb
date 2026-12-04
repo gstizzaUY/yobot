@@ -39,6 +39,10 @@ Rails.application.routes.prepend do
   get  '/dashboard/post-venta'        => 'landing#post_venta',           as: :reply_ai_post_venta
   post '/dashboard/post-venta/update' => 'landing#update_post_venta',    as: :update_post_venta
   # Simulador interactivo de post-venta (aislado por cuenta)
+  get    '/dashboard/pre-venta/simulador' => 'landing#pre_sale_simulation', as: :pre_sale_simulation
+  post   '/dashboard/pre-venta/simulador/sessions' => 'landing#simulation_create', as: :pre_sale_simulation_sessions
+  post   '/dashboard/pre-venta/simulador/sessions/:id/messages' => 'landing#simulation_message', as: :pre_sale_simulation_messages
+  delete '/dashboard/pre-venta/simulador/sessions/:id' => 'landing#simulation_destroy', as: :pre_sale_simulation_session_delete
   get    '/dashboard/post-venta/simulador' => 'landing#post_sale_simulation', as: :post_sale_simulation
   get    '/dashboard/post-venta/simulador/sales' => 'landing#simulation_sales', as: :post_sale_simulation_sales
   get    '/dashboard/post-venta/simulador/sales/lookup' => 'landing#simulation_sale_lookup', as: :post_sale_simulation_sale_lookup

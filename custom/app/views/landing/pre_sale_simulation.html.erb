@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="<%= form_authenticity_token %>">
+  <title>Simulador Pre-Venta | reply-AI</title>
+  <script>
+    (function() {
+      var saved = localStorage.getItem('replyai_theme');
+      document.documentElement.className = saved === 'light' ? 'light' : 'dark';
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
+          colors: { brand: { DEFAULT: '#fd5101', dark: '#d94200' } }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-gray-50 dark:bg-[#151718] font-sans">
+  <header class="bg-white dark:bg-[#1c1e22] border-b border-gray-100 dark:border-[#2d3139]">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-4 min-w-0">
+        <a href="<%= reply_ai_dashboard_path(tab: 'preventa') %>"
+           class="text-sm font-bold text-[#fd5101] hover:underline whitespace-nowrap">← Volver a Pre-Venta</a>
+        <div class="min-w-0">
+          <h1 class="text-lg font-bold text-gray-900 dark:text-white truncate">Simulador Pre-Venta</h1>
+          <p class="text-xs text-gray-500 dark:text-gray-400 truncate"><%= @account.name %> · prueba aislada · no publica preguntas en Mercado Libre</p>
+        </div>
+      </div>
+      <button id="new-question-btn" type="button"
+              class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-[#fd5101] hover:bg-[#d94200] transition whitespace-nowrap">
+        + Nueva pregunta
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-[1600px] mx-auto p-4 sm:p-6">
+    <div class="grid grid-cols-1 xl:grid-cols-[280px_minmax(0,1fr)_390px] gap-4">
+      <section class="bg-white dark:bg-[#1c1e22] border border-gray-100 dark:border-[#2d3139] rounded-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-100 dark:border-[#2d3139]">
+          <h2 class="text-sm font-bold text-gray-800 dark:text-gray-100">Producto a simular</h2>
+          <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">La pregunta es independiente: no hay historial conversacional.</p>
+        </div>
+        <div class="p-5 space-y-4">
+          <label class="block">
+            <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Producto del catálogo</span>
+            <select id="ps-product-picker"
+                    class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+              <option value="">Elegir producto...</option>
+              <% @simulation_products.each do |product| %>
+                <option value="<%= product.meli_item_id %>"
+                        data-category="<%= product.category_id %>"
+                        data-title="<%= product.title %>"
+                        data-price="<%= product.price %>"
+                        data-currency="<%= product.currency_id %>"
+                        data-stock="<%= product.available_quantity %>">
+                  <%= product.title %> · <%= product.meli_item_id %>
+                </option>
+              <% end %>
+            </select>
+          </label>
+          <label class="block">
+            <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Item ID</span>
+            <input id="ps-item-id" type="text" placeholder="MLA1936722154"
+                   class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+          </label>
+          <label class="block">
+            <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Categoría</span>
+            <input id="ps-category-id" type="text" placeholder="Se completa al elegir un producto"
+                   class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+          </label>
+          <div id="ps-product-summary" class="hidden rounded-xl border border-emerald-100 dark:border-emerald-900 bg-emerald-50/60 dark:bg-emerald-900/10 p-3 text-xs text-emerald-800 dark:text-emerald-200"></div>
+          <div class="rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 p-3 text-xs text-blue-700 dark:text-blue-300">
+            Se crea una conversación de prueba aislada. No se publica nada en Mercado Libre.
+          </div>
+        </div>
+      </section>
+
+      <section class="bg-white dark:bg-[#1c1e22] border border-gray-100 dark:border-[#2d3139] rounded-2xl overflow-hidden flex flex-col min-h-[620px]">
+        <div class="px-5 py-4 border-b border-gray-100 dark:border-[#2d3139]">
+          <h2 class="text-sm font-bold text-gray-800 dark:text-gray-100">Pregunta del comprador</h2>
+          <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Una ejecución = una pregunta. No se reutiliza el historial.</p>
+        </div>
+        <div class="p-5 flex-1 flex flex-col">
+          <div id="ps-result" class="space-y-4 flex-1">
+            <div class="text-center py-12">
+              <p class="text-sm font-bold text-gray-500 dark:text-gray-400">Empezá una prueba</p>
+              <p class="text-xs text-gray-400 mt-1">Elegí un producto y escribí la pregunta que haría un comprador.</p>
+            </div>
+          </div>
+          <div class="border-t border-gray-100 dark:border-[#2d3139] pt-4 mt-4">
+            <div id="ps-error" class="hidden mb-2 text-xs text-red-600 dark:text-red-400"></div>
+            <div class="flex items-end gap-2">
+              <textarea id="ps-input" rows="2" placeholder="Ej: ¿Hacen envíos a Córdoba?"
+                        class="flex-1 resize-none px-3 py-2.5 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30"></textarea>
+              <button id="ps-send" type="button"
+                      class="px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-[#fd5101] hover:bg-[#d94200] transition">Simular pregunta</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bg-white dark:bg-[#1c1e22] border border-gray-100 dark:border-[#2d3139] rounded-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-100 dark:border-[#2d3139]">
+          <h2 class="text-sm font-bold text-gray-800 dark:text-gray-100">Traza de la simulación</h2>
+          <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Lo que la IA usó y decidió en esta pregunta.</p>
+        </div>
+        <div id="ps-trace" class="p-5 overflow-y-auto max-h-[740px] text-sm text-gray-500 dark:text-gray-400">
+          <p class="text-xs">Todavía no hay una pregunta simulada.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const CSRF = document.querySelector('meta[name="csrf-token"]').content;
+    const SESSIONS_URL = '<%= pre_sale_simulation_sessions_path %>';
+    const MESSAGES_URL = (id) => `<%= pre_sale_simulation_messages_path(id: '__ID__') %>`.replace('__ID__', id);
+    const DELETE_URL = (id) => `<%= pre_sale_simulation_session_delete_path(id: '__ID__') %>`.replace('__ID__', id);
+    let sessionId = null;
+
+    const $ = (id) => document.getElementById(id);
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[char]));
+
+    function productContext() {
+      const picker = $('ps-product-picker');
+      const option = picker.selectedOptions[0];
+      return {
+        flow: 'pre_sale',
+        item_id: $('ps-item-id').value.trim() || picker.value,
+        category_id: $('ps-category-id').value.trim() || option?.dataset.category || ''
+      };
+    }
+
+    function syncProduct() {
+      const option = $('ps-product-picker').selectedOptions[0];
+      if (!option || !option.value) return;
+      $('ps-item-id').value = option.value;
+      $('ps-category-id').value = option.dataset.category || '';
+      $('ps-product-summary').innerHTML = `
+        <p class="font-bold">${escapeHtml(option.dataset.title)}</p>
+        <p class="mt-1">${escapeHtml(option.dataset.currency)} ${escapeHtml(option.dataset.price)} · Stock: ${escapeHtml(option.dataset.stock || 'N/D')}</p>
+      `;
+      $('ps-product-summary').classList.remove('hidden');
+    }
+
+    $('ps-product-picker').addEventListener('change', syncProduct);
+
+    function showError(message) {
+      $('ps-error').textContent = message;
+      $('ps-error').classList.toggle('hidden', !message);
+    }
+
+    async function ensureSession() {
+      if (sessionId) return sessionId;
+      const response = await fetch(SESSIONS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CSRF },
+        body: JSON.stringify({ mode: 'free', flow: 'pre_sale', context: productContext() })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudo crear la sesión.');
+      sessionId = data.id;
+      return sessionId;
+    }
+
+    function renderResult(data) {
+      const message = (data.messages || []).filter((item) => item.role !== 'buyer').slice(-1)[0];
+      const answer = message?.content || 'Sin respuesta';
+      const retained = data.trace?.retained === true || data.trace?.route?.decision === 'retenida';
+      $('ps-result').innerHTML = `
+        <div class="rounded-2xl bg-orange-50 dark:bg-orange-900/20 border border-orange-100 dark:border-orange-800 p-4">
+          <p class="text-[10px] font-black uppercase tracking-wide text-[#b04000] dark:text-orange-300 mb-2">Pregunta simulada</p>
+          <p class="text-sm text-gray-700 dark:text-gray-200 whitespace-pre-wrap">${escapeHtml(data.trace?.question || $('ps-input').value)}</p>
+        </div>
+        <div class="rounded-2xl ${retained ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800' : 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-100 dark:border-emerald-800'} border p-4">
+          <p class="text-[10px] font-black uppercase tracking-wide ${retained ? 'text-amber-700 dark:text-amber-300' : 'text-emerald-700 dark:text-emerald-300'} mb-2">${retained ? 'Pregunta retenida para humano' : 'Respuesta simulada de IA'}</p>
+          <p class="text-sm text-gray-800 dark:text-gray-100 whitespace-pre-wrap">${escapeHtml(answer)}</p>
+        </div>
+      `;
+    }
+
+    function renderTrace(trace) {
+      if (!trace) return;
+      const retained = trace.retained === true || trace.route?.decision === 'retenida';
+      const docs = (trace.rag_docs || []).map((doc) => `
+        <div class="rounded-xl border border-gray-100 dark:border-[#2d3139] p-3 mb-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-black uppercase tracking-wide text-[#fd5101]">${escapeHtml(doc.level)}</span>
+            <span class="text-[10px] text-gray-400">${escapeHtml(doc.reference_id)}</span>
+          </div>
+          <p class="text-xs text-gray-600 dark:text-gray-300 mt-1">${escapeHtml(doc.content)}</p>
+        </div>
+      `).join('') || '<p class="text-xs text-gray-400">Sin documentos RAG.</p>';
+      const actions = (trace.actions || []).map((action) => `
+        <div class="text-xs rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-300 px-3 py-2 mb-1">${escapeHtml(action.tipo)} · simulado</div>
+      `).join('') || '<p class="text-xs text-gray-400">Sin acciones simuladas.</p>';
+      $('ps-trace').innerHTML = `
+        <div class="space-y-5">
+          <div class="rounded-xl px-3 py-2 text-xs font-bold ${retained ? 'bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-300' : 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-300'}">
+            ${retained ? 'Pregunta retenida para revisión humana' : 'IA responde'}
+          </div>
+          <div>
+            <p class="text-[10px] font-black uppercase tracking-wide text-gray-400 mb-2">RAG usado</p>
+            ${docs}
+          </div>
+          <div>
+            <p class="text-[10px] font-black uppercase tracking-wide text-gray-400 mb-2">Acciones</p>
+            ${actions}
+          </div>
+        </div>
+      `;
+    }
+
+    async function simulate() {
+      const content = $('ps-input').value.trim();
+      if (!content) {
+        showError('Escribí una pregunta.');
+        return;
+      }
+      if (!productContext().item_id) {
+        showError('Elegí un producto.');
+        return;
+      }
+      showError('');
+      const button = $('ps-send');
+      button.disabled = true;
+      button.textContent = 'Simulando...';
+      try {
+        const id = await ensureSession();
+        const response = await fetch(MESSAGES_URL(id), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CSRF },
+          body: JSON.stringify({ content, context: productContext() })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'No se pudo simular la pregunta.');
+        data.trace = data.trace || {};
+        data.trace.question = content;
+        renderResult(data);
+        renderTrace(data.trace);
+      } catch (error) {
+        showError(error.message);
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Simular pregunta';
+      }
+    }
+
+    $('ps-send').addEventListener('click', simulate);
+    $('ps-input').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        simulate();
+      }
+    });
+    $('new-question-btn').addEventListener('click', async () => {
+      if (sessionId) {
+        try {
+          await fetch(DELETE_URL(sessionId), { method: 'DELETE', headers: { 'X-CSRF-Token': CSRF } });
+        } catch (error) {
+          // La limpieza es best-effort; la sesión igual queda aislada.
+        }
+      }
+      sessionId = null;
+      $('ps-input').value = '';
+      $('ps-result').innerHTML = '<div class="text-center py-12"><p class="text-sm font-bold text-gray-500 dark:text-gray-400">Nueva pregunta</p><p class="text-xs text-gray-400 mt-1">La próxima ejecución será independiente.</p></div>';
+      $('ps-trace').innerHTML = '<p class="text-xs">Todavía no hay una pregunta simulada.</p>';
+      showError('');
+    });
+  </script>
+</body>
+</html>
