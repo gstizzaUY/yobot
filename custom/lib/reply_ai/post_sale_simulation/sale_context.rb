@@ -59,10 +59,11 @@ class ReplyAi::PostSaleSimulation::SaleContext
     return @remote_order if defined?(@remote_order)
 
     @remote_order = begin
-      api.order(@sale.ml_order_id) if @sale.ml_order_id.present?
+      native = api.order(@sale.ml_order_id) if @sale.ml_order_id.present?
+      native.presence || bridge_order
     rescue StandardError => e
       Rails.logger.warn("[post_sale_simulation] real order unavailable (#{@sale.id}): #{e.class}: #{e.message}")
-      nil
+      bridge_order
     end
   end
 
@@ -71,15 +72,34 @@ class ReplyAi::PostSaleSimulation::SaleContext
 
     shipping_id = remote_order&.dig('shipping', 'id')
     @remote_shipment = begin
-      api.shipment(shipping_id) if shipping_id.present?
+      native = api.shipment(shipping_id) if shipping_id.present?
+      native.presence || bridge_shipment(shipping_id)
     rescue StandardError => e
       Rails.logger.warn("[post_sale_simulation] real shipment unavailable (#{@sale.id}): #{e.class}: #{e.message}")
-      nil
+      bridge_shipment(shipping_id)
     end
   end
 
   def api
     @api ||= ReplyAi::MeliApi.for(@account)
+  end
+
+  def bridge_order
+    return if @sale.ml_order_id.blank? || @account.meli_credentials.where(bridge_enabled: true).none?
+
+    @bridge_order ||= ReplyAi::BridgeApi.new(@account).order(@sale.ml_order_id)
+  rescue StandardError => e
+    Rails.logger.warn("[post_sale_simulation] bridge order unavailable (#{@sale.id}): #{e.class}: #{e.message}")
+    nil
+  end
+
+  def bridge_shipment(shipping_id)
+    return if shipping_id.blank? || @account.meli_credentials.where(bridge_enabled: true).none?
+
+    @bridge_shipment ||= ReplyAi::BridgeApi.new(@account).shipment(shipping_id)
+  rescue StandardError => e
+    Rails.logger.warn("[post_sale_simulation] bridge shipment unavailable (#{@sale.id}): #{e.class}: #{e.message}")
+    nil
   end
 
   def normalize_order(remote)

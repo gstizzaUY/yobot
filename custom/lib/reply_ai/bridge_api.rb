@@ -9,7 +9,8 @@ module ReplyAi
 
     def initialize(account)
       @account = account
-      @credential = account.meli_credentials.where(status: 'bridge').order(:id).first
+      @credential = account.meli_credentials.where(status: 'bridge').order(:id).first ||
+                    account.meli_credentials.where(bridge_enabled: true).order(:id).first
     end
 
     def ml_user_id
