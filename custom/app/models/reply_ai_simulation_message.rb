@@ -1,5 +1,5 @@
 class ReplyAiSimulationMessage < ApplicationRecord
-  ROLES = %w[buyer assistant system].freeze
+  ROLES = %w[buyer representative assistant system].freeze
 
   belongs_to :simulation_session,
              class_name: 'ReplyAiSimulationSession',

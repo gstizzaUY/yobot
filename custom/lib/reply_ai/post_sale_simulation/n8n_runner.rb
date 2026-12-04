@@ -133,8 +133,17 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
       shipment: shipment_payload,
       conversation_status: 'open',
       attachments: attachment_urls,
+      simulation_history: simulation_history,
       simulation: true
     }
+  end
+
+  def simulation_history
+    @session.messages
+            .where.not(id: @message.id)
+            .order(:created_at)
+            .last(20)
+            .map { |message| { 'role' => message.role, 'content' => message.content.to_s } }
   end
 
   def attachment_urls

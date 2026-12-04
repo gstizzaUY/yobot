@@ -276,6 +276,16 @@ class LandingController < ApplicationController
       session.update!(context: simulation_context_params)
     end
 
+    if params[:role].to_s == 'representative'
+      representative_message = session.messages.create!(role: 'representative', content: content)
+      return render json: {
+        session_id: session.id,
+        messages: session.messages.includes(attachments: { file_attachment: :blob }).map { |message| simulation_message_json(message) },
+        trace: nil,
+        representative_message_id: representative_message.id
+      }
+    end
+
     buyer_message = session.messages.create!(role: 'buyer', content: content)
     files.each { |file| attach_simulation_file(buyer_message, file) }
 

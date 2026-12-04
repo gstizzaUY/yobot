@@ -199,6 +199,20 @@
           <button type="button" class="scenario-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 hover:bg-purple-100" data-scenario="rag_producto" data-message="¿Qué características tiene este producto?">RAG producto</button>
         </div>
 
+        <div class="px-5 py-2 border-b border-gray-100 dark:border-[#2d3139]">
+          <button id="toggle-rep-form" type="button"
+                  class="text-xs font-bold text-[#fd5101] hover:underline">+ Agregar mensaje del representante</button>
+        </div>
+        <div id="rep-form" class="hidden px-5 py-3 border-b border-gray-100 dark:border-[#2d3139] bg-amber-50/40 dark:bg-amber-900/10 space-y-2">
+          <textarea id="rep-input" rows="2" placeholder="Ej: Para emitir tu factura A corresponde abonar $5.000 en concepto de percepciones. ¿Estás de acuerdo con el importe?"
+                    class="sim-input w-full resize-none px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30"></textarea>
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-[10px] text-amber-700 dark:text-amber-300">Queda solo en el historial simulado; no ejecuta la IA ni envía mensajes reales.</p>
+            <button id="rep-add" type="button"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-[#fd5101] hover:bg-[#d94200] transition whitespace-nowrap">Agregar al historial</button>
+          </div>
+        </div>
+
         <div id="chat-messages" class="sim-scroll flex-1 overflow-y-auto p-5 space-y-4 bg-gray-50/60 dark:bg-[#181a1e]">
           <div class="text-center py-10">
             <p class="text-sm font-bold text-gray-500 dark:text-gray-400">Empezá una prueba</p>
@@ -492,6 +506,7 @@
 
     function messageKind(message) {
       if (message.role === 'buyer') return 'buyer';
+      if (message.role === 'representative') return 'representative';
       if (message.role === 'system') return 'handoff';
       return message.metadata?.presentation?.kind || 'outgoing';
     }
@@ -511,7 +526,7 @@
         const attachments = (message.attachments || []).map((file) =>
           `<div class="text-[11px] mt-1 opacity-80">📎 ${escapeHtml(file.file_name)}</div>`
         ).join('');
-        const traceable = message.role !== 'buyer' && message.metadata;
+        const traceable = message.role !== 'buyer' && Object.keys(message.metadata || {}).length > 0;
         const selected = message.id === selectedMessageId;
         const traceAttrs = traceable
           ? `data-trace-message-id="${message.id}" title="Ver traza de este mensaje"`
@@ -522,6 +537,19 @@
           container.insertAdjacentHTML('beforeend', `
             <div class="flex justify-end">
               <div class="max-w-[78%] px-4 py-3 rounded-2xl text-sm leading-relaxed bg-[#fd5101] text-white rounded-br-md">
+                <p class="whitespace-pre-wrap">${escapeHtml(message.content)}</p>
+                ${attachments}
+              </div>
+            </div>
+          `);
+          return;
+        }
+
+        if (kind === 'representative') {
+          container.insertAdjacentHTML('beforeend', `
+            <div class="flex justify-end">
+              <div class="max-w-[78%] px-4 py-3 rounded-2xl text-sm leading-relaxed bg-sky-50 dark:bg-sky-900/20 text-sky-900 dark:text-sky-200 border border-sky-100 dark:border-sky-800 rounded-br-md">
+                <p class="text-[10px] font-black uppercase tracking-wide opacity-70 mb-1">Representante humano</p>
                 <p class="whitespace-pre-wrap">${escapeHtml(message.content)}</p>
                 ${attachments}
               </div>
@@ -563,7 +591,7 @@
         `);
       });
 
-      const lastTraceable = [...messages].reverse().find((message) => message.role !== 'buyer' && message.metadata);
+      const lastTraceable = [...messages].reverse().find((message) => message.role !== 'buyer' && Object.keys(message.metadata || {}).length > 0);
       if (lastTraceable) {
         selectTrace(lastTraceable.id);
       } else {
@@ -646,6 +674,37 @@
       `;
     }
 
+    async function addRepresentativeMessage() {
+      const content = $('rep-input').value.trim();
+      if (!content) {
+        showError('Escribí el mensaje del representante.');
+        return;
+      }
+      showError('');
+      const button = $('rep-add');
+      button.disabled = true;
+      button.textContent = 'Agregando...';
+      try {
+        const id = await ensureSession();
+        const response = await fetch(MESSAGES_URL(id), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CSRF },
+          body: JSON.stringify({ content, role: 'representative', context: context() })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'No se pudo agregar el mensaje.');
+        renderMessages(data.messages);
+        $('rep-input').value = '';
+        $('rep-form').classList.add('hidden');
+        $('sim-input').focus();
+      } catch (error) {
+        showError(error.message);
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Agregar al historial';
+      }
+    }
+
     async function sendMessage() {
       const content = $('sim-input').value.trim();
       const files = $('sim-files').files;
@@ -683,6 +742,11 @@
     }
 
     $('sim-send').addEventListener('click', sendMessage);
+    $('toggle-rep-form').addEventListener('click', () => {
+      $('rep-form').classList.toggle('hidden');
+      if (!$('rep-form').classList.contains('hidden')) $('rep-input').focus();
+    });
+    $('rep-add').addEventListener('click', addRepresentativeMessage);
     $('sim-input').addEventListener('keydown', (event) => {
       if (event.key === 'Enter' && !event.shiftKey) {
         event.preventDefault();
