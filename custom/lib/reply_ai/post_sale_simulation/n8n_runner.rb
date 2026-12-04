@@ -131,7 +131,8 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
 
       answer = ActiveRecord::Base.uncached do
         conversation.messages
-                    .where(message_type: :outgoing, private: false)
+                    .where(message_type: :outgoing)
+                    .where.not(content: [nil, ''])
                     .where('created_at >= ?', started_at)
                     .order(:id)
                     .last
