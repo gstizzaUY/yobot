@@ -20,8 +20,9 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
     answer_message = wait_for_answer(conversation, started_at)
 
     labels = conversation.reload.label_list
+    state = @simulation_order&.reload&.estado_conversacion
     intent = detect_intent(@message.content.to_s)
-    route = route_for(labels, intent)
+    route = route_for(labels, intent, state)
     docs = safe_rag_documents
     presentation = if answer_message
                      {
@@ -248,10 +249,11 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
     }
   end
 
-  def route_for(labels, intent)
+  def route_for(labels, intent, state = nil)
     handoff_label = labels.include?('atencion-humana')
-    human = handoff_label || %w[facturacion handoff].include?(intent)
-    reason = if handoff_label
+    state_handoff = state == 'needs_human'
+    human = handoff_label || state_handoff || %w[facturacion handoff].include?(intent)
+    reason = if handoff_label || state_handoff
                'n8n_handoff'
              elsif human
                intent

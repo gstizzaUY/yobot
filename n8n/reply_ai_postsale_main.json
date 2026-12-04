@@ -78,7 +78,7 @@
                 "type": "string",
                 "operation": "notEquals"
               },
-              "leftValue": "={{ $json.message_type }}",
+              "leftValue": "={{ $('normalize_message').item.json.message_type }}",
               "rightValue": "seller_to_buyer"
             }
           ]
