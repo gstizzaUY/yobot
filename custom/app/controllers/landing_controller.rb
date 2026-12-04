@@ -8,9 +8,9 @@ class LandingController < ApplicationController
 
   PASSWORD_COMPLEXITY_REGEX = /(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])/.freeze
 
-  skip_before_action :authenticate_user!, only: [:index, :signup, :create_account, :meli_callback, :welcome, :go_to_chats, :dashboard, :logout, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :rag_search, :human_answer, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :bot_active, :conversation_ai_gate, :post_venta, :update_post_venta, :pv_upload_document, :pv_destroy_document, :pv_rag_search, :bulk_import_preview, :bulk_import, :bulk_import_file, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :bridge_question, :bridge_message, :bridge_order, :bridge_claim, :bridge_manual_response, :bridge_sign, :bridge_seller_status, :bridge_register, :bridge_sync_config, :bridge_message_status, :bridge_sync_conversation_reads, :claims_webhook, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_postsale_ml_messages, :check_postsale_human_reply, :dashboard_sync_postsale_ml_messages, :pv_document_file, :pv_document_reprocess, :pv_document_status, :export_products, :post_sale_simulation, :simulation_create, :simulation_show, :simulation_message, :simulation_destroy], raise: false
+  skip_before_action :authenticate_user!, only: [:index, :signup, :create_account, :meli_callback, :welcome, :go_to_chats, :dashboard, :logout, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :rag_search, :human_answer, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :bot_active, :conversation_ai_gate, :post_venta, :update_post_venta, :pv_upload_document, :pv_destroy_document, :pv_rag_search, :bulk_import_preview, :bulk_import, :bulk_import_file, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :bridge_question, :bridge_message, :bridge_order, :bridge_claim, :bridge_manual_response, :bridge_sign, :bridge_seller_status, :bridge_register, :bridge_sync_config, :bridge_message_status, :bridge_sync_conversation_reads, :claims_webhook, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_postsale_ml_messages, :check_postsale_human_reply, :dashboard_sync_postsale_ml_messages, :pv_document_file, :pv_document_reprocess, :pv_document_status, :export_products, :post_sale_simulation, :simulation_create, :simulation_show, :simulation_message, :simulation_destroy, :simulation_sales, :simulation_sale, :simulation_sale_lookup], raise: false
   layout false
-  before_action :set_account, only: [:dashboard, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :post_venta, :update_post_venta, :pv_upload_document, :pv_destroy_document, :bulk_import_preview, :bulk_import, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_products, :export_products, :post_sale_simulation, :simulation_create, :simulation_show, :simulation_message, :simulation_destroy, :bridge_sync_config, :dashboard_sync_postsale_ml_messages]
+  before_action :set_account, only: [:dashboard, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :post_venta, :update_post_venta, :pv_upload_document, :pv_destroy_document, :bulk_import_preview, :bulk_import, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_products, :export_products, :post_sale_simulation, :simulation_create, :simulation_show, :simulation_message, :simulation_destroy, :simulation_sales, :simulation_sale, :simulation_sale_lookup, :bridge_sync_config, :dashboard_sync_postsale_ml_messages]
   # Modo recepción (testing): cuentas marcadas receive_only reciben/ingestan el flujo
   # (preguntas, mensajes, reclamos → Chatwoot) pero NUNCA ejecutan acciones que escriban en ML/Yobot.
   before_action :reject_receive_only_write, only: [:claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_allow_return, :claim_open_dispute, :claim_agent_execute, :claim_agent_rerun, :return_review, :change_allow_replace]
@@ -197,14 +197,24 @@ class LandingController < ApplicationController
     setup_dashboard_vars
     @simulation_sessions = @account.reply_ai_simulation_sessions.order(created_at: :desc).limit(10)
     @simulation_products = @account.meli_products.order(:title).limit(500)
+    @simulation_sales = @account.meli_orders.where.not(pack_id: nil).where.not('ml_order_id LIKE ?', 'SIM-%').order(created_at: :desc).limit(10)
   end
 
   def simulation_create
+    context = simulation_context_params
+    if context['sale_id'].present?
+      sale = @account.meli_orders.find_by(id: context['sale_id'])
+      return render json: { error: 'Venta no encontrada' }, status: :unprocessable_entity unless sale
+
+      context['sale_id'] = sale.id
+      context['sale_source'] = 'real'
+    end
+
     session = @account.reply_ai_simulation_sessions.create!(
       user_id: warden.user(:user)&.id,
       mode: %w[free scenario].include?(params[:mode].to_s) ? params[:mode].to_s : 'free',
       scenario_key: params[:scenario_key].to_s.presence,
-      context: simulation_context_params,
+      context: context,
       config_snapshot: @account.custom_attributes.to_h.dig('config', 'post_venta_ia') || {}
     )
     render json: simulation_session_json(session), status: :created
@@ -217,6 +227,28 @@ class LandingController < ApplicationController
     render json: simulation_session_json(session)
   rescue ActiveRecord::RecordNotFound
     head :not_found
+  end
+
+  def simulation_sale
+    sale = @account.meli_orders.find_by(id: params[:id])
+    return render json: { error: 'Venta no encontrada' }, status: :not_found unless sale
+
+    render json: simulation_sale_json(sale)
+  end
+
+  def simulation_sale_lookup
+    query = params[:q].to_s.strip
+    return render json: { error: 'Ingresá un número de venta' }, status: :unprocessable_entity if query.blank?
+
+    sale = find_simulation_sale(query)
+    return render json: { error: 'No encontramos esa venta en esta cuenta' }, status: :not_found unless sale
+
+    render json: simulation_sale_json(sale)
+  end
+
+  def simulation_sales
+    sales = @account.meli_orders.where.not(pack_id: nil).where.not('ml_order_id LIKE ?', 'SIM-%').order(created_at: :desc).limit(10)
+    render json: { sales: sales.map { |sale| simulation_sale_json(sale, refresh: false) } }
   end
 
   def simulation_message
@@ -236,8 +268,9 @@ class LandingController < ApplicationController
     files.each { |file| attach_simulation_file(buyer_message, file) }
 
     result = ReplyAi::PostSaleSimulation::N8nRunner.new(session, buyer_message).perform
+    presentation_kind = result.dig('presentation', 'kind')
     assistant_message = session.messages.create!(
-      role: 'assistant',
+      role: presentation_kind == 'handoff' ? 'system' : 'assistant',
       content: result.delete('answer').to_s,
       metadata: result
     )
@@ -267,6 +300,7 @@ class LandingController < ApplicationController
 
   def destroy_simulation_external_conversation(session)
     pack_id = "SIM-#{session.account_id}-#{session.id}"
+    session.account.meli_orders.where(pack_id: pack_id).destroy_all
     conversation = session.account.conversations.find_by("additional_attributes ->> 'pack_id' = ?", pack_id)
     conversation&.destroy!
     session.account.contacts.find_by(identifier: (9_000_000_000 + session.id).to_s)&.destroy!
@@ -2403,9 +2437,45 @@ class LandingController < ApplicationController
     raw = raw.to_h if raw.respond_to?(:to_h)
     raw = JSON.parse(raw) if raw.is_a?(String)
     raw = raw.is_a?(Hash) ? raw : {}
-    raw.stringify_keys.slice('item_id', 'category_id', 'order', 'shipment', 'conversation_status')
+    raw.stringify_keys.slice('sale_id', 'sale_source', 'item_id', 'category_id', 'order', 'shipment', 'conversation_status')
   rescue JSON::ParserError
     {}
+  end
+
+  def simulation_sale_json(sale, refresh: true)
+    attributes = simulation_sale_attributes(sale)
+    return { 'sale' => attributes, 'source' => 'local', 'order' => nil, 'shipment' => nil } unless refresh
+
+    context = ReplyAi::PostSaleSimulation::SaleContext.new(@account, sale)
+    context.to_h.merge('sale' => attributes.merge('source' => context.source))
+  end
+
+  def simulation_sale_attributes(sale)
+    product = @account.meli_products.find_by(meli_item_id: sale.item_id.to_s)
+    {
+      'id' => sale.id,
+      'ml_order_id' => sale.ml_order_id,
+      'pack_id' => sale.pack_id,
+      'item_id' => sale.item_id,
+      'item_title' => sale.item_title,
+      'category_id' => product&.category_id,
+      'buyer_nickname' => sale.buyer_nickname,
+      'ml_buyer_id' => sale.ml_buyer_id,
+      'order_status' => sale.order_status,
+      'total_amount' => sale.total_amount&.to_f,
+      'currency_id' => sale.currency_id,
+      'quantity' => sale.quantity,
+      'date_created' => sale.date_created
+    }
+  end
+
+  def find_simulation_sale(query)
+    normalized = query.to_s.strip.sub(/\A#/, '')
+    scope = @account.meli_orders.where.not('ml_order_id LIKE ?', 'SIM-%')
+    sale = scope.find_by(ml_order_id: normalized) ||
+           scope.find_by(pack_id: normalized)
+    sale ||= scope.find_by(id: normalized) if normalized.match?(/\A\d+\z/)
+    sale
   end
 
   def simulation_session_json(session)

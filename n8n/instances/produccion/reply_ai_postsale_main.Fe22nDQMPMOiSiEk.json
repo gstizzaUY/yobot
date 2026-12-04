@@ -2822,7 +2822,7 @@
       "main": [
         [
           {
-            "node": "is_incoming_from_buyer?",
+            "node": "get_order_state",
             "type": "main",
             "index": 0
           }

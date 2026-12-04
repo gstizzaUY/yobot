@@ -52,90 +52,131 @@
       <!-- Contexto -->
       <section class="sim-card bg-white dark:bg-[#1c1e22] border border-gray-100 dark:border-[#2d3139] rounded-2xl overflow-hidden">
         <div class="px-5 py-4 border-b border-gray-100 dark:border-[#2d3139]">
-          <h2 class="text-sm font-bold text-gray-800 dark:text-gray-100">Contexto de prueba</h2>
-          <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">El item/categoría se usan para probar RAG. La venta y el envío son ficticios.</p>
+          <h2 class="text-sm font-bold text-gray-800 dark:text-gray-100">Venta a simular</h2>
+          <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Elegí una venta real o cargá un caso manual. La conversación de prueba siempre es aislada.</p>
         </div>
         <div class="p-5 space-y-4">
-          <label class="block">
-            <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Producto del catálogo</span>
-            <select id="ctx-product-picker"
-                    class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
-              <option value="">Elegir producto...</option>
-              <% @simulation_products.each do |product| %>
-                <option value="<%= product.meli_item_id %>" data-category="<%= product.category_id %>">
-                  <%= product.title %> · <%= product.meli_item_id %>
-                </option>
-              <% end %>
-            </select>
-          </label>
-          <label class="block">
-            <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Item ID</span>
-            <input id="ctx-item-id" type="text" placeholder="MLA1936722154" list="sim-products"
-                   class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
-            <datalist id="sim-products">
-              <% @simulation_products.each do |product| %>
-                <option value="<%= product.meli_item_id %>" data-category="<%= product.category_id %>"><%= product.title %></option>
-              <% end %>
-            </datalist>
-          </label>
-          <label class="block">
-            <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Categoría</span>
-            <input id="ctx-category-id" type="text" placeholder="Se completa al elegir un producto"
-                   class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
-          </label>
-          <label class="block">
-            <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Estado de prueba</span>
-            <select id="ctx-state-template"
-                    class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
-              <option value="">Personalizado</option>
-              <option value="pending_payment" data-order="payment_required" data-shipment="" data-message="Hola, ¿cómo está el estado de mi compra?">Pago pendiente</option>
-              <option value="paid_no_shipping" data-order="paid" data-shipment="" data-message="Hola, ¿cuándo llega mi compra?">Pagado, sin envío</option>
-              <option value="shipped" data-order="paid" data-shipment="shipped" data-tracking="SIM-TRACK-001" data-eta="2026-12-10" data-message="Hola, ¿dónde está mi pedido?">Despachado</option>
-              <option value="in_transit" data-order="paid" data-shipment="in_transit" data-tracking="SIM-TRACK-001" data-eta="2026-12-10" data-message="Hola, quiero saber por dónde va mi envío.">En camino</option>
-              <option value="out_for_delivery" data-order="paid" data-shipment="out_for_delivery" data-tracking="SIM-TRACK-001" data-eta="2026-12-10" data-message="Hola, ¿llega hoy mi pedido?">En reparto</option>
-              <option value="delivered" data-order="paid" data-shipment="delivered" data-tracking="SIM-TRACK-001" data-eta="2026-12-09" data-message="Hola, ya recibí mi pedido. Gracias.">Entregado</option>
-              <option value="not_delivered" data-order="paid" data-shipment="not_delivered" data-tracking="SIM-TRACK-001" data-eta="2026-12-10" data-message="Hola, el pedido no llegó. ¿Qué pasa?">No entregado</option>
-              <option value="cancelled" data-order="cancelled" data-shipment="cancelled" data-message="Hola, necesito saber por qué se canceló mi compra.">Cancelado</option>
-            </select>
-          </label>
-          <label class="block">
-            <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Estado de venta</span>
-            <select id="ctx-order-status"
-                    class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
-              <option value="payment_required">Pago pendiente</option>
-              <option value="paid" selected>Pagado</option>
-              <option value="cancelled">Cancelado</option>
-              <option value="delivered">Finalizado</option>
-            </select>
-          </label>
-          <label class="block">
-            <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Estado de envío</span>
-            <select id="ctx-shipment-status"
-                    class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
-              <option value="">Sin envío</option>
-              <option value="ready_to_ship">Listo para despachar</option>
-              <option value="shipped">Despachado</option>
-              <option value="in_transit">En camino</option>
-              <option value="out_for_delivery">En reparto</option>
-              <option value="delivered">Entregado</option>
-              <option value="not_delivered">No entregado</option>
-              <option value="cancelled">Cancelado</option>
-            </select>
-          </label>
-          <div class="grid grid-cols-2 gap-2">
+          <div class="space-y-3">
             <label class="block">
-              <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Tracking</span>
-              <input id="ctx-tracking" type="text" placeholder="SIM-TRACK-001"
-                     class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+              <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Número de venta / pack / orden</span>
+              <div class="flex gap-2">
+                <input id="ctx-sale-number" type="text" placeholder="Ej: 2000012345678"
+                       class="sim-input flex-1 px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+                <button id="ctx-load-sale" type="button"
+                        class="px-3 py-2 rounded-xl text-xs font-bold text-white bg-[#fd5101] hover:bg-[#d94200] transition">Cargar</button>
+              </div>
             </label>
             <label class="block">
-              <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Fecha estimada</span>
-              <input id="ctx-eta" type="date"
-                     class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+              <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Últimas 10 ventas</span>
+              <select id="ctx-sale-picker"
+                      class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+                <option value="">Elegir una venta...</option>
+                <% @simulation_sales.each do |sale| %>
+                  <option value="<%= sale.id %>">
+                    <%= [sale.ml_order_id, sale.buyer_nickname, sale.order_status, sale.item_title].compact.join(' · ') %>
+                  </option>
+                <% end %>
+              </select>
             </label>
+            <p id="sale-error" class="hidden text-xs text-red-600 dark:text-red-400"></p>
           </div>
+
+          <div id="sale-summary" class="hidden rounded-xl border border-emerald-100 dark:border-emerald-900 bg-emerald-50/60 dark:bg-emerald-900/10 p-3">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[10px] font-black uppercase tracking-wide text-emerald-700 dark:text-emerald-300">Venta real</span>
+              <button id="ctx-clear-sale" type="button" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 hover:underline">Usar datos manuales</button>
+            </div>
+            <div id="sale-summary-content" class="space-y-1 text-xs text-gray-700 dark:text-gray-200"></div>
+          </div>
+
+          <div id="ctx-manual-fields" class="space-y-4">
+            <div class="flex items-center justify-between border-t border-gray-100 dark:border-[#2d3139] pt-4">
+              <span class="text-xs font-bold text-gray-700 dark:text-gray-200">Datos manuales</span>
+              <span class="text-[10px] text-gray-400">Sin venta seleccionada</span>
+            </div>
+            <label class="block">
+              <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Producto del catálogo</span>
+              <select id="ctx-product-picker"
+                      class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+                <option value="">Elegir producto...</option>
+                <% @simulation_products.each do |product| %>
+                  <option value="<%= product.meli_item_id %>" data-category="<%= product.category_id %>">
+                    <%= product.title %> · <%= product.meli_item_id %>
+                  </option>
+                <% end %>
+              </select>
+            </label>
+            <label class="block">
+              <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Item ID</span>
+              <input id="ctx-item-id" type="text" placeholder="MLA1936722154" list="sim-products"
+                     class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+              <datalist id="sim-products">
+                <% @simulation_products.each do |product| %>
+                  <option value="<%= product.meli_item_id %>" data-category="<%= product.category_id %>"><%= product.title %></option>
+                <% end %>
+              </datalist>
+            </label>
+            <label class="block">
+              <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Categoría</span>
+              <input id="ctx-category-id" type="text" placeholder="Se completa al elegir un producto"
+                     class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+            </label>
+            <label class="block">
+              <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Caso rápido (opcional)</span>
+              <select id="ctx-state-template"
+                      class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+                <option value="">Personalizado</option>
+                <option value="pending_payment" data-order="payment_required" data-shipment="" data-message="Hola, ¿cómo está el estado de mi compra?">Pago pendiente</option>
+                <option value="paid_no_shipping" data-order="paid" data-shipment="" data-message="Hola, ¿cuándo llega mi compra?">Pagado, sin envío</option>
+                <option value="shipped" data-order="paid" data-shipment="shipped" data-tracking="SIM-TRACK-001" data-eta="2026-12-10" data-message="Hola, ¿dónde está mi pedido?">Despachado</option>
+                <option value="in_transit" data-order="paid" data-shipment="in_transit" data-tracking="SIM-TRACK-001" data-eta="2026-12-10" data-message="Hola, quiero saber por dónde va mi envío.">En camino</option>
+                <option value="out_for_delivery" data-order="paid" data-shipment="out_for_delivery" data-tracking="SIM-TRACK-001" data-eta="2026-12-10" data-message="Hola, ¿llega hoy mi pedido?">En reparto</option>
+                <option value="delivered" data-order="paid" data-shipment="delivered" data-tracking="SIM-TRACK-001" data-eta="2026-12-09" data-message="Hola, ya recibí mi pedido. Gracias.">Entregado</option>
+                <option value="not_delivered" data-order="paid" data-shipment="not_delivered" data-tracking="SIM-TRACK-001" data-eta="2026-12-10" data-message="Hola, el pedido no llegó. ¿Qué pasa?">No entregado</option>
+                <option value="cancelled" data-order="cancelled" data-shipment="cancelled" data-message="Hola, necesito saber por qué se canceló mi compra.">Cancelado</option>
+              </select>
+              <span class="block text-[10px] text-gray-400 mt-1">Autocompleta los estados manuales de abajo.</span>
+            </label>
+            <label class="block">
+              <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Estado de venta</span>
+              <select id="ctx-order-status"
+                      class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+                <option value="payment_required">Pago pendiente</option>
+                <option value="paid" selected>Pagado</option>
+                <option value="cancelled">Cancelado</option>
+                <option value="delivered">Finalizado</option>
+              </select>
+            </label>
+            <label class="block">
+              <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Estado de envío</span>
+              <select id="ctx-shipment-status"
+                      class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+                <option value="">Sin envío</option>
+                <option value="ready_to_ship">Listo para despachar</option>
+                <option value="shipped">Despachado</option>
+                <option value="in_transit">En camino</option>
+                <option value="out_for_delivery">En reparto</option>
+                <option value="delivered">Entregado</option>
+                <option value="not_delivered">No entregado</option>
+                <option value="cancelled">Cancelado</option>
+              </select>
+            </label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block">
+                <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Tracking</span>
+                <input id="ctx-tracking" type="text" placeholder="SIM-TRACK-001"
+                       class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+              </label>
+              <label class="block">
+                <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Fecha estimada</span>
+                <input id="ctx-eta" type="date"
+                       class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+              </label>
+            </div>
+          </div>
+
           <div class="rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 p-3 text-xs text-blue-700 dark:text-blue-300">
-            Datos ficticios de prueba. Se usa una conversación de prueba aislada de Chatwoot; no se envía nada a Mercado Libre ni a Yobot.
+            La conversación de prueba está aislada en Chatwoot. No se envían mensajes a Mercado Libre ni a Yobot.
           </div>
         </div>
       </section>
@@ -202,9 +243,14 @@
     const SESSIONS_URL = '<%= post_sale_simulation_sessions_path %>';
     const MESSAGES_URL = (id) => `<%= post_sale_simulation_session_path(id: '__ID__') %>`.replace('__ID__', id) + '/messages';
     const CONTEXT_URL = (id) => `<%= post_sale_simulation_session_path(id: '__ID__') %>`.replace('__ID__', id);
+    const SALE_URL = (id) => `<%= post_sale_simulation_sale_path(id: '__ID__') %>`.replace('__ID__', id);
+    const SALE_LOOKUP_URL = '<%= post_sale_simulation_sale_lookup_path %>';
     let sessionId = null;
     let currentMode = 'free';
     let currentScenario = null;
+    let currentSale = null;
+    let currentMessages = [];
+    let selectedMessageId = null;
 
     const $ = (id) => document.getElementById(id);
     const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -213,6 +259,8 @@
 
     function context() {
       return {
+        sale_id: currentSale?.sale?.id || null,
+        sale_source: currentSale ? 'real' : 'manual',
         item_id: $('ctx-item-id').value.trim(),
         category_id: $('ctx-category-id').value.trim(),
         order: { status: $('ctx-order-status').value },
@@ -254,9 +302,149 @@
       }
     }
 
+    function resetSimulation() {
+      sessionId = null;
+      currentScenario = null;
+      currentMessages = [];
+      selectedMessageId = null;
+      $('chat-messages').innerHTML = '<div class="text-center py-10"><p class="text-sm font-bold text-gray-500 dark:text-gray-400">Nueva prueba</p><p class="text-xs text-gray-400 mt-1">Elegí una venta o cargá datos manuales y escribí un mensaje.</p></div>';
+      $('trace-panel').innerHTML = '<p class="text-xs">Todavía no hay una respuesta simulada.</p>';
+      $('sim-input').value = '';
+      $('sim-files').value = '';
+      $('file-names').textContent = '';
+      showError('');
+    }
+
+    function saleRow(label, value) {
+      return `<div class="flex justify-between gap-3"><span class="text-gray-500 dark:text-gray-400">${escapeHtml(label)}</span><span class="font-semibold text-right text-gray-800 dark:text-gray-100">${escapeHtml(value || 'Sin datos')}</span></div>`;
+    }
+
+    function renderSaleSummary(data) {
+      const sale = data.sale || {};
+      const order = data.order || {};
+      const shipment = data.shipment || {};
+      const sourceLabel = data.source === 'mercadolibre' ? 'Datos actualizados desde Mercado Libre' : 'Datos locales';
+      $('sale-summary-content').innerHTML = [
+        saleRow('Venta', sale.ml_order_id || sale.pack_id),
+        saleRow('Comprador', sale.buyer_nickname),
+        saleRow('Producto', sale.item_title),
+        saleRow('Estado de venta', order.status || sale.order_status),
+        saleRow('Estado de envío', shipment.status),
+        saleRow('Tracking', shipment.tracking_number),
+        saleRow('Fecha estimada', shipment.shipping_option?.estimated_delivery_final?.date),
+        `<div class="pt-2 text-[10px] text-emerald-700 dark:text-emerald-300">${escapeHtml(sourceLabel)}</div>`
+      ].join('');
+    }
+
+    function applySaleData(data) {
+      const sale = data.sale || {};
+      const order = data.order || {};
+      const shipment = data.shipment || {};
+      currentSale = data;
+      $('ctx-sale-number').value = sale.ml_order_id || sale.pack_id || '';
+      $('ctx-item-id').value = sale.item_id || '';
+      $('ctx-category-id').value = sale.category_id || '';
+      $('ctx-tracking').value = shipment.tracking_number || '';
+      $('ctx-eta').value = shipment.shipping_option?.estimated_delivery_final?.date || '';
+      const orderStatus = order.status || sale.order_status;
+      if (Array.from($('ctx-order-status').options).some((option) => option.value === orderStatus)) {
+        $('ctx-order-status').value = orderStatus;
+      }
+      if (Array.from($('ctx-shipment-status').options).some((option) => option.value === shipment.status)) {
+        $('ctx-shipment-status').value = shipment.status;
+      }
+      renderSaleSummary(data);
+      $('sale-summary').classList.remove('hidden');
+      $('ctx-manual-fields').classList.add('hidden');
+      if ($('sim-input').value.trim() === '') {
+        $('sim-input').placeholder = 'Escribí una consulta sobre esta venta...';
+      }
+      $('sale-error').classList.add('hidden');
+    }
+
+    async function loadSale(id) {
+      showError('');
+      try {
+        const response = await fetch(SALE_URL(id), { headers: { Accept: 'application/json' } });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'No se pudo cargar la venta.');
+        resetSimulation();
+        applySaleData(data);
+        $('ctx-sale-picker').value = String(saleValueForPicker(id, data));
+      } catch (error) {
+        showSaleError(error.message);
+      }
+    }
+
+    function saleValueForPicker(id, data) {
+      const value = String(id);
+      const option = Array.from($('ctx-sale-picker').options).find((item) => item.value === value);
+      if (option) return value;
+      if (data?.sale?.id && Array.from($('ctx-sale-picker').options).some((item) => item.value === String(data.sale.id))) {
+        return String(data.sale.id);
+      }
+      return '';
+    }
+
+    function clearSale() {
+      currentSale = null;
+      resetSimulation();
+      $('sale-summary').classList.add('hidden');
+      $('ctx-manual-fields').classList.remove('hidden');
+      $('ctx-sale-number').value = '';
+      $('ctx-sale-picker').value = '';
+      $('sim-input').placeholder = 'Escribí el mensaje del comprador...';
+      $('sale-error').classList.add('hidden');
+    }
+
+    function showSaleError(message) {
+      const element = $('sale-error');
+      element.textContent = message;
+      element.classList.toggle('hidden', !message);
+    }
+
+    async function lookupSale() {
+      const query = $('ctx-sale-number').value.trim();
+      if (!query) {
+        showSaleError('Ingresá un número de venta.');
+        return;
+      }
+      showSaleError('');
+      try {
+        const response = await fetch(`${SALE_LOOKUP_URL}?q=${encodeURIComponent(query)}`, { headers: { Accept: 'application/json' } });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'No encontramos esa venta.');
+        resetSimulation();
+        applySaleData(data);
+        const option = Array.from($('ctx-sale-picker').options).find((item) => item.value === String(data.sale?.id));
+        $('ctx-sale-picker').value = option ? String(data.sale.id) : '';
+      } catch (error) {
+        showSaleError(error.message);
+      }
+    }
+
     $('ctx-product-picker').addEventListener('change', syncProductFromPicker);
     $('ctx-item-id').addEventListener('change', syncCategoryFromItem);
     $('ctx-state-template').addEventListener('change', applyStateTemplate);
+    $('ctx-sale-picker').addEventListener('change', () => {
+      if ($('ctx-sale-picker').value) {
+        loadSale($('ctx-sale-picker').value);
+      } else {
+        clearSale();
+      }
+    });
+    $('ctx-load-sale').addEventListener('click', lookupSale);
+    $('ctx-sale-number').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        lookupSale();
+      }
+    });
+    $('ctx-clear-sale').addEventListener('click', clearSale);
+    $('chat-messages').addEventListener('click', (event) => {
+      const element = event.target.closest('[data-trace-message-id]');
+      if (element) selectTrace(element.dataset.traceMessageId);
+    });
 
     function setMode(mode) {
       currentMode = mode;
@@ -305,30 +493,112 @@
       element.classList.toggle('hidden', !message);
     }
 
+    function messageKind(message) {
+      if (message.role === 'buyer') return 'buyer';
+      if (message.role === 'system') return 'handoff';
+      return message.metadata?.presentation?.kind || 'outgoing';
+    }
+
+    function traceBadge(message) {
+      const count = message.metadata?.rag_docs?.length || 0;
+      return count ? `<span class="inline-flex items-center rounded-full bg-black/10 px-2 py-0.5 text-[10px] font-bold">${count} docs RAG</span>` : '';
+    }
+
     function renderMessages(messages) {
       if (!messages || messages.length === 0) return;
       const container = $('chat-messages');
+      currentMessages = messages;
       container.innerHTML = '';
       messages.forEach((message) => {
-        const mine = message.role === 'buyer';
+        const kind = messageKind(message);
         const attachments = (message.attachments || []).map((file) =>
           `<div class="text-[11px] mt-1 opacity-80">📎 ${escapeHtml(file.file_name)}</div>`
         ).join('');
+        const traceable = message.role !== 'buyer' && message.metadata;
+        const selected = message.id === selectedMessageId;
+        const traceAttrs = traceable
+          ? `data-trace-message-id="${message.id}" title="Ver traza de este mensaje"`
+          : '';
+        const selectionRing = selected ? ' ring-2 ring-[#fd5101] ring-offset-2' : '';
+
+        if (kind === 'buyer') {
+          container.insertAdjacentHTML('beforeend', `
+            <div class="flex justify-end">
+              <div class="max-w-[78%] px-4 py-3 rounded-2xl text-sm leading-relaxed bg-[#fd5101] text-white rounded-br-md">
+                <p class="whitespace-pre-wrap">${escapeHtml(message.content)}</p>
+                ${attachments}
+              </div>
+            </div>
+          `);
+          return;
+        }
+
+        if (kind === 'handoff') {
+          container.insertAdjacentHTML('beforeend', `
+            <div class="flex justify-center">
+              <div ${traceAttrs} class="max-w-[88%] px-4 py-2.5 rounded-2xl text-xs font-semibold text-center bg-gray-100 dark:bg-[#252830] text-gray-600 dark:text-gray-300 cursor-pointer${selectionRing}">
+                <p class="whitespace-pre-wrap">${escapeHtml(message.content)}</p>
+                ${attachments}
+                <p class="text-[10px] mt-1 opacity-70">Derivación a humano · sin respuestas automáticas</p>
+              </div>
+            </div>
+          `);
+          return;
+        }
+
+        const internalNote = kind === 'internal_note';
+        const bubbleClass = internalNote
+          ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800 rounded-bl-md'
+          : 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-900 dark:text-emerald-200 border border-emerald-100 dark:border-emerald-800 rounded-br-md';
+        const alignment = internalNote ? 'justify-start' : 'justify-end';
+        const label = internalNote ? 'Nota interna' : 'Saliente simulado';
         container.insertAdjacentHTML('beforeend', `
-          <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
-            <div class="max-w-[78%] px-4 py-3 rounded-2xl text-sm leading-relaxed ${mine ? 'bg-[#fd5101] text-white rounded-br-md' : 'bg-white dark:bg-[#1c1e22] text-gray-700 dark:text-gray-200 border border-gray-100 dark:border-[#2d3139] rounded-bl-md'}">
+          <div class="flex ${alignment}">
+            <div ${traceAttrs} class="max-w-[78%] px-4 py-3 rounded-2xl text-sm leading-relaxed cursor-pointer ${bubbleClass}${selectionRing}">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-[10px] font-black uppercase tracking-wide opacity-70">${label}</span>
+                ${traceBadge(message)}
+              </div>
               <p class="whitespace-pre-wrap">${escapeHtml(message.content)}</p>
               ${attachments}
             </div>
           </div>
         `);
       });
+
+      const lastTraceable = [...messages].reverse().find((message) => message.role !== 'buyer' && message.metadata);
+      if (lastTraceable) {
+        selectTrace(lastTraceable.id);
+      } else {
+        selectedMessageId = null;
+        $('trace-panel').innerHTML = '<p class="text-xs">Todavía no hay una respuesta simulada.</p>';
+      }
       container.scrollTop = container.scrollHeight;
     }
 
-    function renderTrace(trace) {
-      if (!trace) return;
-      const docs = (trace.rag_docs || []).map((doc) => `
+    function selectTrace(messageId) {
+      selectedMessageId = Number(messageId);
+      document.querySelectorAll('[data-trace-message-id]').forEach((element) => {
+        const selected = Number(element.dataset.traceMessageId) === selectedMessageId;
+        element.classList.toggle('ring-2', selected);
+        element.classList.toggle('ring-[#fd5101]', selected);
+        element.classList.toggle('ring-offset-2', selected);
+      });
+      const message = currentMessages.find((item) => item.id === selectedMessageId);
+      if (message) renderTraceFor(message);
+    }
+
+    function renderTraceFor(message) {
+      const trace = message.metadata || {};
+      const docs = [];
+      const seen = new Set();
+      (trace.rag_docs || []).forEach((doc) => {
+        const key = String(doc.doc_id || `${doc.level}-${doc.reference_id}-${doc.content}`);
+        if (seen.has(key)) return;
+        seen.add(key);
+        docs.push(doc);
+      });
+      const docsHtml = docs.map((doc) => `
         <div class="rounded-xl border border-gray-100 dark:border-[#2d3139] p-3 mb-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[10px] font-black uppercase tracking-wide text-[#fd5101]">${escapeHtml(doc.level)}</span>
@@ -342,8 +612,18 @@
           ${escapeHtml(action.tipo)}${action.destino ? ' → ' + escapeHtml(action.destino) : ''} ${action.motivo ? '(' + escapeHtml(action.motivo) + ')' : ''} · simulado
         </div>
       `).join('') || '<p class="text-xs text-gray-400">Sin acciones simuladas.</p>';
+      const kind = trace.presentation?.kind;
+      const kindLabel = kind === 'internal_note' ? 'Nota interna' : kind === 'handoff' ? 'Derivación a humano' : 'Mensaje saliente';
+      const isLatest = currentMessages.filter((item) => item.role !== 'buyer' && item.metadata).slice(-1)[0]?.id === message.id;
       $('trace-panel').innerHTML = `
         <div class="space-y-5">
+          <div class="rounded-xl bg-gray-50 dark:bg-[#21242c] p-3">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[10px] font-black uppercase tracking-wide text-gray-400">${isLatest ? 'RAG · último mensaje' : 'RAG · mensaje seleccionado'}</p>
+              <span class="text-[10px] font-bold text-gray-400">${escapeHtml(kindLabel)}</span>
+            </div>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">${escapeHtml(message.content.slice(0, 180))}</p>
+          </div>
           <div class="rounded-xl px-3 py-2 text-xs font-bold ${trace.route?.decision === 'derivacion_humana' ? 'bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-300' : 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-300'}">
             ${trace.route?.decision === 'derivacion_humana' ? 'Derivado a humano · la IA se desconecta' : 'IA responde'}
           </div>
@@ -358,8 +638,8 @@
             </div>
           </div>
           <div>
-            <p class="text-[10px] font-black uppercase tracking-wide text-gray-400 mb-2">RAG usado</p>
-            ${docs}
+            <p class="text-[10px] font-black uppercase tracking-wide text-gray-400 mb-2">RAG usado en este mensaje</p>
+            ${docsHtml}
           </div>
           <div>
             <p class="text-[10px] font-black uppercase tracking-wide text-gray-400 mb-2">Acciones simuladas</p>
@@ -394,7 +674,6 @@
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'No se pudo ejecutar la simulación.');
         renderMessages(data.messages);
-        renderTrace(data.trace);
         $('sim-input').value = '';
         $('sim-files').value = '';
         $('file-names').textContent = '';
@@ -417,14 +696,12 @@
       $('file-names').textContent = Array.from($('sim-files').files || []).map((file) => file.name).join(', ');
     });
     $('new-session-btn').addEventListener('click', () => {
-      sessionId = null;
-      currentScenario = null;
-      $('chat-messages').innerHTML = '<div class="text-center py-10"><p class="text-sm font-bold text-gray-500 dark:text-gray-400">Nueva prueba</p><p class="text-xs text-gray-400 mt-1">Elegí un contexto o escribí un mensaje.</p></div>';
-      $('trace-panel').innerHTML = '<p class="text-xs">Todavía no hay una respuesta simulada.</p>';
-      $('sim-input').value = '';
-      $('sim-files').value = '';
-      $('file-names').textContent = '';
-      showError('');
+      resetSimulation();
+      if (currentSale) {
+        $('sim-input').placeholder = 'Escribí una consulta sobre esta venta...';
+      } else {
+        $('sim-input').placeholder = 'Escribí el mensaje del comprador...';
+      }
     });
   </script>
 </body>

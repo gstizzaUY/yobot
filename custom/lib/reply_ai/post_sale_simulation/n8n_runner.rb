@@ -10,10 +10,11 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
   POLL_INTERVAL = 0.5
 
   def perform
-    pack_id = "SIM-#{@session.account_id}-#{@session.id}"
+    pack_id = simulation_pack
     request_id = "sim-#{@session.id}-#{@message.id}-#{SecureRandom.hex(4)}"
     started_at = Time.current
 
+    ensure_simulation_order
     post_to_n8n(pack_id: pack_id, request_id: request_id)
     conversation = wait_for_conversation(pack_id)
     answer_message = wait_for_answer(conversation, started_at)
@@ -22,6 +23,15 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
     intent = detect_intent(@message.content.to_s)
     route = route_for(labels, intent)
     docs = safe_rag_documents
+    presentation = if answer_message
+                     {
+                       'kind' => answer_message.private ? 'internal_note' : 'outgoing',
+                       'private' => answer_message.private,
+                       'message_type' => answer_message.message_type
+                     }
+                   else
+                     { 'kind' => 'handoff', 'private' => false }
+                   end
 
     {
       'answer' => answer_message&.content.presence || 'La IA derivó la conversación a una persona.',
@@ -30,7 +40,9 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
       'route' => route,
       'rag_docs' => docs.map { |doc| document_trace(doc) },
       'actions' => actions_for(labels, intent),
+      'presentation' => presentation,
       'engine' => 'n8n',
+      'sale' => sale_context&.summary,
       'n8n' => {
         'pack_id' => pack_id,
         'request_id' => request_id,
@@ -49,6 +61,54 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
 
   private
 
+  def simulation_pack
+    @simulation_pack ||= "SIM-#{@session.account_id}-#{@session.id}"
+  end
+
+  def simulation_sale
+    return @simulation_sale if defined?(@simulation_sale)
+
+    @simulation_sale = if context['sale_id'].present?
+                         @account.meli_orders.find_by(id: context['sale_id'])
+                       end
+  end
+
+  def sale_context
+    return @sale_context if defined?(@sale_context)
+
+    @sale_context = simulation_sale && ReplyAi::PostSaleSimulation::SaleContext.new(@account, simulation_sale)
+  end
+
+  def ensure_simulation_order
+    return @simulation_order if defined?(@simulation_order)
+
+    @simulation_order = @account.meli_orders.find_by(pack_id: simulation_pack) || begin
+      order = order_payload
+      sale = sale_context&.sale
+      item_id = sale&.item_id.presence || context['item_id'].to_s
+      product = @account.meli_products.find_by(meli_item_id: item_id)
+      @account.meli_orders.create!(
+        ml_order_id: "SIM-ORDER-#{@session.id}",
+        pack_id: simulation_pack,
+        ml_buyer_id: simulation_buyer_id.to_s,
+        buyer_nickname: sale&.buyer_nickname.presence || simulation_buyer_nickname,
+        item_id: item_id.presence,
+        item_title: sale&.item_title.presence || product&.title,
+        quantity: sale&.quantity || 1,
+        total_amount: sale&.total_amount,
+        currency_id: sale&.currency_id.presence || 'ARS',
+        order_status: order['status'].presence || context.dig('order', 'status').presence || 'paid',
+        shipping_mode: order.dig('shipping', 'logistic_type'),
+        date_created: sale&.date_created || Time.current,
+        estado_conversacion: 'activa'
+      )
+    end
+  end
+
+  def simulation_buyer_nickname
+    sale_context&.sale&.buyer_nickname.presence || 'Comprador de prueba'
+  end
+
   def n8n_payload(pack_id, request_id)
     {
       event: 'bridge_message',
@@ -61,7 +121,7 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
       message: {
         id: request_id,
         text: @message.content.to_s,
-        from: { user_id: simulation_buyer_id, nickname: 'Comprador de prueba' },
+        from: { user_id: simulation_buyer_id, nickname: simulation_buyer_nickname },
         to: { user_id: credential.ml_user_id },
         status: 'paid',
         site_id: 'MLU',
@@ -135,7 +195,9 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
                     .where.not(content: [nil, ''])
                     .where('created_at >= ?', started_at)
                     .order(:id)
-                    .last
+                    .to_a
+                    .reverse
+                    .find { |message| message.content_attributes['source'] == 'n8n_ai' }
       end
       return answer if answer
       raise "n8n no escribió una respuesta en la conversación de prueba dentro de #{WAIT_TIMEOUT}s" if Time.current > deadline
@@ -145,6 +207,8 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
   end
 
   def order_payload
+    return sale_context.order_payload if sale_context
+
     context_order = context['order'].to_h
     product = @account.meli_products.find_by(meli_item_id: context['item_id'].to_s)
     {
@@ -171,6 +235,8 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
   end
 
   def shipment_payload
+    return sale_context.shipment_payload if sale_context
+
     context_shipment = context['shipment'].to_h
     {
       id: "SIM-SHIPMENT-#{@session.id}",

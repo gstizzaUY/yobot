@@ -40,6 +40,9 @@ Rails.application.routes.prepend do
   post '/dashboard/post-venta/update' => 'landing#update_post_venta',    as: :update_post_venta
   # Simulador interactivo de post-venta (aislado por cuenta)
   get    '/dashboard/post-venta/simulador' => 'landing#post_sale_simulation', as: :post_sale_simulation
+  get    '/dashboard/post-venta/simulador/sales' => 'landing#simulation_sales', as: :post_sale_simulation_sales
+  get    '/dashboard/post-venta/simulador/sales/lookup' => 'landing#simulation_sale_lookup', as: :post_sale_simulation_sale_lookup
+  get    '/dashboard/post-venta/simulador/sales/:id' => 'landing#simulation_sale', as: :post_sale_simulation_sale
   post   '/dashboard/post-venta/simulador/sessions' => 'landing#simulation_create', as: :post_sale_simulation_sessions
   get    '/dashboard/post-venta/simulador/sessions/:id' => 'landing#simulation_show', as: :post_sale_simulation_session
   post   '/dashboard/post-venta/simulador/sessions/:id/messages' => 'landing#simulation_message', as: :post_sale_simulation_messages
