@@ -21,7 +21,7 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
 
     labels = conversation.reload.label_list
     state = @simulation_order&.reload&.estado_conversacion
-    intent = detect_intent(@message.content.to_s)
+    intent = labels.include?('facturacion') ? 'facturacion' : detect_intent(@message.content.to_s)
     route = route_for(labels, intent, state)
     docs = safe_rag_documents
     presentation = if answer_message
