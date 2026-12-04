@@ -161,6 +161,18 @@
                 <option value="cancelled">Cancelado</option>
               </select>
             </label>
+            <label class="block">
+              <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Modalidad logística (ML)</span>
+              <select id="ctx-logistic-modality"
+                      class="sim-input w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-[#2d3139] dark:bg-[#21242c] dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#fd5101]/30">
+                <option value="">Sin informar</option>
+                <option value="full">Full</option>
+                <option value="flex">Flex</option>
+                <option value="me2">ME2</option>
+                <option value="me1">ME1</option>
+              </select>
+              <span class="block text-[10px] text-gray-400 mt-1">Simula la modalidad que Mercado Libre envía en el detalle del envío.</span>
+            </label>
             <div class="grid grid-cols-2 gap-2">
               <label class="block">
                 <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Tracking</span>
@@ -268,6 +280,21 @@
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[char]));
 
+    function shippingModalityContext() {
+      switch ($('ctx-logistic-modality').value) {
+        case 'full':
+          return { logistic_type: 'fulfillment', mode: '', tags: [] };
+        case 'flex':
+          return { logistic_type: 'self_service', mode: '', tags: ['self_service_in'] };
+        case 'me2':
+          return { logistic_type: 'cross_docking', mode: 'me2', tags: [] };
+        case 'me1':
+          return { logistic_type: 'xd_drop_off', mode: 'me1', tags: [] };
+        default:
+          return { logistic_type: '', mode: '', tags: [] };
+      }
+    }
+
     function context() {
       return {
         sale_id: currentSale?.sale?.id || null,
@@ -278,7 +305,8 @@
         shipment: {
           status: $('ctx-shipment-status').value,
           tracking: $('ctx-tracking').value.trim(),
-          estimated_delivery: $('ctx-eta').value
+          estimated_delivery: $('ctx-eta').value,
+          ...shippingModalityContext()
         }
       };
     }

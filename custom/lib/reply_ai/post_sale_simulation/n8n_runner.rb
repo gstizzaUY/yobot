@@ -220,6 +220,7 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
     return sale_context.order_payload if sale_context
 
     context_order = context['order'].to_h
+    context_shipment = context['shipment'].to_h
     product = @account.meli_products.find_by(meli_item_id: context['item_id'].to_s)
     {
       id: "SIM-ORDER-#{@session.id}",
@@ -237,9 +238,11 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
         }
       ],
       shipping: {
-        logistic_type: 'cross_docking',
-        status: context.dig('shipment', 'status').to_s,
-        tracking_number: context.dig('shipment', 'tracking').to_s
+        logistic_type: context_shipment['logistic_type'].to_s,
+        mode: context_shipment['mode'].to_s,
+        tags: Array(context_shipment['tags']),
+        status: context_shipment['status'].to_s,
+        tracking_number: context_shipment['tracking'].to_s
       }
     }
   end
@@ -252,6 +255,9 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
       id: "SIM-SHIPMENT-#{@session.id}",
       status: context_shipment['status'].to_s,
       tracking_number: context_shipment['tracking'].to_s,
+      logistic_type: context_shipment['logistic_type'].to_s,
+      mode: context_shipment['mode'].to_s,
+      tags: Array(context_shipment['tags']),
       shipping_option: {
         estimated_delivery_final: { date: context_shipment['estimated_delivery'].to_s }
       }
