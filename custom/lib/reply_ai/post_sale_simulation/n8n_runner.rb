@@ -344,9 +344,11 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
   end
 
   def simulation_eta_status
-    return 'sin fecha confirmada' unless sale_context
-
-    estimated = sale_context.shipment_payload['shipping_option']&.dig('estimated_delivery_final', 'date')
+    estimated = if sale_context
+                  sale_context.shipment_payload['shipping_option']&.dig('estimated_delivery_final', 'date')
+                else
+                  context.dig('shipment', 'estimated_delivery')
+                end
     return 'sin fecha confirmada' if estimated.blank?
 
     estimated.to_date == Time.zone.today ? 'vence hoy' : (estimated.to_date < Time.zone.today ? 'vencida' : 'vigente')
