@@ -3062,6 +3062,18 @@ tenga evidencia sin abrir la ejecución de n8n. La frase textual queda como red 
 secundaria cuando hay datos pero la IA igual no puede confirmarlos; no se interpretan otras
 formulaciones. Nota: con el ETA real del envío (fix P2) este fallback debería ser poco frecuente.
 
+**Actualización 2026-12-07 — handoff logístico silencioso y contexto temporal**: la decisión de
+derivación logística ahora se evalúa **antes** de `send_logistics_reply_ml`; la rama humana no
+envía ni espeja un mensaje visible, solo actualiza `needs_human`, asigna equipo/agente, publica
+nota privada y etiqueta `atencion-humana`. `context_assembler` calcula motivos determinísticos
+(`tracking_no_disponible`, `fecha_no_confirmada`, `cambio_fecha_franja`, `estado_no_disponible`,
+`integracion_envio_fallida`) y el modelo solo responde cuando hay datos o una política general
+aplicable. También incorpora `FECHA ACTUAL`, `ETA_STATUS`, fechas del historial normalizadas con
+etiquetas `pasada/hoy/futura`, prioridad de la modalidad logística y reglas anti-CTA de posventa.
+El simulador permite marcar “Simular falla de consulta de envío a Mercado Libre”, muestra el
+contexto recibido por n8n y deriva sus acciones desde el mismo `route` que el encabezado de la
+traza. Se eliminó la inyección de `config.prompts.otros` (preventa) en el contexto de posventa.
+
 **Mensajes enviados desde Mercado Libre (implementado 2026-11-30)**: feature flag
 `pv_ia.logistica.ml_sync_enabled` (default `false`). El servicio
 `ReplyAi::PostsaleMlMessageSync` lee el pack con `mark_as_read=false`, filtra mensajes del
