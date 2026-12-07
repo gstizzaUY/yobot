@@ -307,13 +307,51 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
 
   def n8n_context(answer_message)
     attributes = answer_message&.content_attributes || {}
-    attributes.slice(
+    context = attributes.slice(
       'n8n_intent',
       'n8n_shipping_modality',
       'n8n_current_date',
       'n8n_eta_status',
       'n8n_integration_error'
     )
+    context.merge(
+      'n8n_modality_context' => {
+        'current_date' => context['n8n_current_date'] || Time.zone.today.iso8601,
+        'shipping_modality' => context['n8n_shipping_modality'] || simulation_shipping_modality,
+        'eta_status' => context['n8n_eta_status'] || simulation_eta_status,
+        'integration_error' => context['n8n_integration_error'] || simulation_shipment_failure?
+      }
+    )
+  end
+
+  def simulation_shipping_modality
+    shipment = context['shipment'].to_h
+    logistic_type = shipment['logistic_type'].to_s.downcase
+    mode = shipment['mode'].to_s.downcase
+    tags = Array(shipment['tags']).map(&:to_s).map(&:downcase)
+
+    if logistic_type == 'fulfillment'
+      'Full'
+    elsif logistic_type == 'self_service' || tags.include?('self_service_in') || tags.include?('flex')
+      'Flex'
+    elsif mode == 'me2' || logistic_type == 'cross_docking'
+      'ME2'
+    elsif mode == 'me1' || %w[xd_drop_off drop_off].include?(logistic_type)
+      'ME1'
+    else
+      'No informada'
+    end
+  end
+
+  def simulation_eta_status
+    return 'sin fecha confirmada' unless sale_context
+
+    estimated = sale_context.shipment_payload['shipping_option']&.dig('estimated_delivery_final', 'date')
+    return 'sin fecha confirmada' if estimated.blank?
+
+    estimated.to_date == Time.zone.today ? 'vence hoy' : (estimated.to_date < Time.zone.today ? 'vencida' : 'vigente')
+  rescue StandardError
+    'sin fecha confirmada'
   end
 
   def route_for(labels, intent, state = nil, handoff_reason = nil)

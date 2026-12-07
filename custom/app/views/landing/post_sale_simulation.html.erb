@@ -706,19 +706,19 @@
             <div class="grid grid-cols-2 gap-2">
               <div class="rounded-lg bg-gray-50 dark:bg-[#21242c] px-3 py-2">
                 <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Fecha actual</p>
-                <p class="text-xs font-semibold text-gray-700 dark:text-gray-200 mt-0.5">${escapeHtml(trace.n8n_context?.n8n_current_date || 'Sin dato')}</p>
+                <p class="text-xs font-semibold text-gray-700 dark:text-gray-200 mt-0.5">${escapeHtml(trace.n8n_context?.n8n_current_date || trace.n8n_context?.n8n_modality_context?.current_date || 'Sin dato')}</p>
               </div>
               <div class="rounded-lg bg-gray-50 dark:bg-[#21242c] px-3 py-2">
                 <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Modalidad</p>
-                <p class="text-xs font-semibold text-gray-700 dark:text-gray-200 mt-0.5">${escapeHtml(trace.n8n_context?.n8n_shipping_modality || 'Sin dato')}</p>
+                <p class="text-xs font-semibold text-gray-700 dark:text-gray-200 mt-0.5">${escapeHtml(trace.n8n_context?.n8n_shipping_modality || trace.n8n_shipping_modality || 'Sin dato')}</p>
               </div>
               <div class="rounded-lg bg-gray-50 dark:bg-[#21242c] px-3 py-2">
                 <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">ETA</p>
-                <p class="text-xs font-semibold text-gray-700 dark:text-gray-200 mt-0.5">${escapeHtml(trace.n8n_context?.n8n_eta_status || 'Sin dato')}</p>
+                <p class="text-xs font-semibold text-gray-700 dark:text-gray-200 mt-0.5">${escapeHtml(trace.n8n_context?.n8n_eta_status || trace.n8n_context?.n8n_modality_context?.eta_status || 'Sin dato')}</p>
               </div>
               <div class="rounded-lg bg-gray-50 dark:bg-[#21242c] px-3 py-2">
                 <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Integración</p>
-                <p class="text-xs font-semibold text-gray-700 dark:text-gray-200 mt-0.5">${trace.n8n_context?.n8n_integration_error ? 'Con error' : 'OK'}</p>
+                <p class="text-xs font-semibold text-gray-700 dark:text-gray-200 mt-0.5">${trace.n8n_context?.n8n_integration_error || trace.n8n_context?.n8n_modality_context?.integration_error ? 'Con error' : 'OK'}</p>
               </div>
             </div>
           </div>
