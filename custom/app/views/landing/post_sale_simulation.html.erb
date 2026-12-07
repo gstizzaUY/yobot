@@ -173,6 +173,14 @@
               </select>
               <span class="block text-[10px] text-gray-400 mt-1">Simula la modalidad que Mercado Libre envía en el detalle del envío.</span>
             </label>
+            <label class="flex items-start gap-2.5 cursor-pointer rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-2.5 dark:border-amber-900/50 dark:bg-amber-900/10">
+              <input id="ctx-simulate-shipment-failure" type="checkbox"
+                     class="mt-0.5 h-4 w-4 rounded accent-[#fd5101]">
+              <span class="text-xs text-amber-800 dark:text-amber-200">
+                Simular falla de consulta de envío a Mercado Libre
+                <span class="block text-[10px] text-amber-600/80 dark:text-amber-300/70 mt-0.5">Fuerza el caso de integración caída, sin datos de envío.</span>
+              </span>
+            </label>
             <div class="grid grid-cols-2 gap-2">
               <label class="block">
                 <span class="block text-xs font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Tracking</span>
@@ -299,6 +307,7 @@
       return {
         sale_id: currentSale?.sale?.id || null,
         sale_source: currentSale ? 'real' : 'manual',
+        simulate_shipment_failure: $('ctx-simulate-shipment-failure').checked,
         item_id: $('ctx-item-id').value.trim(),
         category_id: $('ctx-category-id').value.trim(),
         order: { status: $('ctx-order-status').value },
@@ -587,12 +596,13 @@
         }
 
         if (kind === 'handoff') {
+          const handoffReason = message.metadata?.route?.reason;
           container.insertAdjacentHTML('beforeend', `
             <div class="flex justify-center">
               <div ${traceAttrs} class="max-w-[88%] px-4 py-2.5 rounded-2xl text-xs font-semibold text-center bg-gray-100 dark:bg-[#252830] text-gray-600 dark:text-gray-300 cursor-pointer${selectionRing}">
                 <p class="whitespace-pre-wrap">${escapeHtml(message.content)}</p>
                 ${attachments}
-                <p class="text-[10px] mt-1 opacity-70">Derivación a humano · sin respuestas automáticas</p>
+                <p class="text-[10px] mt-1 opacity-70">Derivación a humano · sin respuestas automáticas${handoffReason ? ' · ' + escapeHtml(handoffReason) : ''}</p>
               </div>
             </div>
           `);
@@ -688,6 +698,27 @@
             <div class="rounded-xl bg-gray-50 dark:bg-[#21242c] p-3">
               <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Sentimiento</p>
               <p class="font-bold text-gray-800 dark:text-gray-100 mt-1">${escapeHtml(trace.sentiment)}</p>
+            </div>
+          </div>
+          <div>
+            <p class="text-[10px] font-black uppercase tracking-wide text-gray-400 mb-2">Contexto recibido por n8n</p>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="rounded-lg bg-gray-50 dark:bg-[#21242c] px-3 py-2">
+                <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Fecha actual</p>
+                <p class="text-xs font-semibold text-gray-700 dark:text-gray-200 mt-0.5">${escapeHtml(trace.n8n_context?.n8n_current_date || 'Sin dato')}</p>
+              </div>
+              <div class="rounded-lg bg-gray-50 dark:bg-[#21242c] px-3 py-2">
+                <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Modalidad</p>
+                <p class="text-xs font-semibold text-gray-700 dark:text-gray-200 mt-0.5">${escapeHtml(trace.n8n_context?.n8n_shipping_modality || 'Sin dato')}</p>
+              </div>
+              <div class="rounded-lg bg-gray-50 dark:bg-[#21242c] px-3 py-2">
+                <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">ETA</p>
+                <p class="text-xs font-semibold text-gray-700 dark:text-gray-200 mt-0.5">${escapeHtml(trace.n8n_context?.n8n_eta_status || 'Sin dato')}</p>
+              </div>
+              <div class="rounded-lg bg-gray-50 dark:bg-[#21242c] px-3 py-2">
+                <p class="text-[10px] font-bold uppercase tracking-wide text-gray-400">Integración</p>
+                <p class="text-xs font-semibold text-gray-700 dark:text-gray-200 mt-0.5">${trace.n8n_context?.n8n_integration_error ? 'Con error' : 'OK'}</p>
+              </div>
             </div>
           </div>
           <div>

@@ -21,8 +21,16 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
 
     labels = conversation.reload.label_list
     state = @simulation_order&.reload&.estado_conversacion
-    intent = labels.include?('facturacion') ? 'facturacion' : detect_intent(@message.content.to_s)
-    route = route_for(labels, intent, state)
+    handoff_reason = @simulation_order&.reload&.handoff_reason
+    n8n_intent = answer_message&.content_attributes&.dig('n8n_intent').presence
+    intent = if n8n_intent.present?
+               n8n_intent.to_s
+             elsif labels.include?('facturacion')
+               'facturacion'
+             else
+               detect_intent(@message.content.to_s)
+             end
+    route = route_for(labels, intent, state, handoff_reason)
     docs = safe_rag_documents
     presentation = if answer_message
                      {
@@ -40,9 +48,10 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
       'sentiment' => detect_sentiment(@message.content.to_s),
       'route' => route,
       'rag_docs' => docs.map { |doc| document_trace(doc) },
-      'actions' => actions_for(labels, intent),
+      'actions' => actions_for(route, intent),
       'presentation' => presentation,
       'engine' => 'n8n',
+      'n8n_context' => n8n_context(answer_message),
       'sale' => sale_context&.summary,
       'n8n' => {
         'pack_id' => pack_id,
@@ -134,6 +143,7 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
       conversation_status: 'open',
       attachments: attachment_urls,
       simulation_history: simulation_history,
+      simulation_integration_failure: simulation_shipment_failure?,
       simulation: true
     }
   end
@@ -143,7 +153,17 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
             .where.not(id: @message.id)
             .order(:created_at)
             .last(20)
-            .map { |message| { 'role' => message.role, 'content' => message.content.to_s } }
+            .map do |message|
+              {
+                'role' => message.role,
+                'content' => message.content.to_s,
+                'created_at' => message.created_at.iso8601
+              }
+            end
+  end
+
+  def simulation_shipment_failure?
+    ActiveModel::Type::Boolean.new.cast(context['simulate_shipment_failure'])
   end
 
   def attachment_urls
@@ -217,37 +237,42 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
   end
 
   def order_payload
-    return sale_context.order_payload if sale_context
+    payload = if sale_context
+                sale_context.order_payload
+              else
+                context_order = context['order'].to_h
+                context_shipment = context['shipment'].to_h
+                product = @account.meli_products.find_by(meli_item_id: context['item_id'].to_s)
+                {
+                  id: "SIM-ORDER-#{@session.id}",
+                  status: context_order['status'].presence || 'paid',
+                  currency_id: 'ARS',
+                  total_amount: 0,
+                  order_items: [
+                    {
+                      item: {
+                        id: context['item_id'].to_s,
+                        title: product&.title.presence || 'Producto de prueba',
+                        condition: product&.condition.presence || 'new'
+                      },
+                      quantity: 1
+                    }
+                  ],
+                  shipping: {
+                    logistic_type: context_shipment['logistic_type'].to_s,
+                    mode: context_shipment['mode'].to_s,
+                    tags: Array(context_shipment['tags']),
+                    status: context_shipment['status'].to_s,
+                    tracking_number: context_shipment['tracking'].to_s
+                  }
+                }
+              end
 
-    context_order = context['order'].to_h
-    context_shipment = context['shipment'].to_h
-    product = @account.meli_products.find_by(meli_item_id: context['item_id'].to_s)
-    {
-      id: "SIM-ORDER-#{@session.id}",
-      status: context_order['status'].presence || 'paid',
-      currency_id: 'ARS',
-      total_amount: 0,
-      order_items: [
-        {
-          item: {
-            id: context['item_id'].to_s,
-            title: product&.title.presence || 'Producto de prueba',
-            condition: product&.condition.presence || 'new'
-          },
-          quantity: 1
-        }
-      ],
-      shipping: {
-        logistic_type: context_shipment['logistic_type'].to_s,
-        mode: context_shipment['mode'].to_s,
-        tags: Array(context_shipment['tags']),
-        status: context_shipment['status'].to_s,
-        tracking_number: context_shipment['tracking'].to_s
-      }
-    }
+    apply_simulation_shipment_failure(payload)
   end
 
   def shipment_payload
+    return nil if simulation_shipment_failure?
     return sale_context.shipment_payload if sale_context
 
     context_shipment = context['shipment'].to_h
@@ -264,12 +289,39 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
     }
   end
 
-  def route_for(labels, intent, state = nil)
+  def apply_simulation_shipment_failure(payload)
+    return payload unless simulation_shipment_failure?
+
+    shipping_key = payload.key?(:shipping) ? :shipping : 'shipping'
+    shipping = payload[shipping_key] ||= {}
+    id_key = shipping_key == :shipping ? :id : 'id'
+    status_key = shipping_key == :shipping ? :status : 'status'
+    tracking_key = shipping_key == :shipping ? :tracking_number : 'tracking_number'
+    substatus_key = shipping_key == :shipping ? :substatus : 'substatus'
+    shipping[id_key] ||= "SIM-SHIPMENT-FAIL-#{@session.id}"
+    shipping[status_key] = nil
+    shipping[tracking_key] = nil
+    shipping[substatus_key] = nil
+    payload
+  end
+
+  def n8n_context(answer_message)
+    attributes = answer_message&.content_attributes || {}
+    attributes.slice(
+      'n8n_intent',
+      'n8n_shipping_modality',
+      'n8n_current_date',
+      'n8n_eta_status',
+      'n8n_integration_error'
+    )
+  end
+
+  def route_for(labels, intent, state = nil, handoff_reason = nil)
     handoff_label = labels.include?('atencion-humana')
     state_handoff = state == 'needs_human'
     human = handoff_label || state_handoff || %w[facturacion handoff].include?(intent)
     reason = if handoff_label || state_handoff
-               'n8n_handoff'
+               handoff_reason.presence || 'n8n_handoff'
              elsif human
                intent
              else
@@ -283,8 +335,10 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
     }
   end
 
-  def actions_for(labels, intent)
-    return [{ 'tipo' => 'derivar', 'destino' => 'humano', 'motivo' => 'n8n_handoff', 'simulado' => true }] if labels.include?('atencion-humana')
+  def actions_for(route, intent)
+    if route['human_handoff']
+      return [{ 'tipo' => 'derivar', 'destino' => 'humano', 'motivo' => route['reason'], 'simulado' => true }]
+    end
 
     case intent
     when 'logistica' then [{ 'tipo' => 'responder', 'canal' => 'mercadolibre', 'motivo' => 'logistica', 'simulado' => true }]

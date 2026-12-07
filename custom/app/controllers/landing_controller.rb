@@ -2472,7 +2472,10 @@ class LandingController < ApplicationController
     raw = raw.to_h if raw.respond_to?(:to_h)
     raw = JSON.parse(raw) if raw.is_a?(String)
     raw = raw.is_a?(Hash) ? raw : {}
-    raw.stringify_keys.slice('flow', 'sale_id', 'sale_source', 'item_id', 'category_id', 'order', 'shipment', 'conversation_status')
+    raw.stringify_keys.slice(
+      'flow', 'sale_id', 'sale_source', 'item_id', 'category_id',
+      'order', 'shipment', 'conversation_status', 'simulate_shipment_failure'
+    )
   rescue JSON::ParserError
     {}
   end
