@@ -3074,6 +3074,14 @@ El simulador permite marcar “Simular falla de consulta de envío a Mercado Lib
 contexto recibido por n8n y deriva sus acciones desde el mismo `route` que el encabezado de la
 traza. Se eliminó la inyección de `config.prompts.otros` (preventa) en el contexto de posventa.
 
+**Actualización 2026-12-09 — enlaces de posventa y handoff semántico**: el `context_assembler`
+separa enlaces de seguimiento/asistencia de los enlaces comerciales. Los enlaces válidos del
+historial o del RAG se incluyen en el contexto como `ENLACES DE POSVENTA PERMITIDOS`; un nodo
+post-generación los agrega si el comprador los pidió y el modelo los omitió. Se amplió la
+detección de conflictos de fecha/franja (“no voy a estar”, “después de las 16”, “otro día”) y de
+consultas genéricas de fecha (“¿cuándo me llega?”), que derivan en silencio cuando no hay ETA ni
+historial suficiente. Los casos con fecha/link en historial responden usando esos datos.
+
 **Mensajes enviados desde Mercado Libre (implementado 2026-11-30)**: feature flag
 `pv_ia.logistica.ml_sync_enabled` (default `false`). El servicio
 `ReplyAi::PostsaleMlMessageSync` lee el pack con `mark_as_read=false`, filtra mensajes del
