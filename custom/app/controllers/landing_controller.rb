@@ -2033,7 +2033,7 @@ class LandingController < ApplicationController
       scenario: raw[:scenario].to_s.strip.downcase,
       content: raw[:content].to_s.strip,
       enabled: raw[:enabled] == '1',
-      priority: raw[:priority].to_i,
+      priority: raw[:priority].presence ? raw[:priority].to_i : 100,
       conditions: standard_response_conditions(raw)
     }
   end

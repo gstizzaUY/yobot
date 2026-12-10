@@ -24,7 +24,7 @@
         <span class="text-xs font-semibold text-[#fd5101]">Agregar</span>
       </summary>
       <div class="mt-4">
-        <%= render 'standard_response_form',
+        <%= render 'landing/standard_response_form',
                    response: ReplyAiStandardResponse.new(intent: 'logistica', scenario: 'delay', enabled: true, priority: 100),
                    url: standard_responses_path,
                    method: :post,
@@ -58,7 +58,7 @@
                 <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-100 text-blue-700">Importada</span>
               <% end %>
             </div>
-            <%= render 'standard_response_form',
+            <%= render 'landing/standard_response_form',
                        response: response,
                        url: standard_response_path(response),
                        method: :patch,
