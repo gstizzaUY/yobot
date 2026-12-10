@@ -312,7 +312,10 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
       'n8n_shipping_modality',
       'n8n_current_date',
       'n8n_eta_status',
-      'n8n_integration_error'
+      'n8n_integration_error',
+      'n8n_standard_response_applied',
+      'n8n_standard_response_name',
+      'n8n_standard_response_source'
     )
     context.merge(
       'n8n_modality_context' => {

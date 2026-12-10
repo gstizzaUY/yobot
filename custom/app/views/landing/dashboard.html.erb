@@ -616,6 +616,7 @@
                 <div id="subtabs-postventa" class="flex gap-1 mt-3 overflow-x-auto hidden">
                     <button onclick="showSubTab('postventa', 'ajustes')"   data-sub="ajustes"   class="sub-tab px-4 py-2 rounded-lg text-sm font-semibold text-gray-500 transition-colors whitespace-nowrap">Ajustes del bot</button>
                     <button onclick="showSubTab('postventa', 'prompts')"   data-sub="prompts"   class="sub-tab px-4 py-2 rounded-lg text-sm font-semibold text-gray-500 transition-colors whitespace-nowrap">Instrucciones</button>
+                    <button onclick="showSubTab('postventa', 'rapidas')"   data-sub="rapidas"   class="sub-tab px-4 py-2 rounded-lg text-sm font-semibold text-gray-500 transition-colors whitespace-nowrap">Respuestas rápidas</button>
                     <button onclick="showSubTab('postventa', 'docs')"      data-sub="docs"      class="sub-tab px-4 py-2 rounded-lg text-sm font-semibold text-gray-500 transition-colors whitespace-nowrap">Documentos</button>
                     <button onclick="showSubTab('postventa', 'reclamos')"  data-sub="reclamos"  class="sub-tab px-4 py-2 rounded-lg text-sm font-semibold text-gray-500 transition-colors whitespace-nowrap">Reclamos</button>
                     <button onclick="showSubTab('postventa', 'ventas')"    data-sub="ventas"    class="sub-tab px-4 py-2 rounded-lg text-sm font-semibold text-gray-500 transition-colors whitespace-nowrap">Ventas</button>
@@ -1613,6 +1614,11 @@ style="border-color:#fd5101; border-top-color:transparent"></div>
 
             </form><!-- /form post-venta -->
 
+            <!-- ─── Panel: Respuestas rápidas Post-venta ─── -->
+            <div id="panel-postventa-rapidas" class="main-content hidden">
+                <%= render 'standard_responses' %>
+            </div><!-- /panel-postventa-rapidas -->
+
             <!-- ─── Panel: Documentos Post-venta ─── -->
             <div id="panel-postventa-docs" class="main-content hidden">
                 <!-- Migración RAG desde Yobot (perfil MIGRADO, 2026-08-08) -->
@@ -2369,12 +2375,12 @@ style="border-color:#fd5101; border-top-color:transparent"></div>
     // ── Panel navigation (tabs principales + sub-pestañas) ──────────
     const PANEL_MAP = {
         'preventa':  { 'ajustes': 'panel-pv-ajustes', 'instrucciones': 'panel-pv-instrucciones', 'saludos': 'panel-pv-saludos', 'docs': 'panel-pv-docs' },
-        'postventa': { 'ajustes': 'panel-postventa-ajustes', 'prompts': 'panel-postventa-prompts', 'docs': 'panel-postventa-docs', 'reclamos': 'panel-reclamos', 'ventas': 'panel-postventa-ventas' },
+        'postventa': { 'ajustes': 'panel-postventa-ajustes', 'prompts': 'panel-postventa-prompts', 'rapidas': 'panel-postventa-rapidas', 'docs': 'panel-postventa-docs', 'reclamos': 'panel-reclamos', 'ventas': 'panel-postventa-ventas' },
         'informes':  { 'preventa': 'panel-informes-preventa', 'postventa': 'panel-informes-postventa' }
     };
     const TAB_TITLES = {
         'preventa':  { 'ajustes': 'Ajustes del bot — Pre-venta', 'instrucciones': 'Instrucciones — Pre-venta', 'saludos': 'Saludos — Pre-venta', 'docs': 'Documentos — Pre-venta' },
-        'postventa': { 'ventas': 'Ventas - Post-venta', 'ajustes': 'Ajustes del bot - Post-venta', 'prompts': 'Instrucciones - Post-venta', 'docs': 'Documentos - Post-venta', 'reclamos': 'Reclamos - Post-venta' },
+        'postventa': { 'ventas': 'Ventas - Post-venta', 'ajustes': 'Ajustes del bot - Post-venta', 'prompts': 'Instrucciones - Post-venta', 'rapidas': 'Respuestas rápidas - Post-venta', 'docs': 'Documentos - Post-venta', 'reclamos': 'Reclamos - Post-venta' },
         'informes':  { 'preventa': 'Informes — Pre-Venta', 'postventa': 'Informes — Post-Venta' }
     };
     const DOCS_BULK = ['panel-pv-docs', 'panel-bulk-import'];
@@ -2383,7 +2389,7 @@ style="border-color:#fd5101; border-top-color:transparent"></div>
         'panel-pv-saludos': ['preventa', 'saludos'], 'panel-pv-docs': ['preventa', 'docs'],
         'panel-bulk-import': ['preventa', 'docs'], 'panel-postventa-ventas': ['postventa', 'ventas'],
         'panel-postventa-ajustes': ['postventa', 'ajustes'],
-        'panel-postventa-prompts': ['postventa', 'prompts'], 'panel-postventa-docs': ['postventa', 'docs'],
+        'panel-postventa-prompts': ['postventa', 'prompts'], 'panel-postventa-rapidas': ['postventa', 'rapidas'], 'panel-postventa-docs': ['postventa', 'docs'],
         'panel-reclamos': ['postventa', 'reclamos']
     };
 

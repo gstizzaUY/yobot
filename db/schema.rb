@@ -1842,6 +1842,24 @@ ActiveRecord::Schema[7.2].define(version: 2099_01_01_000002) do
     t.index ["account_id"], name: "index_reply_ai_simulation_sessions_on_account_id"
   end
 
+  create_table "reply_ai_standard_responses", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.string "intent", null: false
+    t.string "modality"
+    t.string "scenario", null: false
+    t.jsonb "conditions", default: {}, null: false
+    t.text "content", null: false
+    t.boolean "enabled", default: true, null: false
+    t.integer "priority", default: 100, null: false
+    t.string "source", default: "manual", null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "enabled", "priority"], name: "idx_on_account_id_enabled_priority_6909c8f7c0"
+    t.index ["account_id", "name"], name: "index_reply_ai_standard_responses_on_account_id_and_name", unique: true
+  end
+
   create_table "reporting_events", force: :cascade do |t|
     t.string "name"
     t.float "value"

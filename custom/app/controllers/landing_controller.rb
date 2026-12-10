@@ -8,9 +8,9 @@ class LandingController < ApplicationController
 
   PASSWORD_COMPLEXITY_REGEX = /(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])/.freeze
 
-  skip_before_action :authenticate_user!, only: [:index, :signup, :create_account, :meli_callback, :welcome, :go_to_chats, :dashboard, :logout, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :rag_search, :human_answer, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :bot_active, :conversation_ai_gate, :post_venta, :update_post_venta, :pv_upload_document, :pv_destroy_document, :pv_rag_search, :bulk_import_preview, :bulk_import, :bulk_import_file, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :bridge_question, :bridge_message, :bridge_order, :bridge_claim, :bridge_manual_response, :bridge_sign, :bridge_seller_status, :bridge_register, :bridge_sync_config, :bridge_message_status, :bridge_sync_conversation_reads, :claims_webhook, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_postsale_ml_messages, :check_postsale_human_reply, :dashboard_sync_postsale_ml_messages, :pv_document_file, :pv_document_reprocess, :pv_document_status, :export_products, :post_sale_simulation, :pre_sale_simulation, :simulation_create, :simulation_show, :simulation_message, :simulation_destroy, :simulation_sales, :simulation_sale, :simulation_sale_lookup], raise: false
+  skip_before_action :authenticate_user!, only: [:index, :signup, :create_account, :meli_callback, :welcome, :go_to_chats, :dashboard, :logout, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :rag_search, :human_answer, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :bot_active, :conversation_ai_gate, :post_venta, :update_post_venta, :create_standard_response, :update_standard_response, :destroy_standard_response, :import_standard_responses, :resolve_standard_response, :pv_upload_document, :pv_destroy_document, :pv_rag_search, :bulk_import_preview, :bulk_import, :bulk_import_file, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :bridge_question, :bridge_message, :bridge_order, :bridge_claim, :bridge_manual_response, :bridge_sign, :bridge_seller_status, :bridge_register, :bridge_sync_config, :bridge_message_status, :bridge_sync_conversation_reads, :claims_webhook, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_postsale_ml_messages, :check_postsale_human_reply, :dashboard_sync_postsale_ml_messages, :pv_document_file, :pv_document_reprocess, :pv_document_status, :export_products, :post_sale_simulation, :pre_sale_simulation, :simulation_create, :simulation_show, :simulation_message, :simulation_destroy, :simulation_sales, :simulation_sale, :simulation_sale_lookup], raise: false
   layout false
-  before_action :set_account, only: [:dashboard, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :post_venta, :update_post_venta, :pv_upload_document, :pv_destroy_document, :bulk_import_preview, :bulk_import, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_products, :export_products, :post_sale_simulation, :pre_sale_simulation, :simulation_create, :simulation_show, :simulation_message, :simulation_destroy, :simulation_sales, :simulation_sale, :simulation_sale_lookup, :bridge_sync_config, :dashboard_sync_postsale_ml_messages]
+  before_action :set_account, only: [:dashboard, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :post_venta, :update_post_venta, :create_standard_response, :update_standard_response, :destroy_standard_response, :import_standard_responses, :pv_upload_document, :pv_destroy_document, :bulk_import_preview, :bulk_import, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_products, :export_products, :post_sale_simulation, :pre_sale_simulation, :simulation_create, :simulation_show, :simulation_message, :simulation_destroy, :simulation_sales, :simulation_sale, :simulation_sale_lookup, :bridge_sync_config, :dashboard_sync_postsale_ml_messages]
   # Modo recepción (testing): cuentas marcadas receive_only reciben/ingestan el flujo
   # (preguntas, mensajes, reclamos → Chatwoot) pero NUNCA ejecutan acciones que escriban en ML/Yobot.
   before_action :reject_receive_only_write, only: [:claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_allow_return, :claim_open_dispute, :claim_agent_execute, :claim_agent_rerun, :return_review, :change_allow_replace]
@@ -378,6 +378,80 @@ class LandingController < ApplicationController
     }
     @account.update_columns(custom_attributes: attrs)
     redirect_to reply_ai_dashboard_path, notice: 'Configuración guardada.'
+  end
+
+  def create_standard_response
+    response = @account.reply_ai_standard_responses.new(standard_response_attributes)
+    if response.save
+      redirect_to reply_ai_dashboard_path(tab: 'postventa', sub: 'rapidas'), notice: 'Respuesta predefinida creada.'
+    else
+      redirect_to reply_ai_dashboard_path(tab: 'postventa', sub: 'rapidas'), alert: response.errors.full_messages.to_sentence
+    end
+  end
+
+  def update_standard_response
+    response = @account.reply_ai_standard_responses.find(params[:id])
+    if response.update(standard_response_attributes)
+      redirect_to reply_ai_dashboard_path(tab: 'postventa', sub: 'rapidas'), notice: 'Respuesta predefinida actualizada.'
+    else
+      redirect_to reply_ai_dashboard_path(tab: 'postventa', sub: 'rapidas'), alert: response.errors.full_messages.to_sentence
+    end
+  rescue ActiveRecord::RecordNotFound
+    head :not_found
+  end
+
+  def destroy_standard_response
+    response = @account.reply_ai_standard_responses.find(params[:id])
+    response.destroy!
+    redirect_to reply_ai_dashboard_path(tab: 'postventa', sub: 'rapidas'), notice: 'Respuesta predefinida eliminada.'
+  rescue ActiveRecord::RecordNotFound
+    head :not_found
+  end
+
+  def import_standard_responses
+    stats = ReplyAi::ApprovedResponseImporter.new(@account).perform
+    notice = "Importación finalizada: #{stats[:created]} nuevas, #{stats[:updated]} actualizadas y #{stats[:skipped]} omitidas. Revisá y activá las que correspondan."
+    redirect_to reply_ai_dashboard_path(tab: 'postventa', sub: 'rapidas'), notice: notice
+  end
+
+  def resolve_standard_response
+    return render_internal_unauthorized unless valid_internal_secret?
+
+    account = Account.find_by(id: params[:account_id])
+    return head :not_found unless account
+
+    context = if params[:context].present?
+                params[:context].to_unsafe_h
+              else
+                params.slice(:modality, :shipping_modality, :shipment_status, :eta_status,
+                             :logistics_handoff_required, :history).to_unsafe_h
+              end
+    context['shipping_modality'] ||= params[:modality]
+    context['shipment_status'] ||= params[:shipment_status]
+    context['eta_status'] ||= params[:eta_status]
+    context['logistics_handoff_required'] = params[:logistics_handoff_required] if params.key?(:logistics_handoff_required)
+
+    response = ReplyAi::StandardResponseResolver.new(
+      account: account,
+      intent: params[:intent],
+      message: params[:message],
+      context: context
+    ).perform
+
+    if response
+      render json: {
+        matched: true,
+        id: response.id,
+        name: response.name,
+        content: response.content,
+        source: response.source,
+        intent: response.intent,
+        modality: response.modality,
+        scenario: response.scenario
+      }
+    else
+      render json: { matched: false }
+    end
   end
 
   # Sincroniza la configuración del bridge desde Yobot (botón del dashboard post-venta).
@@ -1949,6 +2023,35 @@ class LandingController < ApplicationController
 
   private
 
+  def standard_response_attributes
+    raw = params.require(:reply_ai_standard_response)
+
+    {
+      name: raw[:name].to_s.strip,
+      intent: raw[:intent].to_s.strip.downcase,
+      modality: raw[:modality].to_s.strip,
+      scenario: raw[:scenario].to_s.strip.downcase,
+      content: raw[:content].to_s.strip,
+      enabled: raw[:enabled] == '1',
+      priority: raw[:priority].to_i,
+      conditions: standard_response_conditions(raw)
+    }
+  end
+
+  def standard_response_conditions(raw)
+    conditions = {}
+    conditions['eta_status'] = ['vencida'] if raw[:eta_expired] == '1'
+    if raw[:requires_dispatch] == '1'
+      conditions['shipment_status'] = %w[shipped in_transit out_for_delivery]
+    end
+
+    query_any = ReplyAiStandardResponse.split_terms(raw[:keywords])
+    exclude_any = ReplyAiStandardResponse.split_terms(raw[:exclude_keywords])
+    conditions['query_any'] = query_any if query_any.any?
+    conditions['exclude_any'] = exclude_any if exclude_any.any?
+    conditions
+  end
+
   def fetch_order_ml(order)
     return nil if order.ml_order_id.blank?
 
@@ -2663,6 +2766,7 @@ class LandingController < ApplicationController
     @shipping_instructions = @config['shipping_instructions'] || {}
     @post_sale             = @config['post_sale'] || {}
     @pv_ia                 = @config['post_venta_ia'] || {}
+    @standard_responses    = @account.reply_ai_standard_responses.order(:priority, :name)
     @automatizacion_reclamos = @config['automatizacion_reclamos'] || {}
     @schedule              = @config['scheduledMode'] || {}
     @bot_enabled   = @config['chatGPTEnabled']

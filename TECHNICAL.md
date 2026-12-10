@@ -3100,6 +3100,16 @@ es verdadero, no se aplica ninguna respuesta estándar. Los nodos de envío y es
 `ensure_post_sale_links`, no la salida cruda de OpenAI, para que los enlaces permitidos y la respuesta
 estándar lleguen al comprador.
 
+**Respuestas predefinidas editables (2026-12-10)**: `ReplyAiStandardResponse` permite cargar
+respuestas aprobadas por escenario desde Post-Venta → Respuestas rápidas. La tabla
+`reply_ai_standard_responses` es independiente de `account.custom_attributes`, por lo que la
+sincronización de configuración del bridge no la borra. `ReplyAi::StandardResponseResolver` aplica
+primero la derivación silenciosa y luego selecciona por intención, modalidad, estado del envío, ETA
+y términos de la consulta; el texto elegido se envía tal cual. El endpoint interno
+`POST /api/internal/post-sale/standard-response/resolve` es el punto de integración con n8n.
+El flujo prioriza: respuesta predefinida editable → respuesta aprobada extraída del RAG → modelo.
+El botón “Importar respuestas del documento” crea registros desactivados para revisión del seller.
+
 **Mensajes enviados desde Mercado Libre (implementado 2026-11-30)**: feature flag
 `pv_ia.logistica.ml_sync_enabled` (default `false`). El servicio
 `ReplyAi::PostsaleMlMessageSync` lee el pack con `mark_as_read=false`, filtra mensajes del

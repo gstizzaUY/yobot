@@ -1,0 +1,97 @@
+<% conditions = response.conditions_hash.with_indifferent_access %>
+<% eta_expired = Array(conditions['eta_status']).include?('vencida') %>
+<% requires_dispatch = Array(conditions['shipment_status']).any? %>
+<div class="rounded-2xl border border-gray-100 dark:border-[#2d3139] bg-white dark:bg-[#1c1e22] p-4 sm:p-5">
+  <%= form_with url: url, method: method, scope: :reply_ai_standard_response, local: true, class: 'space-y-4' do |form| %>
+    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Nombre</label>
+        <%= form.text_field :name, value: response.name, required: true,
+            placeholder: 'Ej: Demora ME2',
+            class: 'w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#21242c] text-sm text-gray-800 dark:text-gray-100' %>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Intención</label>
+        <%= form.select :intent, ReplyAiStandardResponse::INTENTS.map { |intent| [intent.capitalize, intent] }, { selected: response.intent.presence || 'logistica' },
+            {},
+            class: 'w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#21242c] text-sm text-gray-800 dark:text-gray-100' %>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Modalidad</label>
+        <%= form.select :modality, ReplyAiStandardResponse::MODALITIES.map { |modality| [modality.presence || 'Cualquiera', modality] }, { selected: response.modality.to_s },
+            {},
+            class: 'w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#21242c] text-sm text-gray-800 dark:text-gray-100' %>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Escenario</label>
+        <%= form.select :scenario, ReplyAiStandardResponse::SCENARIOS.map { |scenario| [scenario.humanize, scenario] }, { selected: response.scenario.presence || 'delay' },
+            {},
+            class: 'w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#21242c] text-sm text-gray-800 dark:text-gray-100' %>
+      </div>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      <label class="flex items-start gap-2.5 rounded-xl border border-gray-100 dark:border-[#2d3139] px-3 py-3 cursor-pointer">
+        <%= form.check_box :eta_expired, { checked: eta_expired }, '1', '0' %>
+        <span class="text-xs text-gray-600 dark:text-gray-300">Sólo si la fecha estimada está <strong>vencida</strong></span>
+      </label>
+      <label class="flex items-start gap-2.5 rounded-xl border border-gray-100 dark:border-[#2d3139] px-3 py-3 cursor-pointer">
+        <%= form.check_box :requires_dispatch, { checked: requires_dispatch }, '1', '0' %>
+        <span class="text-xs text-gray-600 dark:text-gray-300">Sólo si el envío está <strong>despachado o en tránsito</strong></span>
+      </label>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Se activa si el mensaje contiene</label>
+        <%= form.text_field :keywords, value: Array(conditions['query_any']).join(', '),
+            placeholder: 'demora, no lo recibí, todavía no, qué pasó',
+            class: 'w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#21242c] text-sm text-gray-800 dark:text-gray-100' %>
+        <p class="text-[11px] text-gray-400 mt-1">Separar por comas. Alcanza con que aparezca una.</p>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">No aplicar si contiene</label>
+        <%= form.text_field :exclude_keywords, value: Array(conditions['exclude_any']).join(', '),
+            placeholder: 'seguimiento, fecha exacta, reprogramar',
+            class: 'w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#21242c] text-sm text-gray-800 dark:text-gray-100' %>
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Respuesta exacta que se enviará</label>
+      <%= form.text_area :content, value: response.content, rows: 5, required: true,
+          placeholder: 'Escribí el texto aprobado. Se enviará sin reformulación.',
+          class: 'w-full px-3 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#21242c] text-sm leading-relaxed text-gray-800 dark:text-gray-100' %>
+      <p class="text-[11px] text-amber-600 dark:text-amber-400 mt-1">Si esta respuesta coincide con el escenario, se enviará tal cual. No se reformula con IA.</p>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-4">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <%= form.check_box :enabled, { checked: response.enabled? }, '1', '0' %>
+          <span class="text-xs text-gray-600 dark:text-gray-300">Activa</span>
+        </label>
+        <label class="flex items-center gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400">Prioridad</span>
+          <%= form.number_field :priority, value: response.priority.nil? ? 100 : response.priority, min: 0,
+              class: 'w-20 px-3 py-1.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#21242c] text-sm text-gray-800 dark:text-gray-100' %>
+        </label>
+      </div>
+      <div class="flex items-center gap-3">
+        <% if response.persisted? %>
+          <span class="text-[11px] text-gray-400">Origen: <%= response.source == 'imported_document' ? 'documento' : 'manual' %></span>
+        <% end %>
+        <%= form.submit submit_label,
+            class: 'px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-[#fd5101] hover:bg-[#d94200] transition-colors cursor-pointer' %>
+      </div>
+    </div>
+  <% end %>
+
+  <% if response.persisted? %>
+    <div class="mt-3 flex justify-end">
+      <%= button_to 'Eliminar respuesta', standard_response_path(response), method: :delete,
+          data: { confirm: '¿Eliminar esta respuesta predefinida?' },
+          class: 'text-xs font-semibold text-red-600 hover:text-red-700' %>
+    </div>
+  <% end %>
+</div>

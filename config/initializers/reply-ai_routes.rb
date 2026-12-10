@@ -38,6 +38,13 @@ Rails.application.routes.prepend do
   # Vista dedicada de configuración IA Post-Venta
   get  '/dashboard/post-venta'        => 'landing#post_venta',           as: :reply_ai_post_venta
   post '/dashboard/post-venta/update' => 'landing#update_post_venta',    as: :update_post_venta
+  # Respuestas predefinidas editables de post-venta
+  post   '/dashboard/standard-responses/import' => 'landing#import_standard_responses', as: :import_standard_responses
+  post   '/dashboard/standard-responses'        => 'landing#create_standard_response',  as: :standard_responses
+  patch  '/dashboard/standard-responses/:id'    => 'landing#update_standard_response',  as: :standard_response
+  delete '/dashboard/standard-responses/:id'    => 'landing#destroy_standard_response'
+  # Resolución interna usada por el flujo de n8n
+  post   '/api/internal/post-sale/standard-response/resolve' => 'landing#resolve_standard_response'
   # Simulador interactivo de post-venta (aislado por cuenta)
   get    '/dashboard/pre-venta/simulador' => 'landing#pre_sale_simulation', as: :pre_sale_simulation
   post   '/dashboard/pre-venta/simulador/sessions' => 'landing#simulation_create', as: :pre_sale_simulation_sessions
