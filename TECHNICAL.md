@@ -3091,6 +3091,15 @@ del chunk, no los primeros 500 caracteres. El contexto separa `CÓDIGO DE SEGUIM
 enlaces HTTP: los códigos no se presentan como URLs; los enlaces de seguimiento o ayuda permitidos
 sí se conservan.
 
+**Respuestas aprobadas (2026-12-10)**: el ensamblador de contexto extrae las secciones
+`Respuesta aprobada...` del RAG y elige una respuesta estándar por escenario, modalidad y
+condiciones logísticas (demora ME2 con despacho verificado e ingreso al domicilio ME1). La
+respuesta elegida se aplica textualmente después de la generación, antes de enviar, y reemplaza
+la salida del modelo. Las derivaciones silenciosas se evalúan primero: si `logistics_handoff_required`
+es verdadero, no se aplica ninguna respuesta estándar. Los nodos de envío y espejo usan la salida de
+`ensure_post_sale_links`, no la salida cruda de OpenAI, para que los enlaces permitidos y la respuesta
+estándar lleguen al comprador.
+
 **Mensajes enviados desde Mercado Libre (implementado 2026-11-30)**: feature flag
 `pv_ia.logistica.ml_sync_enabled` (default `false`). El servicio
 `ReplyAi::PostsaleMlMessageSync` lee el pack con `mark_as_read=false`, filtra mensajes del
