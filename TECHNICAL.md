@@ -3082,6 +3082,15 @@ detección de conflictos de fecha/franja (“no voy a estar”, “después de l
 consultas genéricas de fecha (“¿cuándo me llega?”), que derivan en silencio cuando no hay ETA ni
 historial suficiente. Los casos con fecha/link en historial responden usando esos datos.
 
+**Actualización 2026-12-10 — recuperación RAG y códigos de seguimiento**: `ReplyAiPvDocument`
+recupera un pool semántico amplio y lo reordena por modalidad logística, intención y términos de
+la consulta. El endpoint de búsqueda recibe `modality` desde `get_order_state.shipping_mode` y el
+simulador envía la modalidad del contexto. Los fragmentos globales ahora normalizan su nivel a
+`global` (con migración de datos existentes) y la traza del simulador muestra el contenido completo
+del chunk, no los primeros 500 caracteres. El contexto separa `CÓDIGO DE SEGUIMIENTO` de los
+enlaces HTTP: los códigos no se presentan como URLs; los enlaces de seguimiento o ayuda permitidos
+sí se conservan.
+
 **Mensajes enviados desde Mercado Libre (implementado 2026-11-30)**: feature flag
 `pv_ia.logistica.ml_sync_enabled` (default `false`). El servicio
 `ReplyAi::PostsaleMlMessageSync` lee el pack con `mark_as_read=false`, filtra mensajes del

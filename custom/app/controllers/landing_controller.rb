@@ -968,12 +968,15 @@ class LandingController < ApplicationController
 
     # Cuentas nativas: el flujo manda pack_id (sin item) — resolver venta/categoría desde la DB
     pack_id = params[:pack_id].to_s.presence
+    order = pack_id.present? ? MeliOrder.find_by(account_id: @account.id, pack_id: pack_id) : nil
     if item_id.blank? && pack_id.present?
-      item_id = MeliOrder.find_by(account_id: @account.id, pack_id: pack_id)&.item_id.to_s.presence
+      item_id = order&.item_id.to_s.presence
     end
     if category_id.blank? && item_id.present?
       category_id = MeliProduct.find_by(account_id: @account.id, meli_item_id: item_id)&.category_id.to_s.presence
     end
+    modality = params[:modality].to_s.presence || order&.shipping_mode
+    intent   = params[:intent].to_s.presence
 
     embedding = openai_embedding(query)
 
@@ -982,7 +985,10 @@ class LandingController < ApplicationController
     docs = ReplyAiPvDocument.search_for(
       account_id:    @account.id,
       embedding:     embedding,
-      reference_ids: reference_ids
+      reference_ids: reference_ids,
+      query:         query,
+      modality:      modality,
+      intent:        intent
     )
 
     context = docs.map(&:content).join("\n---\n")

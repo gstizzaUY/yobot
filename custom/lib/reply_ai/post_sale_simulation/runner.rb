@@ -165,8 +165,16 @@ module ReplyAi
           account_id: @account.id,
           embedding: embedding,
           reference_ids: reference_ids,
-          limit: 5
+          limit: 5,
+          query: query,
+          modality: rag_modality,
+          intent: detect_intent(query)
         )
+      end
+
+      def rag_modality
+        shipment = context['shipment'].to_h
+        shipment['logistic_type'].presence || shipment['mode'].presence
       end
 
       def rag_reference_ids(item_id, category_id)
@@ -194,9 +202,12 @@ module ReplyAi
       def document_trace(doc)
         {
           'doc_id' => doc.id,
-          'level' => doc.level,
+          'level' => doc.reference_id.to_s == 'global' ? 'global' : doc.level,
           'reference_id' => doc.reference_id,
-          'content' => doc.content.to_s.truncate(500)
+          'content' => doc.content.to_s,
+          'content_length' => doc.content.to_s.length,
+          'chunk_index' => doc.chunk_index,
+          'source_doc_id' => doc.source_doc_id
         }
       end
 
