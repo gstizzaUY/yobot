@@ -14,6 +14,7 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
     started_at = Time.current
 
     ensure_simulation_order
+    initial_order_state = @simulation_order.reload.estado_conversacion
     post_to_n8n(pack_id: pack_id, request_id: request_id)
     conversation = wait_for_conversation(pack_id)
     answer_message = wait_for_answer(conversation, started_at)
@@ -30,6 +31,7 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
                detect_intent(@message.content.to_s)
              end
     route = route_for(labels, intent, state, handoff_reason)
+    route['already_handoff'] = initial_order_state == 'needs_human'
     if route['already_handoff'] && answer_message.nil?
       route = route.merge('decision' => 'derivacion_existente', 'reason' => handoff_reason.presence || 'derivacion_existente')
     end
