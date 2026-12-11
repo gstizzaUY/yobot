@@ -27,6 +27,44 @@
       </div>
     </div>
 
+    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Marca</label>
+        <%= form.text_field :brand_any, value: Array(conditions['brand_any']).join(', '),
+            placeholder: 'Serta',
+            class: 'w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#21242c] text-sm text-gray-800 dark:text-gray-100' %>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Categorías</label>
+        <%= form.text_field :category_ids, value: Array(conditions['category_ids']).join(', '),
+            placeholder: 'MLA1612',
+            class: 'w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#21242c] text-sm text-gray-800 dark:text-gray-100' %>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Productos / Item IDs</label>
+        <%= form.text_field :item_ids, value: Array(conditions['item_ids']).join(', '),
+            placeholder: 'MLA2003393484',
+            class: 'w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#21242c] text-sm text-gray-800 dark:text-gray-100' %>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Historial debe contener</label>
+        <%= form.text_field :history_any, value: Array(conditions['history_any']).join(', '),
+            placeholder: 'no encontré las patas',
+            class: 'w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#21242c] text-sm text-gray-800 dark:text-gray-100' %>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Historial no debe contener</label>
+        <%= form.text_field :history_none, value: Array(conditions['history_none']).join(', '),
+            placeholder: 'representante',
+            class: 'w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#21242c] text-sm text-gray-800 dark:text-gray-100' %>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">Mínimo de mensajes del comprador</label>
+        <%= form.number_field :min_buyer_turns, value: conditions['min_buyer_turns'], min: 0,
+            class: 'w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#21242c] text-sm text-gray-800 dark:text-gray-100' %>
+      </div>
+    </div>
+
     <div class="grid gap-3 sm:grid-cols-2">
       <label class="flex items-start gap-2.5 rounded-xl border border-gray-100 dark:border-[#2d3139] px-3 py-3 cursor-pointer">
         <%= form.check_box :eta_expired, { checked: eta_expired }, '1', '0' %>

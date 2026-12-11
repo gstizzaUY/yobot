@@ -32,6 +32,7 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
              end
     route = route_for(labels, intent, state, handoff_reason)
     docs = safe_rag_documents
+    @current_answer_message = answer_message
     presentation = if answer_message
                      {
                        'kind' => answer_message.private ? 'internal_note' : 'outgoing',
@@ -230,6 +231,8 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
                     .find { |message| message.content_attributes['source'] == 'n8n_ai' }
       end
       return answer if answer
+      return nil if @simulation_order&.reload&.close_response_count.to_i >= 2
+
       raise "n8n no escribió una respuesta en la conversación de prueba dentro de #{WAIT_TIMEOUT}s" if Time.current > deadline
 
       sleep POLL_INTERVAL
@@ -374,18 +377,25 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
       'decision' => human ? 'derivacion_humana' : 'respuesta_ia',
       'ai_responds' => !human,
       'human_handoff' => human,
+      'already_handoff' => handoff_label || state_handoff,
       'reason' => reason
     }
   end
 
   def actions_for(route, intent)
     if route['human_handoff']
+      return [] if route['already_handoff']
+
       return [{ 'tipo' => 'derivar', 'destino' => 'humano', 'motivo' => route['reason'], 'simulado' => true }]
     end
 
     case intent
     when 'logistica' then [{ 'tipo' => 'responder', 'canal' => 'mercadolibre', 'motivo' => 'logistica', 'simulado' => true }]
-    when 'cierre' then [{ 'tipo' => 'cerrar_conversacion', 'simulado' => true }]
+    when 'cierre'
+      return [] if @current_answer_message.blank? && @simulation_order&.close_response_count.to_i >= 2
+
+      auto_resolve = @session.config_snapshot.to_h.dig('cierre', 'auto_resolve') != false
+      [{ 'tipo' => auto_resolve ? 'cerrar_conversacion' : 'responder', 'motivo' => 'cierre', 'simulado' => true }]
     else [{ 'tipo' => 'responder', 'canal' => 'mercadolibre', 'motivo' => intent, 'simulado' => true }]
     end
   end

@@ -3110,6 +3110,20 @@ y términos de la consulta; el texto elegido se envía tal cual. El endpoint int
 El flujo prioriza: respuesta predefinida editable → respuesta aprobada extraída del RAG → modelo.
 El botón “Importar respuestas del documento” crea registros desactivados para revisión del seller.
 
+**Soporte técnico, cobertura y cierre (2026-12-11)**: `ReplyAi::ProductKnowledge` informa
+documentos de producto, categoría y globales, y si el RAG recuperó conocimiento específico.
+`ReplyAi::SupportPolicy` decide la derivación silenciosa antes de enviar: Serta con garantía,
+consultas técnicas sin respuesta predefinida ni conocimiento específico recuperado, y productos
+sin documentación específica. La marca se obtiene de `MeliProduct#brand` (atributos BRAND /
+MANUFACTURER) y se incluye en el contexto. El RAG de soporte prioriza producto → categoría →
+global y penaliza fragmentos logísticos globales. El flujo de soporte ya no envía el texto de
+fallback: evalúa la derivación antes de `send_support_reply_ml`. Las respuestas predefinidas
+aceptan condiciones por marca, categoría, item e historial (`brand_any`, `category_ids`,
+`item_ids`, `history_any`, `history_none`, `min_buyer_turns`).
+`meli_orders.close_response_count` limita la secuencia de cierre a dos respuestas; el flujo de
+cortesía respeta `cierre.auto_resolve` y el contador se reinicia al reabrir. El simulador distingue
+“respuesta de cierre” de “cierre ejecutado” y no repite una acción de derivación ya existente.
+
 **Mensajes enviados desde Mercado Libre (implementado 2026-11-30)**: feature flag
 `pv_ia.logistica.ml_sync_enabled` (default `false`). El servicio
 `ReplyAi::PostsaleMlMessageSync` lee el pack con `mark_as_read=false`, filtra mensajes del

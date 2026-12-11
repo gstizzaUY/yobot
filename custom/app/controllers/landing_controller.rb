@@ -430,12 +430,23 @@ class LandingController < ApplicationController
     context['shipment_status'] ||= params[:shipment_status]
     context['eta_status'] ||= params[:eta_status]
     context['logistics_handoff_required'] = params[:logistics_handoff_required] if params.key?(:logistics_handoff_required)
+    product = account.meli_products.find_by(meli_item_id: context['item_id'].to_s)
+    context['brand'] = product&.brand if context['brand'].blank?
+    context['category_id'] = product&.category_id if context['category_id'].blank?
+    context['history'] ||= params[:history]
 
     response = ReplyAi::StandardResponseResolver.new(
       account: account,
       intent: params[:intent],
       message: params[:message],
       context: context
+    ).perform
+    support = ReplyAi::SupportPolicy.new(
+      account: account,
+      intent: params[:intent],
+      message: params[:message],
+      context: context,
+      standard_response: response
     ).perform
 
     if response
@@ -447,10 +458,18 @@ class LandingController < ApplicationController
         source: response.source,
         intent: response.intent,
         modality: response.modality,
-        scenario: response.scenario
+        scenario: response.scenario,
+        support_handoff: support[:handoff] == true,
+        support_handoff_reason: support[:handoff_reason],
+        support_knowledge: support[:knowledge]
       }
     else
-      render json: { matched: false }
+      render json: {
+        matched: false,
+        support_handoff: support[:handoff] == true,
+        support_handoff_reason: support[:handoff_reason],
+        support_knowledge: support[:knowledge]
+      }
     end
   end
 
@@ -1051,6 +1070,7 @@ class LandingController < ApplicationController
     end
     modality = params[:modality].to_s.presence || order&.shipping_mode
     intent   = params[:intent].to_s.presence
+    intent ||= 'soporte' if query.match?(/garant[ií]a|uso|cuidado|mantenimiento|lavar|limpiar|mancha|armado|patas|sommier|instrucci[oó]n|material|firmeza|ruido|olor|humedad/i)
 
     embedding = openai_embedding(query)
 
@@ -1064,13 +1084,34 @@ class LandingController < ApplicationController
       modality:      modality,
       intent:        intent
     )
+    documents = docs.map do |doc|
+      {
+        id: doc.id,
+        level: doc.level,
+        reference_id: doc.reference_id,
+        chunk_index: doc.chunk_index,
+        source_doc_id: doc.source_doc_id,
+        content_length: doc.content.to_s.length
+      }
+    end
+    product = item_id.present? ? MeliProduct.find_by(account_id: @account.id, meli_item_id: item_id) : nil
+    knowledge = ReplyAi::ProductKnowledge.new(
+      account: @account,
+      product: product,
+      selected_documents: documents
+    ).perform
 
     context = docs.map(&:content).join("\n---\n")
 
     render json: {
       context:   context,
       doc_count: docs.size,
-      doc_ids:   docs.map(&:id)
+      doc_ids:   docs.map(&:id),
+      documents: documents,
+      item_id: item_id,
+      category_id: category_id,
+      intent: intent,
+      knowledge: knowledge
     }
   rescue StandardError => e
     Rails.logger.error "PV RAG search error: #{e.message}"
@@ -2047,8 +2088,19 @@ class LandingController < ApplicationController
 
     query_any = ReplyAiStandardResponse.split_terms(raw[:keywords])
     exclude_any = ReplyAiStandardResponse.split_terms(raw[:exclude_keywords])
+    brand_any = ReplyAiStandardResponse.split_terms(raw[:brand_any])
+    category_ids = ReplyAiStandardResponse.split_terms(raw[:category_ids])
+    item_ids = ReplyAiStandardResponse.split_terms(raw[:item_ids])
+    history_any = ReplyAiStandardResponse.split_terms(raw[:history_any])
+    history_none = ReplyAiStandardResponse.split_terms(raw[:history_none])
     conditions['query_any'] = query_any if query_any.any?
     conditions['exclude_any'] = exclude_any if exclude_any.any?
+    conditions['brand_any'] = brand_any if brand_any.any?
+    conditions['category_ids'] = category_ids if category_ids.any?
+    conditions['item_ids'] = item_ids if item_ids.any?
+    conditions['history_any'] = history_any if history_any.any?
+    conditions['history_none'] = history_none if history_none.any?
+    conditions['min_buyer_turns'] = raw[:min_buyer_turns].to_i if raw[:min_buyer_turns].present?
     conditions
   end
 

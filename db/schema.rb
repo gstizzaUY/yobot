@@ -1523,6 +1523,7 @@ ActiveRecord::Schema[7.2].define(version: 2099_01_01_000002) do
     t.string "currency_id"
     t.integer "quantity"
     t.datetime "date_created"
+    t.integer "close_response_count", default: 0, null: false
     t.index ["account_id", "created_at"], name: "index_meli_orders_on_account_id_and_created_at"
     t.index ["account_id", "estado_conversacion"], name: "index_meli_orders_on_account_id_and_estado_conversacion"
     t.index ["account_id", "message_sent"], name: "index_meli_orders_on_account_id_and_message_sent"

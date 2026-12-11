@@ -61,6 +61,11 @@ class ReplyAiPvDocument < ApplicationRecord
 
     if intent.present?
       score += 3 if intent == 'logistica' && content.match?(/log[ií]stica|env[ií]o|entrega|demora|seguimiento/)
+      if intent.to_s == 'soporte'
+        score += 8 if doc.level.to_s == 'product'
+        score += 5 if doc.level.to_s == 'category'
+        score -= 6 if doc.level.to_s == 'global' && content.match?(/log[ií]stica|env[ií]o|entrega|demora|seguimiento|tracking|me1|me2/)
+      end
     end
 
     terms.each do |term|
