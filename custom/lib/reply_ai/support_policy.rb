@@ -20,6 +20,11 @@ class ReplyAi::SupportPolicy
     normalized_message = @message.unicode_normalize(:nfd).gsub(/\p{Mn}/, '').downcase
     warranty = normalized_message.match?(/garantia|falla|defecto|reclamo/)
     technical = normalized_message.match?(/cuid|uso|mantenimiento|lav|limpi|mancha|armado|patas|sommier|instruccion|material|firmeza|ruido|olor|humedad|garantia/)
+    human_request = normalized_message.match?(/hablar con (una )?persona|representante|humano|operador|agente|persona real/)
+
+    if human_request
+      return result(handoff: true, reason: 'solicitud_humano', brand: brand, knowledge: knowledge, warranty: warranty, technical: technical)
+    end
 
     if normalized_brand(brand) == 'serta' && warranty
       return result(handoff: true, reason: 'garantia_serta', brand: brand, knowledge: knowledge, warranty: warranty)
