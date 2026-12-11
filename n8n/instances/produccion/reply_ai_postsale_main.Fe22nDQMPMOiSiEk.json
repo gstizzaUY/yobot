@@ -982,7 +982,7 @@
                 "operation": "true",
                 "singleValue": true
               },
-              "leftValue": "={{ ($('resolve_standard_response').first().json.support_handoff === true || $('generate_support_response').first().json.choices[0].message.content.includes('Para darte una soluci')) || $('generate_support_response').first().json.choices[0].message.content.includes('he transferido') || $('generate_support_response').first().json.choices[0].message.content.includes('transferido este chat') && $('context_assembler').first().json.pv_ia?.soporte?.fallback_to_human !== false }}",
+              "leftValue": "={{ ($('resolve_standard_response').first().json.support_handoff === true || $('generate_support_response').first().json.choices[0].message.content.includes('Para darte una soluci')) || $('generate_support_response').first().json.choices[0].message.content.includes('he transferido') || $('generate_support_response').first().json.choices[0].message.content.includes('transferido este chat') || $('generate_support_response').first().json.choices[0].message.content.toLowerCase().match(/transfer|deriv|especialista|compan|equipo de atencion|atencion al cliente|contact|comuniqu|te responder/) && $('context_assembler').first().json.pv_ia?.soporte?.fallback_to_human !== false }}",
               "rightValue": ""
             }
           ]
