@@ -30,6 +30,9 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
                detect_intent(@message.content.to_s)
              end
     route = route_for(labels, intent, state, handoff_reason)
+    if route['already_handoff'] && answer_message.nil?
+      route = route.merge('decision' => 'derivacion_existente', 'reason' => handoff_reason.presence || 'derivacion_existente')
+    end
     close_without_reply = answer_message.nil? && intent == 'cierre' &&
                           @simulation_order&.close_response_count.to_i >= 2
     if close_without_reply
@@ -54,10 +57,16 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
                    else
                      { 'kind' => 'handoff', 'private' => false }
                    end
+    fallback_answer = if close_without_reply
+                        'La conversación se cerró sin generar un mensaje saliente.'
+                      elsif route['already_handoff']
+                        'La conversación ya estaba derivada a una persona. No se generó una nueva acción.'
+                      else
+                        'La IA derivó la conversación a una persona.'
+                      end
 
     {
-      'answer' => answer_message&.content.presence ||
-                  (close_without_reply ? 'La conversación se cerró sin generar un mensaje saliente.' : 'La IA derivó la conversación a una persona.'),
+      'answer' => answer_message&.content.presence || fallback_answer,
       'intent' => intent,
       'sentiment' => detect_sentiment(@message.content.to_s),
       'route' => route,
