@@ -6,7 +6,6 @@ require 'uri'
 # Ejecuta el workflow real de n8n en modo simulación y lee la respuesta
 # desde la conversación de prueba que el propio workflow crea en Chatwoot.
 class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runner
-  WAIT_TIMEOUT = 25
   POLL_INTERVAL = 0.5
 
   def perform
@@ -71,6 +70,13 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
   end
 
   private
+
+  def wait_timeout
+    @wait_timeout ||= begin
+      configured = @session.config_snapshot.to_h.dig('delay', 'seconds').to_i
+      [configured + 30, 30].max
+    end
+  end
 
   def simulation_pack
     @simulation_pack ||= "SIM-#{@session.account_id}-#{@session.id}"
@@ -198,7 +204,7 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
   end
 
   def wait_for_conversation(pack_id)
-    deadline = Time.current + WAIT_TIMEOUT
+    deadline = Time.current + wait_timeout
     loop do
       conversation = ActiveRecord::Base.uncached do
         @account.conversations
@@ -208,14 +214,14 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
                 .last
       end
       return conversation if conversation
-      raise "n8n no creó la conversación de prueba (pack #{pack_id}) dentro de #{WAIT_TIMEOUT}s" if Time.current > deadline
+      raise "n8n no creó la conversación de prueba (pack #{pack_id}) dentro de #{wait_timeout}s" if Time.current > deadline
 
       sleep POLL_INTERVAL
     end
   end
 
   def wait_for_answer(conversation, started_at)
-    deadline = Time.current + WAIT_TIMEOUT
+    deadline = Time.current + wait_timeout
     loop do
       labels = ActiveRecord::Base.uncached { conversation.reload.label_list }
       return nil if labels.include?('atencion-humana')
@@ -233,7 +239,7 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
       return answer if answer
       return nil if @simulation_order&.reload&.close_response_count.to_i >= 2
 
-      raise "n8n no escribió una respuesta en la conversación de prueba dentro de #{WAIT_TIMEOUT}s" if Time.current > deadline
+      raise "n8n no escribió una respuesta en la conversación de prueba dentro de #{wait_timeout}s" if Time.current > deadline
 
       sleep POLL_INTERVAL
     end
@@ -394,7 +400,7 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
     when 'cierre'
       return [] if @current_answer_message.blank? && @simulation_order&.close_response_count.to_i >= 2
 
-      auto_resolve = @session.config_snapshot.to_h.dig('cierre', 'auto_resolve') != false
+      auto_resolve = (@session.config_snapshot || {}).to_h.dig('cierre', 'auto_resolve') != false
       [{ 'tipo' => auto_resolve ? 'cerrar_conversacion' : 'responder', 'motivo' => 'cierre', 'simulado' => true }]
     else [{ 'tipo' => 'responder', 'canal' => 'mercadolibre', 'motivo' => intent, 'simulado' => true }]
     end
