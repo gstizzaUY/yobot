@@ -688,8 +688,8 @@
             </div>
             <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">${escapeHtml(message.content.slice(0, 180))}</p>
           </div>
-          <div class="rounded-xl px-3 py-2 text-xs font-bold ${trace.route?.decision === 'derivacion_humana' ? 'bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-300' : 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-300'}">
-            ${trace.route?.decision === 'derivacion_humana' ? 'Derivado a humano · la IA se desconecta' : 'IA responde'}
+          <div class="rounded-xl px-3 py-2 text-xs font-bold ${trace.route?.decision === 'derivacion_humana' ? 'bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-300' : (trace.route?.decision === 'cierre_sin_respuesta' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200' : 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-300')}">
+            ${trace.route?.decision === 'derivacion_humana' ? 'Derivado a humano · la IA se desconecta' : (trace.route?.decision === 'cierre_sin_respuesta' ? 'Cierre sin respuesta · no se envía mensaje' : 'IA responde')}
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div class="rounded-xl bg-gray-50 dark:bg-[#21242c] p-3">

@@ -30,6 +30,17 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
                detect_intent(@message.content.to_s)
              end
     route = route_for(labels, intent, state, handoff_reason)
+    close_without_reply = answer_message.nil? && intent == 'cierre' &&
+                          @simulation_order&.close_response_count.to_i >= 2
+    if close_without_reply
+      route = route.merge(
+        'decision' => 'cierre_sin_respuesta',
+        'ai_responds' => false,
+        'human_handoff' => false,
+        'already_handoff' => false,
+        'reason' => 'close_limit'
+      )
+    end
     docs = safe_rag_documents
     @current_answer_message = answer_message
     presentation = if answer_message
@@ -38,12 +49,15 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
                        'private' => answer_message.private,
                        'message_type' => answer_message.message_type
                      }
+                   elsif close_without_reply
+                     { 'kind' => 'internal_note', 'private' => true }
                    else
                      { 'kind' => 'handoff', 'private' => false }
                    end
 
     {
-      'answer' => answer_message&.content.presence || 'La IA derivó la conversación a una persona.',
+      'answer' => answer_message&.content.presence ||
+                  (close_without_reply ? 'La conversación se cerró sin generar un mensaje saliente.' : 'La IA derivó la conversación a una persona.'),
       'intent' => intent,
       'sentiment' => detect_sentiment(@message.content.to_s),
       'route' => route,
@@ -389,6 +403,8 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
   end
 
   def actions_for(route, intent)
+    return [{ 'tipo' => 'cerrar_sin_respuesta', 'motivo' => 'close_limit', 'simulado' => true }] if route['decision'] == 'cierre_sin_respuesta'
+
     if route['human_handoff']
       return [] if route['already_handoff']
 
