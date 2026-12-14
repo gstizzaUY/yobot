@@ -36,7 +36,8 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
       route = route.merge('decision' => 'derivacion_existente', 'reason' => handoff_reason.presence || 'derivacion_existente')
     end
     close_without_reply = answer_message.nil? && intent == 'cierre' &&
-                          @simulation_order&.close_response_count.to_i >= 2
+                          @simulation_order&.close_response_count.to_i >= 2 &&
+                          state != 'needs_human' && !labels.include?('atencion-humana')
     if close_without_reply
       route = route.merge(
         'decision' => 'cierre_sin_respuesta',
