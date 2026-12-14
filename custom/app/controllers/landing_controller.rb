@@ -461,14 +461,16 @@ class LandingController < ApplicationController
         scenario: response.scenario,
         support_handoff: support[:handoff] == true,
         support_handoff_reason: support[:handoff_reason],
-        support_knowledge: support[:knowledge]
+        support_knowledge: support[:knowledge],
+        support_compatibility: support[:compatibility]
       }
     else
       render json: {
         matched: false,
         support_handoff: support[:handoff] == true,
         support_handoff_reason: support[:handoff_reason],
-        support_knowledge: support[:knowledge]
+        support_knowledge: support[:knowledge],
+        support_compatibility: support[:compatibility]
       }
     end
   end

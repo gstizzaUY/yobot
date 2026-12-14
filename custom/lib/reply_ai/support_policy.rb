@@ -21,32 +21,38 @@ class ReplyAi::SupportPolicy
     warranty = normalized_message.match?(/garantia|falla|defecto|reclamo/)
     technical = normalized_message.match?(/cuid|uso|mantenimiento|lav|limpi|mancha|armado|patas|sommier|instruccion|material|firmeza|ruido|olor|humedad|garantia/)
     human_request = normalized_message.match?(/hablar con (una )?persona|representante|humano|operador|agente|persona real/)
+    compatibility = ReplyAi::ProductCompatibility.new(product: product, message: @message).perform
 
     if human_request
-      return result(handoff: true, reason: 'solicitud_humano', brand: brand, knowledge: knowledge, warranty: warranty, technical: technical)
+      return result(handoff: true, reason: 'solicitud_humano', brand: brand, knowledge: knowledge, warranty: warranty, technical: technical, compatibility: compatibility)
+    end
+
+    if compatibility[:incompatible]
+      return result(handoff: true, reason: 'producto_incompatible', brand: brand, knowledge: knowledge, warranty: warranty, technical: technical, compatibility: compatibility)
     end
 
     if normalized_brand(brand) == 'serta' && warranty
-      return result(handoff: true, reason: 'garantia_serta', brand: brand, knowledge: knowledge, warranty: warranty)
+      return result(handoff: true, reason: 'garantia_serta', brand: brand, knowledge: knowledge, warranty: warranty, compatibility: compatibility)
     end
 
     if technical && @standard_response.blank? && !knowledge[:specific_selected]
-      return result(handoff: true, reason: 'sin_conocimiento_tecnico', brand: brand, knowledge: knowledge, warranty: warranty)
+      return result(handoff: true, reason: 'sin_conocimiento_tecnico', brand: brand, knowledge: knowledge, warranty: warranty, compatibility: compatibility)
     end
 
-    result(handoff: false, brand: brand, knowledge: knowledge, warranty: warranty, technical: technical)
+    result(handoff: false, brand: brand, knowledge: knowledge, warranty: warranty, technical: technical, compatibility: compatibility)
   end
 
   private
 
-  def result(handoff:, brand:, knowledge:, warranty:, reason: nil, technical: false)
+  def result(handoff:, brand:, knowledge:, warranty:, reason: nil, technical: false, compatibility: nil)
     {
       handoff: handoff,
       handoff_reason: reason,
       brand: brand,
       warranty: warranty,
       technical: technical,
-      knowledge: knowledge
+      knowledge: knowledge,
+      compatibility: compatibility
     }
   end
 
