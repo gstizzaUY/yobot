@@ -173,7 +173,7 @@
                     ${sh.receiver_name && sh.receiver_name !== buyerName ? '<div class="mt-2 border-t border-gray-100 dark:border-[#2d3139] pt-2">' + kv('Nombre de entrega', esc(sh.receiver_name)) + '</div>' : ''}
                 `)}
 
-                ${(p.method || p.status || p.amount) && (sh.tracking_number || sh.status || sh.receiver_name) ? `
+                ${(p.method || p.status || p.amount) && (sh.tracking_number || sh.status || sh.substatus || sh.modality || sh.estimated_delivery || sh.receiver_name) ? `
                 <div class="grid grid-cols-2 gap-2">
                     ${section('Pago', `
                         <div class="flex flex-wrap gap-1 mb-2">${payChip(p.status)}</div>
@@ -186,6 +186,7 @@
                     `)}
                     ${section('Envío', `
                         <div class="flex flex-wrap gap-1 mb-2">${shipChip(sh.status)}${sh.substatus ? chip(sh.substatus, 'bg-gray-100 text-gray-500') : ''}</div>
+                        ${sh.modality ? kv('Modalidad', esc(sh.modality)) : ''}
                         ${sh.tracking_number ? kv('Tracking', esc(sh.tracking_number)) : ''}
                         ${sh.tracking_method ? kv('Transporte', esc(sh.tracking_method)) : ''}
                         ${sh.estimated_delivery ? kv('Entrega est.', fmtDate(sh.estimated_delivery)) : ''}

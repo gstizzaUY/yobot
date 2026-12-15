@@ -1439,6 +1439,9 @@ class LandingController < ApplicationController
                      currency_id: order['currency_id'],
                      pack_id: params[:pack_id],
                      order_status: order['status'],
+                     shipping_mode: shipment['mode'].presence || shipment['logistic_type'].presence ||
+                                    order.dig('shipping', 'mode').presence || order.dig('shipping', 'logistic_type').presence ||
+                                    o.shipping_mode,
                      date_created: order['date_created']
                    )
                    o.save! if o.changed?
@@ -1492,6 +1495,8 @@ class LandingController < ApplicationController
       total_amount: params.dig(:order, 'total_amount'),
       currency_id: params.dig(:order, 'currency_id'),
       order_status: params.dig(:order, 'status'),
+      shipping_mode: params.dig(:order, 'shipping', 'mode').presence ||
+                     params.dig(:order, 'shipping', 'logistic_type').presence || order.shipping_mode,
       date_created: params.dig(:order, 'date_created')
     )
     order.save! if order.changed?
@@ -2110,9 +2115,20 @@ class LandingController < ApplicationController
     return nil if order.ml_order_id.blank?
 
     api = meli_api_for
+    api.order(order.ml_order_id)
+  rescue ReplyAi::MeliApi::Error
+    fetch_order_by_pack(api, order)
+  end
+
+  def fetch_order_by_pack(api, order)
     return nil if api.is_a?(ReplyAi::BridgeApi)
 
-    api.order(order.ml_order_id)
+    pack_id = order.pack_id.presence || order.ml_order_id
+    pack = api.pack(pack_id)
+    order_id = Array(pack['orders']).filter_map { |entry| entry['id'] }.first
+    return nil if order_id.blank?
+
+    api.order(order_id)
   rescue ReplyAi::MeliApi::Error
     nil
   end
@@ -2121,10 +2137,7 @@ class LandingController < ApplicationController
     shipment_id = order_ml&.dig('shipping', 'id')
     return nil if shipment_id.blank?
 
-    api = meli_api_for
-    return nil if api.is_a?(ReplyAi::BridgeApi)
-
-    api.shipment(shipment_id)
+    meli_api_for.shipment(shipment_id)
   rescue ReplyAi::MeliApi::Error
     nil
   end
@@ -2161,12 +2174,15 @@ class LandingController < ApplicationController
 
   def shipment_section(order, order_ml, shipment_ml)
     receiver = shipment_ml&.dig('receiver_address') || {}
+    mode = shipment_ml&.dig('mode').presence
+    logistic_type = shipment_ml&.dig('logistic_type').presence || order.shipping_mode.presence
     {
       id: shipment_ml&.dig('id'),
       tracking_number: shipment_ml&.dig('tracking_number'),
       tracking_method: shipment_ml&.dig('tracking_method'),
-      mode: shipment_ml&.dig('mode'),
-      logistic_type: shipment_ml&.dig('logistic_type'),
+      mode: mode,
+      logistic_type: logistic_type,
+      modality: shipping_modality_label(mode, logistic_type),
       status: shipment_ml&.dig('status'),
       substatus: shipment_ml&.dig('substatus'),
       date_created: shipment_ml&.dig('date_created'),
@@ -2180,8 +2196,23 @@ class LandingController < ApplicationController
       state: receiver.dig('state', 'name'),
       zip_code: receiver['zip_code'],
       country: receiver.dig('country', 'name'),
-      estimated_delivery: shipment_ml&.dig('shipping_option', 'estimated_delivery_final', 'date')
+      estimated_delivery: shipment_ml&.dig('shipping_option', 'estimated_delivery_final', 'date') ||
+                          shipment_ml&.dig('shipping_option', 'estimated_delivery_time', 'date') ||
+                          shipment_ml&.dig('shipping_option', 'estimated_delivery_limit', 'date')
     }.compact
+  end
+
+  def shipping_modality_label(mode, logistic_type)
+    mode = mode.to_s.downcase
+    logistic_type = logistic_type.to_s.downcase
+    return 'Full' if logistic_type == 'fulfillment'
+    return 'Flex' if %w[self_service flex].include?(logistic_type)
+    return 'ME2' if mode == 'me2' || %w[cross_docking me2].include?(logistic_type)
+    return 'ME1' if mode == 'me1' || %w[xd_drop_off drop_off me1].include?(logistic_type)
+    return 'Colecta/Retiro' if %w[not_specified colecta].include?(logistic_type) || mode == 'not_specified'
+    return 'Custom' if mode == 'custom' || logistic_type == 'custom'
+
+    nil
   end
 
   def item_detail_section(order, order_ml)

@@ -99,6 +99,10 @@ module ReplyAi
     end
 
     # ==== Órdenes y envíos (para evidencia PNR) ====
+    def pack(pack_id)
+      get("/packs/#{pack_id}")
+    end
+
     def order(order_id)
       get("/orders/#{order_id}")
     end
