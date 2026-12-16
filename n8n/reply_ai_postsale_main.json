@@ -2737,6 +2737,19 @@
         -1660
       ],
       "typeVersion": 4.4
+    },
+    {
+      "id": "b237e21e-7184-4964-9005-f3003bfe1c27",
+      "name": "sync_seller_history",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        -38384,
+        -1700
+      ],
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const account = $('get_account_details').first().json || {};\nconst trigger = $('Execute Workflow Trigger').first().json.body || {};\nconst conversationId = account.existing_pv_conversation_id;\nif (trigger.simulation === true) return { skipped: true, reason: 'simulation' };\nif (!conversationId) return { skipped: true, reason: 'no_existing_conversation' };\nconst body = JSON.stringify({\n  account_id: account.chatwoot_account_id,\n  conversation_id: conversationId\n});\ntry {\n  const response = await this.helpers.httpRequest({\n    method: 'POST',\n    url: 'http://rails:3000/api/postsale/sync-ml-messages',\n    headers: { 'Content-Type': 'application/json', 'x-internal-secret': 'reply_ai_internal_2026' },\n    body,\n    json: false,\n    returnFullResponse: true\n  });\n  const raw = typeof response.body === 'string' ? response.body : JSON.stringify(response.body || {});\n  return {\n    ok: response.statusCode >= 200 && response.statusCode < 300,\n    status: response.statusCode,\n    response: raw.slice(0, 2000)\n  };\n} catch (e) {\n  return { ok: false, error: String(e.message || e) };\n}"
+      }
     }
   ],
   "connections": {
@@ -3025,7 +3038,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "sync_seller_history",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "get_buyer_details": {
