@@ -2920,7 +2920,7 @@
       "main": [
         [
           {
-            "node": "sync_ml_messages",
+            "node": "context_assembler",
             "type": "main",
             "index": 0
           }
@@ -3105,7 +3105,7 @@
       "main": [
         [
           {
-            "node": "check_bot_active_pv",
+            "node": "sync_ml_messages",
             "type": "main",
             "index": 0
           }
@@ -3712,7 +3712,7 @@
       "main": [
         [
           {
-            "node": "context_assembler",
+            "node": "check_bot_active_pv",
             "type": "main",
             "index": 0
           }
