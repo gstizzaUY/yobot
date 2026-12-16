@@ -1330,9 +1330,21 @@ class LandingController < ApplicationController
     conversation = @account.conversations
                             .where("additional_attributes->>'ml_question_id' = ?", question['id'].to_s)
                             .order(created_at: :desc).first
-    reused = !conversation.nil?
+    message = nil
 
-    if conversation.nil?
+    if conversation
+      message = conversation.messages
+                            .where(message_type: :incoming, private: false)
+                            .where(content: question['text'].to_s)
+                            .order(created_at: :desc).first
+
+      # Re-forward duplicado (Yobot reenvía la misma notificación): no reabrir ni reprocesar.
+      if message
+        return render json: { conversation_id: conversation.display_id, conversation_db_id: conversation.id, message_id: message.id, status: 'already_processed' }
+      end
+
+      conversation.update!(status: 'open') if conversation.resolved?
+    else
       conversation = @account.conversations.create!(
         inbox: inbox,
         contact: contact,
@@ -1344,8 +1356,6 @@ class LandingController < ApplicationController
           ml_buyer_id: buyer['id'].to_s
         }
       )
-    else
-      conversation.update!(status: 'open') if conversation.resolved?
     end
 
     # Asignación determinística igual que post-venta/nativo: equipo Pre-venta + agente Reply.
@@ -1357,26 +1367,13 @@ class LandingController < ApplicationController
     assignment[:assignee_id] = reply_agent.id if conversation.assignee_id.blank? && reply_agent
     conversation.update!(assignment) if assignment.any?
 
-    message = conversation.messages
-                          .where(message_type: :incoming, private: false)
-                          .where(content: question['text'].to_s)
-                          .order(created_at: :desc).first
-    message_existed = !message.nil?
-
-    if message.nil?
-      message = conversation.messages.create!(
-        content: question['text'].to_s,
-        message_type: :incoming,
-        sender: contact,
-        account: @account,
-        inbox: inbox
-      )
-    end
-
-    # Re-forward duplicado (Yobot reenvía la misma notificación): no reprocesar.
-    if reused && message_existed
-      return render json: { conversation_id: conversation.display_id, conversation_db_id: conversation.id, message_id: message.id, status: 'already_processed' }
-    end
+    message ||= conversation.messages.create!(
+      content: question['text'].to_s,
+      message_type: :incoming,
+      sender: contact,
+      account: @account,
+      inbox: inbox
+    )
 
     # La notificación nativa de ML (doble registro de apps en el piloto) pudo insertar la
     # idempotencia antes y "consumir" la pregunta con datos incompletos. El forward bridge
