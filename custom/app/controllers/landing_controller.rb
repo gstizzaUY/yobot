@@ -8,7 +8,7 @@ class LandingController < ApplicationController
 
   PASSWORD_COMPLEXITY_REGEX = /(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])/.freeze
 
-  skip_before_action :authenticate_user!, only: [:index, :signup, :create_account, :meli_callback, :welcome, :go_to_chats, :dashboard, :logout, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :rag_search, :human_answer, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :bot_active, :conversation_ai_gate, :post_venta, :update_post_venta, :create_standard_response, :update_standard_response, :destroy_standard_response, :import_standard_responses, :resolve_standard_response, :pv_upload_document, :pv_destroy_document, :pv_rag_search, :bulk_import_preview, :bulk_import, :bulk_import_file, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :bridge_question, :bridge_message, :bridge_order, :bridge_claim, :bridge_manual_response, :bridge_sign, :bridge_seller_status, :bridge_register, :bridge_sync_config, :bridge_message_status, :bridge_sync_conversation_reads, :claims_webhook, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_postsale_ml_messages, :check_postsale_human_reply, :dashboard_sync_postsale_ml_messages, :pv_document_file, :pv_document_reprocess, :pv_document_status, :export_products, :post_sale_simulation, :pre_sale_simulation, :simulation_create, :simulation_show, :simulation_message, :simulation_destroy, :simulation_sales, :simulation_sale, :simulation_sale_lookup], raise: false
+  skip_before_action :authenticate_user!, only: [:index, :signup, :create_account, :meli_callback, :welcome, :go_to_chats, :dashboard, :logout, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :rag_search, :human_answer, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :bot_active, :conversation_ai_gate, :post_venta, :update_post_venta, :create_standard_response, :update_standard_response, :destroy_standard_response, :import_standard_responses, :resolve_standard_response, :pv_upload_document, :pv_destroy_document, :pv_rag_search, :bulk_import_preview, :bulk_import, :bulk_import_file, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :bridge_question, :bridge_message, :bridge_order, :bridge_claim, :bridge_manual_response, :bridge_sign, :bridge_seller_status, :bridge_register, :bridge_sync_config, :bridge_message_status, :bridge_sync_conversation_reads, :claims_webhook, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_postsale_ml_messages, :check_postsale_human_reply, :sync_presale_question_answer, :dashboard_sync_postsale_ml_messages, :pv_document_file, :pv_document_reprocess, :pv_document_status, :export_products, :post_sale_simulation, :pre_sale_simulation, :simulation_create, :simulation_show, :simulation_message, :simulation_destroy, :simulation_sales, :simulation_sale, :simulation_sale_lookup], raise: false
   layout false
   before_action :set_account, only: [:dashboard, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :post_venta, :update_post_venta, :create_standard_response, :update_standard_response, :destroy_standard_response, :import_standard_responses, :pv_upload_document, :pv_destroy_document, :bulk_import_preview, :bulk_import, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_products, :export_products, :post_sale_simulation, :pre_sale_simulation, :simulation_create, :simulation_show, :simulation_message, :simulation_destroy, :simulation_sales, :simulation_sale, :simulation_sale_lookup, :bridge_sync_config, :dashboard_sync_postsale_ml_messages]
   # Modo recepción (testing): cuentas marcadas receive_only reciben/ingestan el flujo
@@ -17,7 +17,7 @@ class LandingController < ApplicationController
   # Cuentas bridge: Reply NUNCA llama a la API de ML directamente — todo el tráfico
   # ML se gestiona a través de Yobot (bridge). `meli_api_for`/`MeliApi.for` rutean a
   # BridgeApi (execute-claim-action) para las cuentas bridgeadas.
-  before_action :set_account_from_token, only: [:rag_search, :pv_rag_search, :human_answer, :sync_postsale_ml_messages, :check_postsale_human_reply]
+  before_action :set_account_from_token, only: [:rag_search, :pv_rag_search, :human_answer, :sync_postsale_ml_messages, :check_postsale_human_reply, :sync_presale_question_answer]
 
   def index; end
   def signup; end
@@ -1327,6 +1327,7 @@ class LandingController < ApplicationController
     contact_inbox.source_id ||= "mlq_#{question['_id'] || question['id']}"
     contact_inbox.save!
 
+    answer_update = question['answer'].present? || question['status'].to_s.upcase == 'ANSWERED'
     conversation = @account.conversations
                             .where("additional_attributes->>'ml_question_id' = ?", question['id'].to_s)
                             .order(created_at: :desc).first
@@ -1339,11 +1340,11 @@ class LandingController < ApplicationController
                             .order(created_at: :desc).first
 
       # Re-forward duplicado (Yobot reenvía la misma notificación): no reabrir ni reprocesar.
-      if message
+      if message && !answer_update
         return render json: { conversation_id: conversation.display_id, conversation_db_id: conversation.id, message_id: message.id, status: 'already_processed' }
       end
 
-      conversation.update!(status: 'open') if conversation.resolved?
+      conversation.update!(status: 'open') if conversation.resolved? && !answer_update
     else
       conversation = @account.conversations.create!(
         inbox: inbox,
@@ -1366,6 +1367,24 @@ class LandingController < ApplicationController
     assignment[:team_id]     = presale_team.id if conversation.team_id.blank? && presale_team
     assignment[:assignee_id] = reply_agent.id if conversation.assignee_id.blank? && reply_agent
     conversation.update!(assignment) if assignment.any?
+
+    if answer_update
+      message ||= conversation.messages.create!(
+        content: question['text'].to_s,
+        message_type: :incoming,
+        sender: contact,
+        account: @account,
+        inbox: inbox
+      )
+      result = ReplyAi::PresaleQuestionAnswerSync.perform(account: @account, question_id: question['id'].to_s)
+      return render json: {
+        conversation_id: conversation.display_id,
+        conversation_db_id: conversation.id,
+        message_id: message.id,
+        status: result.ok ? 'answer_synced' : 'answer_sync_failed',
+        result: result.to_h
+      }
+    end
 
     message ||= conversation.messages.create!(
       content: question['text'].to_s,
@@ -1946,6 +1965,16 @@ class LandingController < ApplicationController
     return render json: { error: 'Conversación no encontrada' }, status: :not_found unless conversation
 
     result = ReplyAi::PostsaleMlMessageSync.perform(account: @account, conversation: conversation)
+    render json: result.to_h
+  end
+
+  # Sincroniza una respuesta externa de una pregunta de pre-venta hacia Reply.
+  # También lo usa el worker periódico como respaldo de notificaciones perdidas.
+  def sync_presale_question_answer
+    question_id = params[:question_id].to_s.presence
+    return render json: { error: 'question_id requerido' }, status: :unprocessable_entity if question_id.blank?
+
+    result = ReplyAi::PresaleQuestionAnswerSync.perform(account: @account, question_id: question_id)
     render json: result.to_h
   end
 
