@@ -7,7 +7,6 @@ class ReplyAi::PresaleQuestionAnswerSyncWorker
 
   def perform
     questions = MeliQuestion.where(status: 'processing')
-                            .where.not(cw_conversation_id: nil)
                             .where('created_at > ?', LOOKBACK.ago)
                             .order(created_at: :desc)
                             .limit(MAX_CONVERSATIONS)

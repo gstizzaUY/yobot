@@ -58,17 +58,18 @@ class ReplyAi::PresaleQuestionAnswerSync
     return result(ok: false, error: 'conversation_not_found', question_status: question_status) unless conversation
 
     labels = conversation.label_list
-    unless labels.include?('esperando_respuesta_manual')
+    blocking_labels = %w[respondida_con_ia respondida_manualmente procesando_con_ia bot-procesando
+                         esperando_tiempo_retraso_programado]
+    if labels.intersect?(blocking_labels)
       return result(
-        ok: true, skipped: true, reason: 'conversation_not_waiting_manual', question_status: question_status,
+        ok: true, skipped: true, reason: 'conversation_in_progress_or_answered', question_status: question_status,
         conversation_id: conversation.display_id
       )
     end
 
     existing = existing_answer_message(conversation, answer_text)
 
-    if existing.nil? && (question&.status == 'completed' ||
-                         labels.include?('respondida_con_ia') || labels.include?('respondida_manualmente'))
+    if existing.nil? && question&.status == 'completed'
       return result(
         ok: true, skipped: true, reason: 'already_answered', question_status: question_status,
         conversation_id: conversation.display_id, message_id: nil
