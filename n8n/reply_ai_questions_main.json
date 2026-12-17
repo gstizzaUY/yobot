@@ -341,7 +341,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "WITH ins AS (\n  INSERT INTO meli_questions (question_id, account_id, status)\n  VALUES (\n    '{{ $json.body.simulation === true ? $json.body.question.id : $json.body.resource.split(\"/\").pop() }}',\n    (SELECT account_id FROM meli_credentials WHERE ml_user_id = '{{ $json.body.user_id.toString() }}'),\n    'processing'\n  )\n  ON CONFLICT (question_id) DO NOTHING\n  RETURNING question_id\n)\nSELECT\n  '{{ $json.body.simulation === true ? $json.body.question.id : $json.body.resource.split(\"/\").pop() }}' AS question_id,\n  EXISTS (SELECT 1 FROM ins) AS is_new;",
+        "query": "WITH ins AS (\n  INSERT INTO meli_questions (question_id, account_id, status)\n  VALUES (\n    '{{ $json.body.simulation === true ? $json.body.question.id : $json.body.resource.split(\"/\").pop() }}',\n    (SELECT account_id FROM meli_credentials WHERE ml_user_id = '{{ $json.body.user_id.toString() }}'),\n    'processing'\n  )\n  ON CONFLICT (question_id) DO NOTHING\n  RETURNING question_id\n)\nSELECT\n  '{{ $json.body.simulation === true ? $json.body.question.id : $json.body.resource.split(\"/\").pop() }}' AS question_id,\n  (SELECT account_id FROM meli_credentials WHERE ml_user_id = '{{ $json.body.user_id.toString() }}') AS account_id,\n  EXISTS (SELECT 1 FROM ins) AS is_new;",
         "options": {}
       },
       "id": "7c7e61ed-a991-412e-91ff-82761d6472a8",
@@ -1377,6 +1377,19 @@
       ],
       "id": "ecd04501-1ff6-4122-8ae0-d7dceab56c8a",
       "name": "chatwoot_mark_delivered"
+    },
+    {
+      "id": "74834622-a246-4346-8493-d2acf843c315",
+      "name": "sync_existing_question_answer",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        2200,
+        -1700
+      ],
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const trigger = $('meli_notifications').first().json.body || {};\nif (trigger.simulation === true) return { skipped: true, reason: 'simulation' };\nconst questionId = $json.question_id;\nconst accountId = $json.account_id;\nif (!questionId || !accountId) return { skipped: true, reason: 'missing_ids' };\ntry {\n  const response = await this.helpers.httpRequest({\n    method: 'POST',\n    url: 'http://rails:3000/api/presale/sync-question-answer',\n    headers: { 'Content-Type': 'application/json', 'x-internal-secret': 'reply_ai_internal_2026' },\n    body: JSON.stringify({ account_id: accountId, question_id: questionId }),\n    json: false,\n    returnFullResponse: true\n  });\n  const raw = typeof response.body === 'string' ? response.body : JSON.stringify(response.body || {});\n  return {\n    ok: response.statusCode >= 200 && response.statusCode < 300,\n    status: response.statusCode,\n    response: raw.slice(0, 2000)\n  };\n} catch (e) {\n  return { ok: false, error: String(e.message || e) };\n}"
+      }
     }
   ],
   "connections": {
@@ -1487,6 +1500,13 @@
         [
           {
             "node": "get_account_details",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "sync_existing_question_answer",
             "type": "main",
             "index": 0
           }
