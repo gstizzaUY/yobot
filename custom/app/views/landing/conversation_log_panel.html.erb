@@ -146,11 +146,11 @@
 
         /* Fila: riel (nodo + línea) y tarjeta */
         .row { display: flex; gap: 8px; }
-        .rail { width: 28px; flex: none; display: flex; flex-direction: column; align-items: center; }
+        .rail { width: 34px; flex: none; display: flex; flex-direction: column; align-items: center; }
         .node {
-            width: 28px;
-            height: 28px;
-            margin-top: 12px;
+            width: 34px;
+            height: 34px;
+            margin-top: 11px;
             border-radius: 99px;
             display: flex;
             align-items: center;
@@ -162,7 +162,7 @@
             position: relative;
             z-index: 1;
         }
-        .node svg { width: 14px; height: 14px; }
+        .node svg { width: 17px; height: 17px; }
         .line { width: 2px; flex: 1; background: var(--border-strong); border-radius: 2px; margin-top: 4px; min-height: 8px; }
         .row:last-child .line { visibility: hidden; }
         .body { flex: 1; min-width: 0; padding-bottom: 8px; }
@@ -193,7 +193,13 @@
         .card-it.is-open { box-shadow: 0 2px 8px rgba(0, 0, 0, .06); }
         .k-reply .card-it.is-open { border-color: color-mix(in srgb, var(--reply) 45%, var(--border)); }
         .role-internal_note.card-it { background: var(--note-bg); }
-        .it-head { height: 52px; padding: 7px 10px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+        /* Mensajes con fondo de burbuja de chat: salientes (Reply, IA, apps externas) en azul claro,
+           entrantes del comprador en gris; los eventos de sistema quedan en blanco. */
+        .card-it.msg-out { background: var(--msg-out-bg); border-color: var(--msg-out-border); }
+        .card-it.msg-in { background: var(--msg-in-bg); border-color: var(--msg-in-border); }
+        .card-it.msg-out .it-sec { border-top-color: var(--msg-out-border); }
+        .card-it.msg-in .it-sec { border-top-color: var(--msg-in-border); }
+        .it-head { height: 56px; padding: 7px 10px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
         .it-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
         .it-title {
             flex: 1;
@@ -227,22 +233,23 @@
             display: inline-flex;
             align-items: center;
             gap: 3px;
-            height: 20px;
-            padding: 0 6px;
+            height: 22px;
+            padding: 0 8px;
             border-radius: 6px;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            color: var(--text-2);
+            border: 0;
+            background: var(--brand);
+            color: #fff;
             font-size: 11px;
-            font-weight: 500;
+            font-weight: 700;
             cursor: pointer;
+            transition: filter .15s, box-shadow .15s;
         }
-        .tgl:hover { background: var(--surface-3); color: var(--text); }
-        .tgl svg { width: 11px; height: 11px; transition: transform .15s; }
-        .tgl.on { background: var(--brand-soft); border-color: transparent; color: var(--brand); }
+        .tgl.code-tgl { background: #3c4049; }
+        .tgl:hover { filter: brightness(1.1); }
+        .tgl svg { width: 11px; height: 11px; stroke-width: 2.6; transition: transform .15s; }
+        .tgl.on { box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .25); }
         .tgl.on svg { transform: rotate(180deg); }
         .tgl.code-tgl.on svg { transform: none; }
-        .k-reply .tgl.on { background: var(--reply-soft); color: var(--reply); }
 
         .it-sec { border-top: 1px solid var(--border); padding: 8px 10px 10px; }
         .sec-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
@@ -329,8 +336,8 @@
 
         .skeleton { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
         .sk-row { display: flex; gap: 10px; }
-        .sk-dot { width: 28px; height: 28px; border-radius: 99px; background: var(--surface-3); flex: none; }
-        .sk-card { flex: 1; height: 52px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); position: relative; overflow: hidden; }
+        .sk-dot { width: 34px; height: 34px; border-radius: 99px; background: var(--surface-3); flex: none; }
+        .sk-card { flex: 1; height: 56px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); position: relative; overflow: hidden; }
         .sk-card::after {
             content: '';
             position: absolute;
@@ -778,7 +785,7 @@
                 key: item.key,
                 tone: meta.color,
                 icon: meta.icon,
-                cls: 'role-' + item.role,
+                cls: 'role-' + item.role + (item.role === 'buyer' ? ' msg-in' : (item.role === 'internal_note' ? '' : ' msg-out')),
                 title: esc(item.author_name || meta.label) + '<span class="it-role">' + esc(meta.label) + '</span>',
                 status: status,
                 time: timeLabel(item.ts),
