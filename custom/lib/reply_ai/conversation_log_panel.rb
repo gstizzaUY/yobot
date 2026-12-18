@@ -136,11 +136,11 @@ module ReplyAi
       return 'buyer' if message.message_type == 'incoming'
       return 'template' if message.message_type == 'template'
 
-      ai_message?(message, content_attributes) ? 'ai' : 'agent'
-    end
+      source = content_attributes['source'].to_s
+      return 'ai' if source == 'n8n_ai'
+      return 'external_app' if message.sender_type.to_s == 'AgentBot' || source == 'ml_sync'
 
-    def ai_message?(message, content_attributes)
-      content_attributes['source'].to_s == 'n8n_ai' || message.sender_type.to_s == 'AgentBot'
+      'agent'
     end
 
     def message_author(message, role)
@@ -149,6 +149,8 @@ module ReplyAi
         @conversation.contact&.name.presence || 'Comprador'
       when 'ai'
         'IA Reply-AI'
+      when 'external_app'
+        message.sender&.name.presence || 'App externa'
       when 'internal_note'
         message.sender&.name.presence || 'Sistema'
       when 'agent'
@@ -162,6 +164,12 @@ module ReplyAi
 
     def message_metadata(role, content_attributes)
       pairs = []
+      if role == 'external_app'
+        source = content_attributes['source'].presence
+        pairs << { label: 'Origen', value: external_source_label(source) } if source
+        return pairs
+      end
+
       return pairs unless %w[ai internal_note].include?(role) || content_attributes.present?
 
       intent = content_attributes['n8n_intent'].presence
@@ -185,6 +193,13 @@ module ReplyAi
       end
 
       pairs.map { |pair| { label: pair[:label], value: pair[:value].to_s.truncate(160) } }
+    end
+
+    def external_source_label(source)
+      source = source.to_s
+      return 'Sincronización de Mercado Libre (ml_sync)' if source == 'ml_sync'
+
+      source
     end
 
     def raw_message_metadata(content_attributes)

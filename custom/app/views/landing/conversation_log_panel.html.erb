@@ -39,12 +39,16 @@
             --c-red-soft: rgba(220, 38, 38, .10);
             --c-pink: #be185d;
             --c-pink-soft: rgba(219, 39, 119, .10);
+            --c-teal: #0f766e;
+            --c-teal-soft: rgba(15, 118, 110, .10);
             --c-slate: #64748b;
             --c-slate-soft: rgba(100, 116, 139, .12);
             --ai-bg: #fbf8ff;
             --ai-border: #e6d9fb;
             --agent-bg: #f6f9ff;
             --agent-border: #d8e4fb;
+            --external-bg: #f0fdfa;
+            --external-border: #c8eee7;
             --note-bg: #fffbf0;
             --note-border: #ecd9ac;
             --buyer-bg: #ffffff;
@@ -79,12 +83,16 @@
             --c-red-soft: rgba(248, 113, 113, .14);
             --c-pink: #f9a8d4;
             --c-pink-soft: rgba(244, 114, 182, .14);
+            --c-teal: #5eead4;
+            --c-teal-soft: rgba(45, 212, 191, .14);
             --c-slate: #9aa6b8;
             --c-slate-soft: rgba(148, 163, 184, .14);
             --ai-bg: #1b1826;
             --ai-border: #34295a;
             --agent-bg: #151c2b;
             --agent-border: #263a5e;
+            --external-bg: #122120;
+            --external-border: #234741;
             --note-bg: #211c12;
             --note-border: #4d3d1d;
             --buyer-bg: #181a1f;
@@ -382,6 +390,7 @@
         .c-orange .rail-icon { background: var(--c-orange-soft); color: var(--c-orange); }
         .c-red .rail-icon { background: var(--c-red-soft); color: var(--c-red); }
         .c-pink .rail-icon { background: var(--c-pink-soft); color: var(--c-pink); }
+        .c-teal .rail-icon { background: var(--c-teal-soft); color: var(--c-teal); }
         .c-slate .rail-icon { background: var(--c-slate-soft); color: var(--c-slate); }
 
         .cat-pill {
@@ -587,6 +596,7 @@
         .msg-card.role-buyer { background: var(--buyer-bg); }
         .msg-card.role-ai { background: var(--ai-bg); border-color: var(--ai-border); }
         .msg-card.role-agent { background: var(--agent-bg); border-color: var(--agent-border); }
+        .msg-card.role-external_app { background: var(--external-bg); border-color: var(--external-border); }
         .msg-card.role-internal_note { background: var(--note-bg); border-color: var(--note-border); border-style: dashed; }
         .msg-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .msg-author { font-size: 11px; font-weight: 700; color: var(--text); }
@@ -602,6 +612,7 @@
         .role-buyer .role-pill { color: var(--c-slate); background: var(--c-slate-soft); }
         .role-ai .role-pill { color: var(--c-violet); background: var(--c-violet-soft); }
         .role-agent .role-pill { color: var(--c-blue); background: var(--c-blue-soft); }
+        .role-external_app .role-pill { color: var(--c-teal); background: var(--c-teal-soft); }
         .role-internal_note .role-pill { color: var(--c-amber); background: var(--c-amber-soft); }
         .role-template .role-pill { color: var(--c-indigo); background: var(--c-indigo-soft); }
         .msg-time {
@@ -749,6 +760,7 @@
             buyer:         { label: 'Comprador',     color: 'slate',  icon: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' },
             ai:            { label: 'IA',            color: 'violet', icon: '<path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/>' },
             agent:         { label: 'Agente',        color: 'blue',   icon: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' },
+            external_app:  { label: 'App externa',   color: 'teal',   icon: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/>' },
             internal_note: { label: 'Nota interna',  color: 'amber',  icon: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>' },
             template:      { label: 'Plantilla',     color: 'indigo', icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/>' }
         };
