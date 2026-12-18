@@ -33,12 +33,23 @@
             return { new: 'Nuevo', used: 'Usado', reconditioned: 'Reacondicionado' }[c] || c || '—';
         }
         function money(p, c) { return (p == null || p === '') ? '—' : esc((c || 'ARS') + ' ' + Number(p).toLocaleString('es-AR')); }
-        function section(title, body) {
-            return '<section class="card"><h2 class="card-title"><span>' + esc(title) + '</span></h2>' + body + '</section>';
+        const ICONS = {
+            image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+            stock: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7L12 12l8.7-5"/><path d="M12 22V12"/>',
+            sold: '<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+            list: '<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>',
+            info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+            text: '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/>',
+            external: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/>'
+        };
+        function icon(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + '</svg>'; }
+        function section(title, iconName, body) {
+            return '<section class="card"><h2 class="card-title"><span class="ttl">' + icon(iconName) + esc(title) + '</span></h2>' + body + '</section>';
         }
-        function tile(k, v) { return '<div class="tile"><div class="tile-k">' + esc(k) + '</div><div class="tile-v">' + esc(v) + '</div></div>'; }
-        function fmtQty(n) { return n == null ? '—' : esc(n); }
+        function spec(k, v) { return '<div class="spec"><span class="spec-k">' + esc(k) + '</span><span class="spec-v">' + esc(v) + '</span></div>'; }
+        function fmtQty(n) { return n == null ? '—' : esc(Number(n).toLocaleString('es-AR')); }
         function note(text) { document.getElementById('panel-body').innerHTML = '<p class="empty-note">' + esc(text) + '</p>'; }
+        let descriptionOpen = false;
 
         function buildQuery() {
             const p = new URLSearchParams();
@@ -66,45 +77,55 @@
         function render(p) {
             const pics = p.pictures || [];
             const pic = (pics.length && (pics[0].secure_url || pics[0].url)) || p.thumbnail || '';
-            const headerBadges = [
+            const badges = [
                 badge(conditionLabel(p.condition)),
                 p.shipping ? (p.shipping.free_shipping ? badge('Envío gratis', 'emerald') : badge('Envío pagado', 'blue')) : ''
             ].join('');
-
-            // Especificaciones principales (hasta 8)
-            const attrs = (p.attributes || []).filter(a => a && a.id && !['TITLE', 'SELLER_SKU', 'ITEM_CONDITION'].includes(a.id)).slice(0, 8);
+            const attrs = (p.attributes || []).filter(a => a && a.id && !['TITLE', 'SELLER_SKU', 'ITEM_CONDITION'].includes(a.id)).slice(0, 10);
             const specs = attrs.map(a => {
                 const v = a.value_name || (a.value_struct && a.value_struct.number);
-                return v ? tile(a.name, v) : '';
+                return v ? spec(a.name, v) : '';
             }).join('');
-
-            const info = [p.category_id ? tile('Categoría', p.category_id) : '', p.warranty ? tile('Garantía', p.warranty) : ''].join('');
+            const info = [p.category_id ? spec('Categoría', p.category_id) : '', p.warranty ? spec('Garantía', p.warranty) : ''].join('');
+            const longDescription = p.description && (p.description.length > 280 || p.description.split('\n').length > 5);
+            const price = p.price != null ? Number(p.price).toLocaleString('es-AR') : null;
 
             document.getElementById('panel-body').innerHTML = `
-                <section class="card product">
-                    ${pic ? '<img src="' + esc(pic) + '" class="product-img" alt="" onerror="this.remove()">' : ''}
-                    <div class="product-info">
-                        <h1 class="p-title">${esc(p.title || '—')}</h1>
-                        ${p.id ? '<div class="p-sub mono">' + esc(p.id) + '</div>' : ''}
-                        <div class="badges">${headerBadges}</div>
-                        ${p.price != null ? '<p class="price">' + money(p.price, p.currency_id) + '</p>' : '<p class="empty-note">Precio no disponible</p>'}
-                    </div>
+                <section class="hero plain">
+                    <div class="media${pic ? '' : ' no-img'}">${icon('image')}${pic ? '<img src="' + esc(pic) + '" alt="" onerror="this.parentNode.classList.add(\'no-img\'); this.remove()">' : ''}</div>
+                    <div class="eyebrow">Producto · Mercado Libre</div>
+                    <h1 class="hero-id">${esc(p.title || '—')}</h1>
+                    <div class="badges">${p.id ? '<span class="chip-id">' + esc(p.id) + '</span>' : ''}${badges}</div>
+                    ${price != null
+                        ? '<div class="amount"><span class="cur">' + esc(p.currency_id || 'ARS') + '</span><span class="num">' + esc(price) + '</span></div>'
+                        : '<p class="amount-note">Precio no disponible</p>'}
                 </section>
 
-                <div class="grid-2">
-                    <div class="card metric"><div class="metric-v">${fmtQty(p.available_quantity)}</div><div class="metric-k">Disponibles</div></div>
-                    <div class="card metric"><div class="metric-v">${fmtQty(p.sold_quantity)}</div><div class="metric-k">Vendidos</div></div>
+                <div class="stats">
+                    <div class="stat"><span class="stat-ico">${icon('stock')}</span><div><div class="stat-v">${fmtQty(p.available_quantity)}</div><div class="stat-k">Disponibles</div></div></div>
+                    <div class="stat"><span class="stat-ico green">${icon('sold')}</span><div><div class="stat-v">${fmtQty(p.sold_quantity)}</div><div class="stat-k">Vendidos</div></div></div>
                 </div>
 
-                ${info ? section('Información', '<div class="tiles">' + info + '</div>') : ''}
+                ${specs ? section('Características', 'list', '<div class="specs">' + specs + '</div>') : ''}
 
-                ${section('Especificaciones', specs ? '<div class="tiles">' + specs + '</div>' : '<p class="empty-note">Sin especificaciones.</p>')}
+                ${info ? section('Información', 'info', '<div class="specs">' + info + '</div>') : ''}
 
-                ${p.description ? section('Descripción', '<p class="prose">' + esc(p.description) + '</p>') : ''}
+                ${p.description ? section('Descripción', 'text',
+                    '<p class="prose' + (longDescription && !descriptionOpen ? ' clamp' : '') + '">' + esc(p.description) + '</p>' +
+                    (longDescription ? '<button class="link-btn" id="desc-toggle">' + (descriptionOpen ? 'Ver menos' : 'Ver descripción completa') + '</button>' : '')) : ''}
 
-                ${p.permalink ? '<section class="card cta"><span class="text-2">Publicación en Mercado Libre</span><a href="' + esc(p.permalink) + '" target="_blank" rel="noopener" class="link">Ver publicación →</a></section>' : ''}
+                ${p.permalink ? '<a class="cta-btn" href="' + esc(p.permalink) + '" target="_blank" rel="noopener">Ver publicación en Mercado Libre ' + icon('external') + '</a>' : ''}
             `;
+            lastProduct = p;
         }
+
+        let lastProduct = null;
+        document.addEventListener('click', function (event) {
+            if (event.target.closest && event.target.closest('#desc-toggle') && lastProduct) {
+                descriptionOpen = !descriptionOpen;
+                render(lastProduct);
+            }
+        });
 
         // Contexto de la conversación (Dashboard App): el iframe recibe postMessage con appContext.
         window.addEventListener('message', function (event) {

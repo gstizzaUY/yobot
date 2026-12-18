@@ -2378,15 +2378,17 @@ con punto, `.tiles`, burbujas `.bubble`, botones `.btn`, `.input`, `.tl`, estado
 Tailwind CDN. Tema: `prefers-color-scheme` al cargar y luego `appContext.data.theme`. Fechas y montos
 en `es-AR`.
 
-- **`product_panel.html.erb`** — tarjeta con imagen (88px), título, id, badges (condición, envío)
-  y precio; métricas Disponibles/Vendidos en 2 columnas; Información y Especificaciones en tiles;
-  Descripción; enlace "Ver publicación →".
-- **`sale_panel.html.erb`** — título "Venta #id" + pack y badges (estado de la orden, estado del
-  bot); tarjetas Producto, Comprador, Pago y Envío (lado a lado solo si hay ancho, si no apiladas),
-  Dirección de entrega y Conversación post-venta (burbujas; nota privada y app externa marcadas).
-- **`claim_panel.html.erb`** — título "Reclamo #id" + orden y badges (tipo, etapa si no es
-  `claim`, estado); Detalle, Agente IA (ejecutar/cancelar/re-ejecutar), Acciones (botones por tono),
-  Mensajes con campo de respuesta, Evidencias y Timeline.
+- **`product_panel.html.erb`** — encabezado con imagen grande (o ícono si no hay), título, id,
+  badges (condición, envío) y precio destacado; estadísticas Disponibles/Vendidos con ícono;
+  Características e Información como tabla de dos columnas; Descripción con "Ver descripción
+  completa"; botón "Ver publicación en Mercado Libre".
+- **`sale_panel.html.erb`** — ficha de venta: encabezado con número, fecha, pack, badges, total
+  destacado, `cantidad × producto` y etapas Pagada → Preparando → En camino → Entregada (derivadas
+  de `order_status`/`shipment.status`; aviso si está cancelada o no entregada); tarjetas con ícono
+  para Producto, Comprador (avatar con iniciales), Pago, Envío, Entrega y Conversación post-venta.
+- **`claim_panel.html.erb`** — encabezado con tipo, número, orden, fecha de apertura, badges y
+  aviso de reputación (rojo si la afecta); tarjeta **Agente IA** en naranja de Reply; Detalle;
+  Acciones en grilla 2×2; Mensajes con respuesta; Evidencias; Timeline.
 
 ### 21.9 Datos de referencia del piloto (cuenta 50, dev)
 
@@ -3261,14 +3263,18 @@ core de Chatwoot (todo en `custom/` + initializers `reply_ai_*`/`reply-ai_*` + w
     la preferencia se guarda en `localStorage` (`reply_ai_eventos_header_open`). Pestañas con
     contador (Todo / Mensajes / IA / Variables / Estados / Reclamo; las vacías se ocultan salvo Todo
     y la activa).
-  - Timeline: separador de día sticky; mensajes como tarjetas neutras (el color por rol va solo en
-    el ícono: Comprador / IA / Agente / App externa / Nota interna / Plantilla), estado de envío y
-    hora con segundos; eventos de etiqueta con el ícono en el color de la etiqueta (el evento guarda
-    `payload.color` al registrarse; los anteriores usan el color actual); eventos como líneas livianas (título, categoría · actor · origen, diff old→new en
-    variables); eventos con el mismo `group_key` en la tarjeta "Turno de la IA".
-  - **Metadatos abiertos por defecto** en cada ítem, como JSON con resaltado de sintaxis (mensajes:
-    `debug` sin el id de conversación + `related_events`; eventos y reclamo: `{ payload, registro }`).
-    Se recuerda cuáles cerró el usuario.
+  - Timeline (2026-12-18, v2): separador de día sticky y riel con nodos de 28px. **Cada ítem es una
+    tarjeta con cabecera de alto fijo (52px)**: título + hora (y estado de envío en mensajes) y una
+    línea de vista previa (texto del mensaje, `antes → después` en variables, la etiqueta, o
+    categoría · actor · origen). Desde la cabecera se despliegan aparte **Detalle** (mensaje
+    completo, datos del evento, diff, acciones de un turno de la IA) y **JSON** (metadatos); ambos
+    arrancan **plegados** y el estado se guarda por ítem (`state.openSections`, se reinicia al
+    cambiar de conversación). Color por rol/categoría solo en el nodo; la IA (rol `ai`, categorías
+    `bot`/`decision`, "Turno de la IA" y el badge "Bot activo") usa el **naranja de Reply**
+    (`--reply` `#fd5101`). Los eventos de etiqueta usan el color de la etiqueta (`payload.color` o
+    el color actual). Eventos con el mismo `group_key` van en una tarjeta "Turno de la IA".
+  - Metadatos como JSON con resaltado de sintaxis (mensajes: `debug` sin el id de conversación +
+    `related_events`; eventos y reclamo: `{ payload, registro }`; turno de la IA: `{ acciones }`).
   - Paginación "Cargar actividad anterior" y polling cada 10 s (pausa con la pestaña oculta). El
     polling **no redibuja** si la respuesta no cambió ni mientras el usuario selecciona texto del
     registro, así no se pierde el scroll ni la selección.

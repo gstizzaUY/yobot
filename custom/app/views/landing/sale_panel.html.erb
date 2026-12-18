@@ -63,12 +63,42 @@
             return esc(map[(m || '').toLowerCase()] || m || '—');
         }
 
+        const ICONS = {
+            box: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7L12 12l8.7-5"/><path d="M12 22V12"/>',
+            user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+            card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+            truck: '<path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+            pin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+            chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+            check: '<path d="M20 6L9 17l-5-5"/>',
+            alert: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>'
+        };
+        function icon(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + '</svg>'; }
         function kv(k, v) { return '<div class="kv"><span class="k">' + esc(k) + '</span><span class="v">' + v + '</span></div>'; }
         function kvs(rows) { const html = rows.filter(Boolean).join(''); return html ? '<div class="kvs">' + html + '</div>' : ''; }
-        function section(title, body, aside) {
-            return '<section class="card"><h2 class="card-title"><span>' + esc(title) + '</span>' + (aside || '') + '</h2>' + body + '</section>';
+        function section(title, iconName, body, aside) {
+            return '<section class="card"><h2 class="card-title"><span class="ttl">' + icon(iconName) + esc(title) + '</span>' + (aside || '') + '</h2>' + body + '</section>';
         }
         function note(text) { document.getElementById('panel-body').innerHTML = '<p class="empty-note">' + esc(text) + '</p>'; }
+        function initials(name) {
+            return (name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+        }
+
+        // Etapas de la venta: pago → preparación → en camino → entregada.
+        const STEPS = ['Pagada', 'Preparando', 'En camino', 'Entregada'];
+        function saleProgress(s, sh) {
+            if (['cancelled'].includes(s.order_status) || ['cancelled', 'not_delivered'].includes(sh.status)) return null;
+            if (sh.status === 'delivered' || s.order_status === 'delivered') return 4;
+            if (sh.status === 'shipped' || s.order_status === 'shipped') return 2;
+            if (['payment_required', 'payment_in_process'].includes(s.order_status)) return 0;
+            return 1;
+        }
+        function stepperHtml(done) {
+            return '<div class="stepper">' + STEPS.map((label, i) => {
+                const cls = i < done ? 'done' : (i === done ? 'current' : '');
+                return '<div class="step ' + cls + '"><span class="step-dot">' + (i < done ? icon('check') : '') + '</span><span class="step-label">' + label + '</span></div>';
+            }).join('') + '</div>';
+        }
 
         function load() {
             if (!conversationId || conversationId === '{{conversation.id}}') {
@@ -98,80 +128,82 @@
                 });
         }
 
-        function paymentSection(p) {
-            return section('Pago', kvs([
-                kv('Método', methodLabel(p.method) + (p.type ? ' (' + esc(p.type) + ')' : '')),
-                p.installments ? kv('Cuotas', esc(p.installments)) : '',
-                p.amount != null ? kv('Monto', money(p.amount, p.currency_id)) : '',
-                p.refunded != null && Number(p.refunded) > 0 ? kv('Reembolsado', money(p.refunded, p.currency_id)) : '',
-                p.status_detail ? kv('Detalle', esc(p.status_detail)) : '',
-                p.date_approved ? kv('Aprobado', fmtDate(p.date_approved)) : ''
-            ]), payBadge(p.status));
-        }
-
-        function shipmentSection(sh) {
-            return section('Envío', (sh.substatus ? '<div class="badges">' + badge(sh.substatus) + '</div>' : '') + kvs([
-                sh.modality ? kv('Modalidad', esc(sh.modality)) : '',
-                sh.tracking_number ? kv('Tracking', '<span class="mono">' + esc(sh.tracking_number) + '</span>') : '',
-                sh.tracking_method ? kv('Transporte', esc(sh.tracking_method)) : '',
-                sh.estimated_delivery ? kv('Entrega est.', fmtDate(sh.estimated_delivery)) : '',
-                sh.date_shipped ? kv('Enviado el', fmtDate(sh.date_shipped)) : '',
-                sh.date_delivered ? kv('Entregado el', fmtDate(sh.date_delivered)) : ''
-            ]), shipBadge(sh.status));
-        }
-
         function render(s) {
             const b = s.buyer || {};
             const p = s.payment || {};
             const sh = s.shipment || {};
             const it = s.item_detail || {};
-            const buyerName = [b.first_name, b.last_name].filter(Boolean).join(' ') || '—';
-            const hasPayment = p.method || p.status || p.amount;
-            const hasShipment = sh.tracking_number || sh.status || sh.substatus || sh.modality || sh.estimated_delivery || sh.receiver_name;
+            const buyerName = [b.first_name, b.last_name].filter(Boolean).join(' ') || b.nickname || '—';
+            const qty = it.quantity || s.quantity;
+            const progress = saleProgress(s, sh);
+            const total = s.total_amount != null && s.total_amount !== '' ? Number(s.total_amount) : null;
             const messages = (s.messages || []).map(m => {
                 const mine = m.message_type === 1;
                 const tag = m.private ? 'Nota privada' : (m.source === 'ml_sync' ? 'App externa' : '');
                 return '<div class="bubble' + (mine ? ' mine' : '') + (m.private ? ' private' : '') + '">' +
                     (tag ? '<span class="bubble-tag">' + tag + '</span>' : '') + esc(m.content || '') + '</div>';
             }).join('');
+            const address = (sh.address_line || sh.street_name)
+                ? section('Entrega', 'pin', `
+                    <p class="card-lead">${esc(sh.receiver_name || buyerName)}</p>
+                    <p class="card-note">${esc([sh.street_name || sh.address_line, sh.city, sh.state].filter(Boolean).join(', '))}</p>
+                    ${kvs([sh.zip_code ? kv('Código postal', esc(sh.zip_code)) : '', sh.country ? kv('País', esc(sh.country)) : ''])}
+                `) : '';
 
             document.getElementById('panel-body').innerHTML = `
-                <header class="p-hdr">
-                    <div class="p-hdr-titles">
-                        <h1 class="p-title">Venta <span class="p-id">#${esc(s.ml_order_id || '—')}</span></h1>
-                        ${s.pack_id ? '<div class="p-sub">Pack ' + esc(s.pack_id) + '</div>' : ''}
-                    </div>
-                </header>
-                <div class="badges">${statusBadge(s.order_status)}${estadoBadge(s.estado_conversacion)}</div>
+                <section class="hero">
+                    <div class="eyebrow">Venta · Mercado Libre</div>
+                    <h1 class="hero-id">#${esc(s.ml_order_id)}</h1>
+                    <div class="hero-meta">${[s.date_created ? fmtDate(s.date_created) : '', s.pack_id && String(s.pack_id) !== String(s.ml_order_id) ? 'Pack ' + esc(s.pack_id) : ''].filter(Boolean).join(' · ')}</div>
+                    <div class="badges">${statusBadge(s.order_status)}${estadoBadge(s.estado_conversacion)}</div>
+                    ${total != null ? `
+                        <div class="amount"><span class="cur">${esc(s.currency_id || 'ARS')}</span><span class="num">${esc(total.toLocaleString('es-AR'))}</span></div>
+                        <div class="amount-note">${qty ? esc(qty) + ' × ' : ''}${esc(it.title || s.item_title || '')}</div>` : ''}
+                    ${progress === null ? '<div class="banner hero-banner">' + icon('alert') + '<span>Venta cancelada o envío no entregado</span></div>' : stepperHtml(progress)}
+                </section>
 
-                ${section('Producto', `
+                ${section('Producto', 'box', `
                     <p class="card-lead">${esc(it.title || s.item_title || '—')}</p>
-                    <p class="card-note">${[it.id ? '<span class="mono">' + esc(it.id) + '</span>' : '', it.quantity ? esc(it.quantity) + ' unidad(es)' : ''].filter(Boolean).join(' · ')}</p>
+                    ${it.id ? '<div class="badges"><span class="chip-id">' + esc(it.id) + '</span></div>' : ''}
                     ${kvs([
                         kv('Precio unitario', money(it.unit_price || s.total_amount, s.currency_id)),
+                        qty ? kv('Cantidad', esc(qty)) : '',
                         it.sale_fee != null ? kv('Comisión ML', money(it.sale_fee, s.currency_id)) : '',
-                        kv('Total de la venta', money(s.total_amount, s.currency_id))
+                        kv('Total', '<strong>' + money(s.total_amount, s.currency_id) + '</strong>')
                     ])}
                 `)}
 
-                ${section('Comprador', `
-                    <p class="card-lead">${esc(buyerName)}</p>
-                    <p class="card-note">${[esc(b.nickname || ''), b.id ? 'ID <span class="mono">' + esc(b.id) + '</span>' : ''].filter(Boolean).join(' · ')}</p>
-                    ${sh.receiver_name && sh.receiver_name !== buyerName ? kvs([kv('Nombre de entrega', esc(sh.receiver_name))]) : ''}
+                ${section('Comprador', 'user', `
+                    <div class="person">
+                        <span class="avatar">${esc(initials(buyerName))}</span>
+                        <div class="person-info">
+                            <p class="card-lead">${esc(buyerName)}</p>
+                            <p class="card-note">${[b.nickname && b.nickname !== buyerName ? esc(b.nickname) : '', b.id ? 'ID <span class="mono">' + esc(b.id) + '</span>' : ''].filter(Boolean).join(' · ')}</p>
+                        </div>
+                    </div>
                 `)}
 
-                ${hasPayment && hasShipment ? '<div class="grid-auto">' + paymentSection(p) + shipmentSection(sh) + '</div>' : (hasPayment ? paymentSection(p) : '')}
+                ${(p.method || p.status || p.amount) ? section('Pago', 'card', kvs([
+                    kv('Método', methodLabel(p.method) + (p.type ? ' <span class="muted">(' + esc(p.type) + ')</span>' : '')),
+                    p.installments ? kv('Cuotas', esc(p.installments)) : '',
+                    p.amount != null ? kv('Monto', money(p.amount, p.currency_id)) : '',
+                    p.refunded != null && Number(p.refunded) > 0 ? kv('Reembolsado', '<span class="bad">' + money(p.refunded, p.currency_id) + '</span>') : '',
+                    p.status_detail ? kv('Detalle', esc(p.status_detail)) : '',
+                    p.date_approved ? kv('Aprobado', fmtDate(p.date_approved)) : ''
+                ]), payBadge(p.status)) : ''}
 
-                ${(sh.address_line || sh.street_name) ? section('Dirección de entrega', `
-                    <p class="card-lead">${esc(sh.receiver_name || '')}</p>
-                    <p class="card-note">${esc([sh.street_name || sh.address_line, sh.city, sh.state].filter(Boolean).join(', '))}</p>
-                    ${kvs([
-                        sh.zip_code ? kv('Código postal', esc(sh.zip_code)) : '',
-                        sh.country ? kv('País', esc(sh.country)) : ''
-                    ])}
-                `) : ''}
+                ${(sh.status || sh.modality || sh.tracking_number || sh.estimated_delivery) ? section('Envío', 'truck', (sh.substatus ? '<div class="badges">' + badge(sh.substatus) + '</div>' : '') + kvs([
+                    sh.modality ? kv('Modalidad', esc(sh.modality)) : '',
+                    sh.tracking_number ? kv('Seguimiento', '<span class="mono">' + esc(sh.tracking_number) + '</span>') : '',
+                    sh.tracking_method ? kv('Transporte', esc(sh.tracking_method)) : '',
+                    sh.estimated_delivery ? kv('Entrega estimada', fmtDate(sh.estimated_delivery)) : '',
+                    sh.date_shipped ? kv('Despachado', fmtDate(sh.date_shipped)) : '',
+                    sh.date_delivered ? kv('Entregado', fmtDate(sh.date_delivered)) : ''
+                ]), shipBadge(sh.status)) : ''}
 
-                ${section('Conversación post-venta', messages ? '<div class="bubbles">' + messages + '</div>' : '<p class="empty-note">Sin mensajes en la conversación.</p>')}
+                ${address}
+
+                ${section('Conversación post-venta', 'chat', messages ? '<div class="bubbles">' + messages + '</div>' : '<p class="empty-note">Sin mensajes en la conversación.</p>')}
             `;
         }
 

@@ -32,8 +32,19 @@
         }
         function badge(text, tone) { return '<span class="badge t-' + (tone || 'slate') + '">' + esc(text) + '</span>'; }
         function kv(k, v) { return '<div class="kv"><span class="k">' + esc(k) + '</span><span class="v">' + v + '</span></div>'; }
-        function section(title, body, aside) {
-            return '<section class="card"><h2 class="card-title"><span>' + esc(title) + '</span>' + (aside || '') + '</h2>' + body + '</section>';
+        const ICONS = {
+            info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+            spark: '<path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/>',
+            bolt: '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>',
+            chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+            clip: '<path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+            clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+            alert: '<path d="M10.3 3.2L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.2a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+            shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>'
+        };
+        function icon(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + '</svg>'; }
+        function section(title, iconName, body, cls) {
+            return '<section class="card' + (cls ? ' ' + cls : '') + '"><h2 class="card-title"><span class="ttl">' + icon(iconName) + esc(title) + '</span></h2>' + body + '</section>';
         }
         function note(text) { document.getElementById('panel-body').innerHTML = '<p class="empty-note">' + esc(text) + '</p>'; }
         function fmtDate(d) {
@@ -86,36 +97,36 @@
                 ['allow-return', 'Aceptar devolución', 't-emerald'],
                 ['open-dispute', 'Abrir mediación', 't-violet']
             ].map(a => `<button onclick="act('${a[0]}', this)" class="btn ${a[2]}">${a[1]}</button>`).join('');
+            const heroCls = c.stage === 'dispute' ? 'hero danger' : 'hero';
             return `
-                <header class="p-hdr">
-                    <div class="p-hdr-titles">
-                        <h1 class="p-title">Reclamo <span class="p-id">#${esc(c.claim_id)}</span></h1>
-                        <div class="p-sub">${c.order ? 'Orden ' + esc(c.order.ml_order_id) : 'Sin orden vinculada'}</div>
+                <section class="${heroCls}">
+                    <div class="eyebrow">${esc(typeLabel(c.claim_type))} · Mercado Libre</div>
+                    <h1 class="hero-id">#${esc(c.claim_id)}</h1>
+                    <div class="hero-meta">${[c.order ? 'Orden ' + esc(c.order.ml_order_id) : 'Sin orden vinculada', c.created_at ? 'Abierto el ' + fmtDate(c.created_at) : ''].filter(Boolean).join(' · ')}</div>
+                    <div class="badges">
+                        ${badge(statusLabel(c.status), c.status === 'opened' ? 'emerald' : 'slate')}
+                        ${c.stage && c.stage !== 'claim' ? badge(stageLabel(c.stage), c.stage === 'dispute' ? 'red' : 'slate') : ''}
                     </div>
-                </header>
-                <div class="badges">
-                    ${badge(typeLabel(c.claim_type), 'blue')}
-                    ${c.stage && c.stage !== 'claim' ? badge(stageLabel(c.stage), c.stage === 'dispute' ? 'red' : 'slate') : ''}
-                    ${badge(statusLabel(c.status), c.status === 'opened' ? 'emerald' : 'slate')}
-                </div>
+                    ${c.affects_reputation
+                        ? '<div class="banner hero-banner">' + icon('alert') + '<span>Este reclamo afecta la reputación</span></div>'
+                        : '<div class="banner ok hero-banner">' + icon('shield') + '<span>No afecta la reputación</span></div>'}
+                </section>
 
-                ${section('Detalle', '<div class="kvs">' + [
-                    c.reason_id ? kv('Motivo', esc(c.reason_id)) : '',
-                    c.resource_id ? kv('Recurso ML', esc(c.resource_id)) : '',
+                ${section('Agente IA', 'spark', '<div id="agent-box" class="btn-row">' + agentBadge(c.agent_status) + '</div>', 'ai')}
+
+                ${section('Detalle', 'info', '<div class="kvs">' + [
+                    c.reason_id ? kv('Motivo', '<span class="mono">' + esc(c.reason_id) + '</span>') : '',
+                    c.resource_id ? kv('Recurso ML', '<span class="mono">' + esc(c.resource_id) + '</span>') : '',
                     c.pending_action ? kv('Acción pendiente', esc(c.pending_action)) : '',
-                    c.created_at ? kv('Creado', fmtDate(c.created_at)) : '',
-                    c.updated_at ? kv('Última actualización', fmtDate(c.updated_at)) : '',
-                    kv('Afecta reputación', c.affects_reputation ? '<span class="bad">Sí</span>' : '<span class="good">No</span>')
+                    c.updated_at ? kv('Última actualización', fmtDate(c.updated_at)) : ''
                 ].join('') + '</div>')}
 
-                ${section('Agente IA', '<div id="agent-box" class="btn-row">' + agentBadge(c.agent_status) + '</div>')}
-
-                ${section('Acciones', `
-                    <div id="action-box" class="btn-row">${actions}</div>
+                ${section('Acciones', 'bolt', `
+                    <div id="action-box" class="grid-actions">${actions}</div>
                     <p id="action-result" class="result"></p>
                 `)}
 
-                ${section('Mensajes del reclamo', `
+                ${section('Mensajes del reclamo', 'chat', `
                     <div id="chat-box" class="bubbles"><p class="empty-note">Cargando…</p></div>
                     <div class="compose">
                         <input id="chat-input" class="input" type="text" placeholder="Responder al reclamo…">
@@ -123,9 +134,9 @@
                     </div>
                 `)}
 
-                ${section('Evidencias', '<div id="evidences-box" class="kvs"><p class="empty-note">Cargando…</p></div>')}
+                ${section('Evidencias', 'clip', '<div id="evidences-box" class="kvs"><p class="empty-note">Cargando…</p></div>')}
 
-                ${section('Timeline', '<div id="timeline-box" class="tl"></div>')}
+                ${section('Timeline', 'clock', '<div id="timeline-box" class="tl"></div>')}
             `;
         }
 
