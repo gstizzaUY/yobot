@@ -153,14 +153,14 @@ clave-valor, badges con punto, tiles, burbujas, botones y estados vacíos), el m
 Eventos. Sin Tailwind CDN. Tema por `prefers-color-scheme` y `appContext.data.theme`; formatos
 `es-AR`.
 
-- **`product_panel.html.erb`** — imagen + título/id + badges (condición, envío) + precio;
-  métricas Disponibles/Vendidos; Información y Especificaciones en tiles; Descripción; enlace
-  "Ver publicación →".
-- **`sale_panel.html.erb`** — "Venta #id" + pack y badges (orden, bot); Producto, Comprador,
-  Pago y Envío (lado a lado solo con ancho suficiente), Dirección de entrega y Conversación
-  post-venta en burbujas.
-- **`claim_panel.html.erb`** — "Reclamo #id" + orden y badges; Detalle, Agente IA, Acciones,
-  Mensajes con respuesta, Evidencias y Timeline.
+- **`product_panel.html.erb`** — encabezado con imagen grande, título, id, badges y precio
+  destacado; estadísticas Disponibles/Vendidos; Características e Información en tabla; Descripción
+  plegable; botón "Ver publicación en Mercado Libre".
+- **`sale_panel.html.erb`** — ficha de venta con encabezado (número, fecha, badges, total) y etapas
+  Pagada → Preparando → En camino → Entregada; Producto, Comprador (avatar), Pago, Envío, Entrega y
+  Conversación post-venta.
+- **`claim_panel.html.erb`** — encabezado con aviso de reputación; Agente IA en naranja de Reply;
+  Detalle, Acciones (2×2), Mensajes con respuesta, Evidencias y Timeline.
 
 ## 7. Datos de referencia en el piloto (cuenta 50, dev)
 
@@ -271,10 +271,11 @@ auth `set_account` por cookie y `account_id` obligatorio en URL/llamadas (multi-
 - **UI** (tema común `_panel_theme.html.erb`, sin mencionar Chatwoot): cabecera compacta con
   título, una línea de resumen (estado, bot y etiquetas con su color) y detalles plegables (asignado,
   equipo, motivo de derivación, venta, envío, reclamo; preferencia en `localStorage`), pestañas con
-  contador (Todo, Mensajes, IA, Variables, Estados, Reclamo); timeline por día con mensajes en tarjetas neutras (color por rol en el ícono), eventos como líneas con diff
-  old→new de variables y "Turno de la IA" por `group_key`; paginación hacia atrás y polling 10 s
+  contador (Todo, Mensajes, IA, Variables, Estados, Reclamo); timeline por día con tarjetas de alto
+  fijo (título, hora y vista previa) y dos desplegables por ítem, **Detalle** y **JSON**, plegados
+  por defecto; la IA en naranja de Reply; "Turno de la IA" por `group_key`; paginación hacia atrás y polling 10 s
   (sin redibujar si no hay cambios). Dark mode vía `appContext.theme`/`prefers-color-scheme`.
-- **Metadata técnica (depuración)**, abierta por defecto como JSON con resaltado: cada mensaje (IDs de Chatwoot/ML,
+- **Metadata técnica (depuración)**, como JSON con resaltado (botón JSON de cada ítem, plegado por defecto): cada mensaje (IDs de Chatwoot/ML,
   tipo, estado y `external_error`, remitente, timestamps, motivo del rol, `content_attributes`/
   `additional_attributes` completos, adjuntos y eventos vinculados); cada evento muestra `payload` +
   `registro` (id, `group_key`, `dedupe_key`, `occurred_at` vs registrado y demora). Detalle en

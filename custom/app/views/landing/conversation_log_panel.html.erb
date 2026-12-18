@@ -78,7 +78,6 @@
             flex: none;
         }
         .label-dot { width: 8px; height: 8px; border-radius: 99px; flex: none; background: var(--muted); }
-        .node.node-label { color: var(--label-color); background: color-mix(in srgb, var(--label-color) 16%, var(--surface)); }
 
         .tabs {
             display: flex;
@@ -120,7 +119,7 @@
         .tab.active .tab-count { background: var(--brand-soft); color: var(--brand); }
 
         /* ── Línea de tiempo ────────────────────────────────────── */
-        .feed-wrap { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 14px 20px; }
+        .feed-wrap { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 12px 20px; }
         .feed { display: flex; flex-direction: column; }
 
         .day-sep {
@@ -128,13 +127,16 @@
             top: 0;
             z-index: 2;
             display: flex;
-            justify-content: center;
+            align-items: center;
+            gap: 8px;
             padding: 10px 0 8px;
-            background: linear-gradient(var(--bg) 70%, transparent);
+            background: linear-gradient(var(--bg) 75%, transparent);
         }
+        .day-sep::before, .day-sep::after { content: ''; flex: 1; height: 1px; background: var(--border); }
         .day-sep span {
             font-size: 11px;
-            font-weight: 500;
+            font-weight: 600;
+            letter-spacing: .02em;
             color: var(--text-2);
             background: var(--surface);
             border: 1px solid var(--border);
@@ -142,26 +144,28 @@
             padding: 1px 10px;
         }
 
-        .row { display: flex; gap: 10px; }
-        .rail { width: 24px; flex: none; display: flex; flex-direction: column; align-items: center; }
+        /* Fila: riel (nodo + línea) y tarjeta */
+        .row { display: flex; gap: 8px; }
+        .rail { width: 28px; flex: none; display: flex; flex-direction: column; align-items: center; }
         .node {
-            width: 24px;
-            height: 24px;
+            width: 28px;
+            height: 28px;
+            margin-top: 12px;
             border-radius: 99px;
             display: flex;
             align-items: center;
             justify-content: center;
             flex: none;
-            margin-top: 2px;
             background: var(--c-slate-soft);
             color: var(--c-slate);
+            box-shadow: 0 0 0 3px var(--bg);
+            position: relative;
+            z-index: 1;
         }
-        .node svg { width: 13px; height: 13px; }
-        .line { width: 1px; flex: 1; background: var(--border-strong); margin: 3px 0 0; min-height: 10px; }
-        .row:last-child .line { display: none; }
-        .body { flex: 1; min-width: 0; padding-bottom: 14px; }
-        .msg, .turn, .code { min-width: 0; max-width: 100%; }
-        .row:last-child .body { padding-bottom: 2px; }
+        .node svg { width: 14px; height: 14px; }
+        .line { width: 2px; flex: 1; background: var(--border-strong); border-radius: 2px; margin-top: 4px; min-height: 8px; }
+        .row:last-child .line { visibility: hidden; }
+        .body { flex: 1; min-width: 0; padding-bottom: 8px; }
 
         .k-violet .node { background: var(--c-violet-soft); color: var(--c-violet); }
         .k-indigo .node { background: var(--c-indigo-soft); color: var(--c-indigo); }
@@ -172,12 +176,78 @@
         .k-red .node { background: var(--c-red-soft); color: var(--c-red); }
         .k-pink .node { background: var(--c-pink-soft); color: var(--c-pink); }
         .k-teal .node { background: var(--c-teal-soft); color: var(--c-teal); }
+        /* IA: naranja de Reply */
+        .k-reply .node { background: var(--reply); color: #fff; }
+        .node.node-label { color: var(--label-color); background: color-mix(in srgb, var(--label-color) 16%, var(--surface)); }
 
-        /* Eventos: línea liviana, sin tarjeta */
-        .ev-head { display: flex; align-items: baseline; gap: 8px; min-height: 28px; padding-top: 4px; }
-        .ev-title { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+        /* Tarjeta: cabecera de alto fijo + secciones plegables */
+        .card-it {
+            min-width: 0;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
+            transition: border-color .15s, box-shadow .15s;
+        }
+        .card-it:hover { border-color: var(--border-strong); }
+        .card-it.is-open { box-shadow: 0 2px 8px rgba(0, 0, 0, .06); }
+        .k-reply .card-it.is-open { border-color: color-mix(in srgb, var(--reply) 45%, var(--border)); }
+        .role-internal_note.card-it { background: var(--note-bg); }
+        .it-head { height: 52px; padding: 7px 10px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+        .it-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+        .it-title {
+            flex: 1;
+            min-width: 0;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .it-title .it-role { color: var(--muted); font-weight: 500; margin-left: 4px; }
+        .k-reply .it-title .it-role { color: var(--reply); }
+        .it-sub {
+            flex: 1;
+            min-width: 0;
+            font-size: 12px;
+            color: var(--text-2);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .it-sub .sep { color: var(--muted); margin: 0 4px; }
         .time { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-        .ev-sub { font-size: 12px; color: var(--text-2); margin-top: 1px; }
+        .msg-status { flex: none; font-size: 11px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+        .msg-status.read { color: var(--c-blue); }
+        .msg-status.delivered { color: var(--c-emerald); }
+        .msg-status.failed { color: var(--c-red); }
+        .toggles { flex: none; display: inline-flex; gap: 4px; }
+        .tgl {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            height: 20px;
+            padding: 0 6px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-2);
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .tgl:hover { background: var(--surface-3); color: var(--text); }
+        .tgl svg { width: 11px; height: 11px; transition: transform .15s; }
+        .tgl.on { background: var(--brand-soft); border-color: transparent; color: var(--brand); }
+        .tgl.on svg { transform: rotate(180deg); }
+        .tgl.code-tgl.on svg { transform: none; }
+        .k-reply .tgl.on { background: var(--reply-soft); color: var(--reply); }
+
+        .it-sec { border-top: 1px solid var(--border); padding: 8px 10px 10px; }
+        .sec-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+        .it-text { font-size: 13px; line-height: 1.55; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+        .ev-sub { font-size: 12px; color: var(--text-2); }
         .ev-sub .sep { color: var(--muted); margin: 0 4px; }
         .ev-scope { color: var(--muted); font-weight: 400; }
         .tag {
@@ -193,7 +263,7 @@
             overflow-wrap: anywhere;
         }
 
-        .diff { margin-top: 5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; }
+        .diff { margin-top: 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; }
         .diff-old {
             color: var(--text-2);
             background: var(--surface-3);
@@ -216,66 +286,13 @@
         }
         .diff-new.cleared { background: var(--surface-3); color: var(--muted); font-style: italic; font-weight: 400; }
 
-        /* Turno del bot (eventos con el mismo group_key) */
-        .turn {
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            background: var(--surface);
-            overflow: hidden;
-        }
-        .turn-head {
-            display: flex;
-            align-items: baseline;
-            gap: 8px;
-            padding: 7px 12px;
-            border-bottom: 1px solid var(--border);
-            background: var(--surface-2);
-        }
-        .turn-title { flex: 1; font-size: 13px; font-weight: 600; color: var(--text); }
-        .turn-title .turn-count { color: var(--muted); font-weight: 500; }
-        .turn-list { display: flex; flex-direction: column; }
-        .turn-item { padding: 8px 12px; border-top: 1px solid var(--border); }
-        .turn-item:first-child { border-top: 0; }
-        .turn-item .ev-head { min-height: 0; padding-top: 0; }
-        .turn-foot { padding: 6px 12px 8px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-2); overflow-wrap: anywhere; }
-        .turn-foot .sep { color: var(--muted); margin: 0 4px; }
+        /* Acciones dentro de un turno de la IA */
+        .turn-list { display: flex; flex-direction: column; gap: 8px; }
+        .turn-item { padding-left: 10px; border-left: 2px solid var(--reply-soft); }
+        .turn-item-head { display: flex; align-items: baseline; gap: 8px; }
+        .turn-foot { margin-top: 8px; }
+        .turn-item-title { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
 
-        /* Mensajes */
-        .msg {
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            background: var(--surface);
-            padding: 9px 12px 10px;
-        }
-        .msg.role-internal_note { background: var(--note-bg); }
-        .msg-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-        .msg-author { font-size: 13px; font-weight: 600; color: var(--text); }
-        .msg-role { font-size: 12px; color: var(--text-2); }
-        .msg-right { margin-left: auto; display: inline-flex; align-items: baseline; gap: 8px; }
-        .msg-status { font-size: 12px; color: var(--muted); }
-        .msg-status.read { color: var(--c-blue); }
-        .msg-status.delivered { color: var(--c-emerald); }
-        .msg-status.failed { color: var(--c-red); font-weight: 500; }
-        .msg-text {
-            margin-top: 4px;
-            font-size: 13px;
-            line-height: 1.55;
-            color: var(--text);
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-        }
-        .msg-text.clamped { max-height: 140px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 75%, transparent); mask-image: linear-gradient(#000 75%, transparent); }
-        .link-btn {
-            margin-top: 4px;
-            border: 0;
-            background: transparent;
-            padding: 0;
-            color: var(--brand);
-            font-size: 12px;
-            font-weight: 500;
-            cursor: pointer;
-        }
-        .link-btn:hover { text-decoration: underline; }
         .msg-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
         .pair {
             font-size: 12px;
@@ -289,26 +306,9 @@
         }
         .pair b { font-weight: 500; color: var(--text-2); margin-right: 4px; }
 
-        /* Metadatos (abiertos por defecto) */
-        details.meta { margin-top: 8px; border-top: 1px dashed var(--border-strong); padding-top: 6px; }
-        .turn-item details.meta { margin-top: 6px; }
-        details.meta > summary {
-            list-style: none;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--text-2);
-            user-select: none;
-        }
-        details.meta > summary::-webkit-details-marker { display: none; }
-        details.meta > summary svg { width: 12px; height: 12px; transition: transform .12s; }
-        details.meta[open] > summary svg { transform: rotate(90deg); }
-        details.meta > summary:hover { color: var(--text); }
+        /* Metadatos (JSON) */
         .code {
-            margin: 6px 0 0;
+            margin: 0;
             padding: 8px 10px;
             background: var(--code-bg);
             border: 1px solid var(--border);
@@ -329,8 +329,8 @@
 
         .skeleton { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
         .sk-row { display: flex; gap: 10px; }
-        .sk-dot { width: 24px; height: 24px; border-radius: 99px; background: var(--surface-3); flex: none; }
-        .sk-card { flex: 1; height: 56px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); position: relative; overflow: hidden; }
+        .sk-dot { width: 28px; height: 28px; border-radius: 99px; background: var(--surface-3); flex: none; }
+        .sk-card { flex: 1; height: 52px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); position: relative; overflow: hidden; }
         .sk-card::after {
             content: '';
             position: absolute;
@@ -410,8 +410,7 @@
             initialized: false,
             requestSeq: 0,
             lastSignature: null,
-            closedDetails: {},
-            expandedMessages: {},
+            openSections: {},
             headerOpen: readHeaderOpen()
         };
 
@@ -432,8 +431,8 @@
         var CATEGORY_META = {
             session:    { label: 'Sesión',      color: 'emerald', icon: '<path d="M5 12h14M13 6l6 6-6 6"/>' },
             message:    { label: 'Mensaje',     color: 'slate',   icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' },
-            bot:        { label: 'Bot',         color: 'violet',  icon: '<path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/>' },
-            decision:   { label: 'Decisión IA', color: 'indigo',  icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>' },
+            bot:        { label: 'Bot',         color: 'reply',   icon: '<path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/>' },
+            decision:   { label: 'Decisión IA', color: 'reply',   icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>' },
             variable:   { label: 'Variable',    color: 'amber',   icon: '<path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1"/><path d="M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/>' },
             assignment: { label: 'Asignación',  color: 'indigo',  icon: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' },
             label:      { label: 'Etiqueta',    color: 'slate',   icon: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/>' },
@@ -446,7 +445,7 @@
 
         var ROLE_META = {
             buyer:         { label: 'Comprador',     color: 'slate',  icon: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' },
-            ai:            { label: 'IA',            color: 'violet', icon: '<path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/>' },
+            ai:            { label: 'IA',            color: 'reply',  icon: '<path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/>' },
             agent:         { label: 'Agente',        color: 'blue',   icon: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' },
             external_app:  { label: 'App externa',   color: 'teal',   icon: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/>' },
             internal_note: { label: 'Nota interna',  color: 'amber',  icon: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>' },
@@ -461,7 +460,7 @@
             snoozed: { label: 'Pospuesta', tone: 'slate' }
         };
         var BOT_STATE_META = {
-            activa: { label: 'Bot activo', tone: 'violet' },
+            activa: { label: 'Bot activo', tone: 'reply' },
             cerrada: { label: 'Bot cerrado', tone: 'slate' },
             needs_human: { label: 'Derivada a humano', tone: 'orange' },
             bloqueada: { label: 'Mensajería bloqueada', tone: 'red' }
@@ -606,14 +605,6 @@
             }
             return html + esc(json.slice(last));
         }
-        function renderMeta(key, data) {
-            if (!data || typeof data !== 'object' || !Object.keys(data).length) return '';
-            var json;
-            try { json = JSON.stringify(data, null, 2); } catch (e) { json = String(data); }
-            var open = state.closedDetails[key] ? '' : ' open';
-            return '<details class="meta" data-key="' + esc(key) + '"' + open + '><summary>' +
-                svg('<path d="M9 6l6 6-6 6"/>') + 'Metadatos</summary><pre class="code">' + highlightJson(json) + '</pre></details>';
-        }
         function messageMeta(item) {
             var debug = Object.assign({}, item.debug || {});
             // La conversación ya está en la cabecera: no repetirla en cada mensaje.
@@ -645,19 +636,52 @@
         }
 
         // ── Render de ítems ───────────────────────────────────────
-        function rowHtml(tone, icon, inner, nodeColor) {
-            var node = nodeColor
-                ? '<div class="node node-label" style="--label-color:' + nodeColor + '">'
+        // Cada ítem es una tarjeta con cabecera de alto fijo; "Detalle" y "JSON" se despliegan aparte.
+        function sectionOpen(key, kind) { return !!state.openSections[key + ':' + kind]; }
+        function plainText(html) {
+            var el = document.createElement('div');
+            el.innerHTML = html;
+            return el.textContent || '';
+        }
+        function oneLine(text) { return String(text || '').replace(/\s+/g, ' ').trim(); }
+        function hasData(data) { return !!data && typeof data === 'object' && Object.keys(data).length > 0; }
+        function cardHtml(o) {
+            var detailOpen = !!o.detail && sectionOpen(o.key, 'detail');
+            var meta = hasData(o.meta) ? o.meta : null;
+            var metaOpen = !!meta && sectionOpen(o.key, 'meta');
+            var toggles = '';
+            if (o.detail) {
+                toggles += '<button class="tgl' + (detailOpen ? ' on' : '') + '" data-toggle="detail" data-key="' + esc(o.key) + '" aria-expanded="' + detailOpen + '">Detalle' +
+                    svg('<path d="M6 9l6 6 6-6"/>') + '</button>';
+            }
+            if (meta) {
+                toggles += '<button class="tgl code-tgl' + (metaOpen ? ' on' : '') + '" data-toggle="meta" data-key="' + esc(o.key) + '" aria-expanded="' + metaOpen + '" title="Metadatos">' +
+                    svg('<path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/>') + 'JSON</button>';
+            }
+            var html = '<div class="card-it' + (o.cls ? ' ' + o.cls : '') + (detailOpen || metaOpen ? ' is-open' : '') + '">' +
+                '<div class="it-head">' +
+                '<div class="it-line"><span class="it-title">' + o.title + '</span>' + (o.status || '') + '<span class="time">' + esc(o.time) + '</span></div>' +
+                '<div class="it-line"><span class="it-sub">' + (o.sub || '') + '</span><span class="toggles">' + toggles + '</span></div>' +
+                '</div>';
+            if (detailOpen) html += '<div class="it-sec">' + o.detail + '</div>';
+            if (metaOpen) {
+                var json;
+                try { json = JSON.stringify(meta, null, 2); } catch (e) { json = String(meta); }
+                html += '<div class="it-sec"><div class="sec-label">Metadatos</div><pre class="code">' + highlightJson(json) + '</pre></div>';
+            }
+            html += '</div>';
+            var node = o.nodeColor
+                ? '<div class="node node-label" style="--label-color:' + o.nodeColor + '">'
                 : '<div class="node">';
-            return '<div class="row k-' + tone + '"><div class="rail">' + node + svg(icon) + '</div><div class="line"></div></div>' +
-                '<div class="body">' + inner + '</div></div>';
+            return '<div class="row k-' + o.tone + '"><div class="rail">' + node + svg(o.icon) + '</div><div class="line"></div></div>' +
+                '<div class="body">' + html + '</div></div>';
         }
         function eventSubline(item) {
             var bits = [esc(categoryMeta(item.category).label)];
             if (item.actor_name) bits.push(esc(item.actor_name));
             var source = SOURCE_LABELS[item.source] || item.source;
             if (source && source !== item.actor_name) bits.push(esc(source));
-            return '<div class="ev-sub">' + bits.join('<span class="sep">·</span>') + '</div>';
+            return bits.join('<span class="sep">·</span>');
         }
         function variableDiffHtml(event) {
             var payload = event.payload || {};
@@ -666,11 +690,11 @@
             if (!hasFrom && !hasTo) return '';
             var html = '<div class="diff">';
             if (!isEmptyValue(payload.from)) {
-                html += '<span class="diff-old" title="' + esc(formatValue(payload.from)) + '">' + esc(shortText(formatValue(payload.from), 90)) + '</span><span class="diff-arrow">→</span>';
+                html += '<span class="diff-old">' + esc(formatValue(payload.from)) + '</span><span class="diff-arrow">→</span>';
             }
             html += isEmptyValue(payload.to)
                 ? '<span class="diff-new cleared">limpiada</span>'
-                : '<span class="diff-new" title="' + esc(formatValue(payload.to)) + '">' + esc(shortText(formatValue(payload.to), 130)) + '</span>';
+                : '<span class="diff-new">' + esc(formatValue(payload.to)) + '</span>';
             return html + '</div>';
         }
         function eventTitle(event) {
@@ -685,62 +709,97 @@
             }
             return esc(event.summary || humanize(event.kind));
         }
-        function eventInner(item, compact) {
-            var html = '<div class="ev-head"><span class="ev-title">' + eventTitle(item) + '</span><span class="time">' + esc(timeLabel(item.ts)) + '</span></div>';
-            if (!compact) html += eventSubline(item);
+        // Vista previa de una línea para la cabecera de la tarjeta.
+        function eventPreview(item) {
+            var payload = item.payload || {};
+            if (item.category === 'variable' && (Object.prototype.hasOwnProperty.call(payload, 'to') || Object.prototype.hasOwnProperty.call(payload, 'from'))) {
+                var to = isEmptyValue(payload.to) ? 'limpiada' : formatValue(payload.to);
+                return esc(isEmptyValue(payload.from) ? to : formatValue(payload.from) + ' → ' + to);
+            }
+            if (item.category === 'label' && payload.label) {
+                return labelTag(payload.label, payload.color);
+            }
+            return eventSubline(item);
+        }
+        function eventDetail(item) {
+            var html = '<div class="ev-sub">' + eventSubline(item) + '</div>';
             if (item.category === 'variable') html += variableDiffHtml(item);
             if (item.category === 'label' && item.payload && item.payload.label) {
                 html += '<div class="diff">' + labelTag(item.payload.label, item.payload.color) + '</div>';
             }
-            return html + renderMeta(item.key, eventMeta(item));
+            return html;
         }
         function renderEventRow(item) {
             var meta = categoryMeta(item.category);
-            var nodeColor = item.category === 'label' && item.payload ? labelColor(item.payload.label, item.payload.color) : null;
-            return rowHtml(meta.color, meta.icon, eventInner(item, false), nodeColor);
+            return cardHtml({
+                key: item.key,
+                tone: meta.color,
+                icon: meta.icon,
+                nodeColor: item.category === 'label' && item.payload ? labelColor(item.payload.label, item.payload.color) : null,
+                title: eventTitle(item),
+                time: timeLabel(item.ts),
+                sub: eventPreview(item),
+                detail: eventDetail(item),
+                meta: eventMeta(item)
+            });
         }
         function renderGroupCard(block) {
             var first = block.items[0];
             var source = SOURCE_LABELS[first.source] || first.source;
-            var lines = block.items.map(function (ev) {
-                return '<div class="turn-item">' + eventInner(ev, true) + '</div>';
+            var actions = block.items.map(function (ev) {
+                return '<div class="turn-item"><div class="turn-item-head"><span class="turn-item-title">' + eventTitle(ev) + '</span>' +
+                    '<span class="time">' + esc(timeLabel(ev.ts)) + '</span></div>' +
+                    (ev.category === 'variable' ? variableDiffHtml(ev) : '') + '</div>';
             }).join('');
             var foot = [first.actor_name, source && source !== first.actor_name ? source : null, first.group_key].filter(Boolean);
-            var inner = '<div class="turn">' +
-                '<div class="turn-head"><span class="turn-title">Turno de la IA <span class="turn-count">· ' + block.items.length + ' acciones</span></span><span class="time">' + esc(timeLabel(first.ts)) + '</span></div>' +
-                '<div class="turn-list">' + lines + '</div>' +
-                '<div class="turn-foot">' + foot.map(esc).join('<span class="sep">·</span>') + '</div>' +
-                '</div>';
-            return rowHtml('violet', CATEGORY_META.bot.icon, inner);
+            return cardHtml({
+                key: 'group:' + block.key,
+                tone: 'reply',
+                icon: CATEGORY_META.bot.icon,
+                title: 'Turno de la IA<span class="it-role">· ' + block.items.length + ' acciones</span>',
+                time: timeLabel(first.ts),
+                sub: esc(block.items.map(function (ev) { return oneLine(plainText(eventTitle(ev))); }).join(' · ')),
+                detail: '<div class="turn-list">' + actions + '</div>' +
+                    '<div class="ev-sub turn-foot">' + foot.map(esc).join('<span class="sep">·</span>') + '</div>',
+                meta: { acciones: block.items.map(function (ev) { return Object.assign({ event_id: ev.id, kind: ev.kind }, eventMeta(ev)); }) }
+            });
         }
         function renderMessageRow(item) {
             var meta = roleMeta(item.role);
             var content = item.content || '';
-            var expanded = !!state.expandedMessages[item.key];
-            var isLong = content.length > 320 || (content.split('\n').length > 6);
             var status = item.status && item.role !== 'buyer' && item.role !== 'internal_note'
                 ? '<span class="msg-status ' + esc(item.status) + '">' + esc(MESSAGE_STATUS_LABELS[item.status] || item.status) + '</span>' : '';
             var tags = (item.metadata || []).map(function (pair) {
                 return '<span class="pair"><b>' + esc(pair.label) + '</b>' + esc(pair.value) + '</span>';
             });
             if (item.attachments_count) tags.push('<span class="pair"><b>Adjuntos</b>' + esc(item.attachments_count) + '</span>');
-            var inner = '<div class="msg role-' + esc(item.role) + '">' +
-                '<div class="msg-head"><span class="msg-author">' + esc(item.author_name || meta.label) + '</span>' +
-                '<span class="msg-role">' + esc(meta.label) + '</span>' +
-                '<span class="msg-right">' + status + '<span class="time">' + esc(timeLabel(item.ts)) + '</span></span></div>' +
-                (content ? '<div class="msg-text' + (isLong && !expanded ? ' clamped' : '') + '">' + esc(content) + '</div>' : '') +
-                (isLong ? '<button class="link-btn" data-action="toggle-msg" data-key="' + esc(item.key) + '">' + (expanded ? 'Ver menos' : 'Ver mensaje completo') + '</button>' : '') +
-                (tags.length ? '<div class="msg-tags">' + tags.join('') + '</div>' : '') +
-                renderMeta(item.key, messageMeta(item)) +
-                '</div>';
-            return rowHtml(meta.color, meta.icon, inner);
+            var preview = oneLine(content) || (item.attachments_count ? item.attachments_count + ' adjunto(s)' : 'Sin texto');
+            return cardHtml({
+                key: item.key,
+                tone: meta.color,
+                icon: meta.icon,
+                cls: 'role-' + item.role,
+                title: esc(item.author_name || meta.label) + '<span class="it-role">' + esc(meta.label) + '</span>',
+                status: status,
+                time: timeLabel(item.ts),
+                sub: esc(preview),
+                detail: (content ? '<div class="it-text">' + esc(content) + '</div>' : '<div class="ev-sub">Sin texto</div>') +
+                    (tags.length ? '<div class="msg-tags">' + tags.join('') + '</div>' : ''),
+                meta: messageMeta(item)
+            });
         }
         function renderClaimRow(item) {
             var meta = categoryMeta('claim');
-            var inner = '<div class="ev-head"><span class="ev-title">' + esc(item.summary || '') + '</span><span class="time">' + esc(timeLabel(item.ts)) + '</span></div>' +
-                '<div class="ev-sub">Timeline del reclamo</div>' +
-                renderMeta(item.key, eventMeta(item));
-            return rowHtml(meta.color, meta.icon, inner);
+            return cardHtml({
+                key: item.key,
+                tone: meta.color,
+                icon: meta.icon,
+                title: esc(item.summary || 'Evento del reclamo'),
+                time: timeLabel(item.ts),
+                sub: 'Timeline del reclamo',
+                detail: '<div class="it-text">' + esc(item.summary || '') + '</div><div class="ev-sub">Timeline del reclamo</div>',
+                meta: eventMeta(item)
+            });
         }
 
         function renderBlocks(items) {
@@ -1037,10 +1096,10 @@
                 document.getElementById('feed-wrap').scrollTop = 0;
                 return;
             }
-            var moreBtn = target.closest ? target.closest('[data-action="toggle-msg"]') : null;
-            if (moreBtn) {
-                var key = moreBtn.getAttribute('data-key');
-                state.expandedMessages[key] = !state.expandedMessages[key];
+            var toggleBtn = target.closest ? target.closest('[data-toggle]') : null;
+            if (toggleBtn) {
+                var sectionKey = toggleBtn.getAttribute('data-key') + ':' + toggleBtn.getAttribute('data-toggle');
+                if (state.openSections[sectionKey]) delete state.openSections[sectionKey]; else state.openSections[sectionKey] = true;
                 renderFeed();
                 return;
             }
@@ -1053,15 +1112,6 @@
                 renderHeader();
             }
         });
-        // Los metadatos arrancan abiertos; se recuerda cuáles cerró el usuario.
-        document.getElementById('feed').addEventListener('toggle', function (event) {
-            var details = event.target;
-            if (!details || !details.matches || !details.matches('details.meta')) return;
-            var key = details.getAttribute('data-key');
-            if (!key) return;
-            if (details.open) delete state.closedDetails[key]; else state.closedDetails[key] = true;
-        }, true);
-
         // ── Contexto de la conversación (Dashboard App) ─────────────────
         function applyContext(payload) {
             if (!payload || payload.event !== 'appContext' || !payload.data) return;
@@ -1077,8 +1127,7 @@
                 conversationId = newId;
                 state.conversation = null;
                 state.filter = 'all';
-                state.closedDetails = {};
-                state.expandedMessages = {};
+                state.openSections = {};
                 loadLog({ reset: true });
             } else if (!state.initialized && !state.loading) {
                 loadLog({ reset: true });
