@@ -241,3 +241,42 @@ el usuario tiene acceso a la cuenta, pero el iframe no le dice cuál usar.
 - Venta ML debe mostrar la venta; Producto ML debe mostrar el producto.
 - En Network, `/dashboard/sales/panel-data` y `/dashboard/product-panel/data` deben
   incluir `account_id=<id>` y devolver 200.
+
+---
+
+## 10. Dashboard App "Eventos" — log de conversación (2026-12-18)
+
+Cuarta Dashboard App nativa por cuenta, title **Eventos**, panel
+`/dashboard/conversation-log-panel?account_id=<id>&conversation_id={{conversation.id}}`.
+Reemplaza la necesidad de inyectar UI por JS: mismo patrón de contexto `postMessage appContext`,
+auth `set_account` por cookie y `account_id` obligatorio en URL/llamadas (multi-cuenta).
+
+- **Datos**: tabla custom `reply_ai_conversation_events` (migración
+  `20261218150620_create_reply_ai_conversation_events.rb`) + `ReplyAiConversationEvent`.
+  Eventos estructurados con categoría/kind/fuente/actor/summary/payload/`group_key`/`dedupe_key`;
+  retención por cron (`ReplyAi::ConversationEventsCleanupWorker`, default 180 días).
+- **Captura**: callbacks en `Custom::Concerns::Conversation` (sesión, estado, prioridad,
+  etiquetas, agente/equipo, variables de atributos), callbacks en `MeliOrder` (estado post-venta,
+  sentimiento, handoff, bloqueo, variables de pedido), evento `ai_gate_blocked` desde
+  `LandingController#conversation_ai_gate`, y endpoint interno
+  `POST /api/internal/conversation-events` (`x-internal-secret`) para n8n
+  (`ReplyAi::ConversationEventIngest`): eventos batch + snapshot/diff de variables de contexto.
+  n8n postsale emite intent + ai_response + variables; n8n pre-venta marca
+  `content_attributes.source=n8n_ai` y emite ai_response. La vista además mergea `messages`
+  (incoming/outgoing/private/template; excluye activity nativo) y `MeliClaim#timeline`.
+- **Endpoints del panel** (en `LandingController`, agregados a `skip_before_action
+  :authenticate_user!` y `set_account`):
+  - `GET /dashboard/conversation-log-panel` (ERB
+    `custom/app/views/landing/conversation_log_panel.html.erb`)
+  - `GET /dashboard/conversation-log/panel-data?conversation_id=<display_id>&before=<cursor>`
+    (JSON con `conversation`, `items`, `has_more`, `oldest_cursor`)
+- **UI**: header con contexto de conversación (estado, bot/pedido, reclamo, etiquetas), filtros
+  (Todo, Bot/IA, Variables, Mensajes, Estados y etiquetas, Reclamo) con contadores, timeline por
+  día con mensajes (bubbles/roles), eventos con resumen legible, diff visual old→new de variables,
+  agrupación de acciones del bot por `group_key`, detalles JSON expandibles, paginación hacia
+  atrás y polling 20 s. Dark mode vía `appContext.theme`/`prefers-color-scheme`.
+- **Registro/backfill**: `LandingController#setup_account_channels` (4ª app) + script idempotente
+  `custom/register_conversation_log_app.rb` (runner). Local ya registrada en cuentas 50/63/78.
+- **n8n**: cambios en `n8n/reply_ai_postsale_main.json` y `n8n/reply_ai_questions_main.json`;
+  importar a n8n productivo/laboratorio con el patrón SQL/versión de TECHNICAL §20 (bump de
+  `versionId` en `workflow_history` + restart n8n) — n8n no se despliega por git.

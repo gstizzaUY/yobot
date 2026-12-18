@@ -3191,3 +3191,83 @@ Estos archivos fueron modificados respecto al upstream original de Chatwoot y de
 | `db/schema.rb` | + tablas custom (`meli_*`, `reply_ai_*`). Rails lo re-escribe solo (dump) al correr migraciones custom: **commitear los cambios** para mantenerlo en sync (no editarlo a mano) |
 | `docker-compose.yaml` | +60 líneas (servicios n8n, tika, configuración local) |
 | `docker-compose.override.yaml` | Volúmenes externos para postgres y n8n |
+
+---
+
+## 28. Log de conversación — Dashboard App "Eventos" (2026-12-18)
+
+Implementación completa del registro de actividad por conversación, sin modificar archivos
+core de Chatwoot (todo en `custom/` + initializers `reply_ai_*`/`reply-ai_*` + workflows n8n).
+
+### 28.1 Datos y captura
+
+- **Migración** `custom/db/migrate/20261218150620_create_reply_ai_conversation_events.rb`:
+  tabla `reply_ai_conversation_events` (`account_id`, `conversation_id`, `occurred_at`,
+  `category`, `kind`, `source`, `actor_name`, `actor_type`, `group_key`, `dedupe_key`, `summary`,
+  `payload` jsonb, timestamps; índices por `(conversation_id, occurred_at, id)`, `(account_id,
+  conversation_id, occurred_at)`, unique parcial `(account_id, dedupe_key)` y `(account_id, kind,
+  occurred_at)`).
+- **Modelo** `custom/app/models/reply_ai_conversation_event.rb` (`CATEGORIES`, `SOURCES`,
+  scopes `timeline`/`visible_in_panel`). Asociaciones: `Account has_many` en
+  `config/initializers/reply_ai_account_associations.rb` y `Conversation has_many` vía
+  `Custom::Concerns::Conversation`.
+- **Logger** `custom/lib/reply_ai/conversation_event_logger.rb`: único punto de escritura
+  (`log!`, `log_attribute_changes`, `record_variables_snapshot`), sanitiza payload (truncado,
+  límite ~30 KB), dedupe por `dedupe_key` y rescue total (nunca rompe el flujo principal).
+  Textos/friendly names en `custom/lib/reply_ai/conversation_event_text.rb`.
+- **Eventos Rails (callbacks no invasivos)**:
+  - `custom/app/models/custom/concerns/conversation.rb`: `after_create_commit` (sesión iniciada),
+    `after_update_commit` con allowlist (`status`, `priority`, `assignee_id`, `team_id`,
+    `label_list`, `custom_attributes`, `additional_attributes`, `sla_policy_id`). Etiquetas de
+    control (`atencion-humana`, `bot-procesando`, `reclamo-*`, etc.) tienen resúmenes legibles;
+    cambios de atributos se traducen a eventos `variable_changed`/`variable_cleared` con old→new.
+  - `custom/app/models/meli_order.rb`: `after_update_commit` para campos de ciclo post-venta
+    (`estado_conversacion`, `handoff_reason`, `last_sentiment`, `repeat_count`,
+    `close_response_count`, `blocked_substatus`, `order_status`, `shipping_mode`, etc.) cuando se
+    actualizan por Rails. ⚠️ n8n actualiza `meli_orders` por SQL directo (sin callbacks): se cubre
+    con los eventos que emite n8n (intención/respuesta/variables de contexto).
+  - `LandingController#conversation_ai_gate`: registra `ai_gate_blocked` (decisión IA) con motivo
+    legible y dedupe de 3 s (resuelta, asignada a humano, etiqueta `atencion-humana`, IA
+    deshabilitada).
+- **Eventos n8n**: `POST /api/internal/conversation-events` (`x-internal-secret`, controller
+  `internal_conversation_events` + `ReplyAi::ConversationEventIngest`), valida forma en el
+  boundary (422 si inválido), máximo 100 eventos por request, resuelve conversación por
+  `display_id`/id, escribe batch y snapshot de `variables` (diff contra último snapshot; el
+  snapshot se guarda como evento oculto `variables_snapshot`).
+  - `n8n/reply_ai_postsale_main.json`: `normalize_intent` emite `intent` (también en ramas de
+    handoff); `mirror_{logistics,support,close,saludo}_to_chatwoot` emiten `ai_response` +
+    snapshot de variables (buyer, order, pack, shipping, eta, handoff, intent) con `group_key`.
+  - `n8n/reply_ai_questions_main.json`: `chatwoot_publish_answer_ai` agrega
+    `content_attributes.source = 'n8n_ai'` (para distinguir IA de agente en pre-venta);
+    `chatwoot_mark_delivered` emite `ai_response` de pre-venta. **Importar a n8n prod** con el
+    patrón SQL/versión de §20 (n8n no se despliega por git).
+- **Reclamos**: la vista también combina `MeliClaim#timeline` (sin duplicar en la tabla nueva).
+
+### 28.2 Dashboard App "Eventos" (UI)
+
+- Rutas (`config/initializers/reply-ai_routes.rb`):
+  - `GET /dashboard/conversation-log-panel` → `landing#conversation_log_panel` (ERB iframe).
+  - `GET /dashboard/conversation-log/panel-data?conversation_id=<display_id>&before=<cursor>`
+    → `landing#conversation_log_data` (JSON paginado).
+  - `POST /api/internal/conversation-events` (interno n8n).
+- Vista `custom/app/views/landing/conversation_log_panel.html.erb`: diseño propio (CSS inline,
+  Inter, dark mode) con header sticky (título, contacto/inbox/agente/equipo, chips de estado,
+  bot/order/claim/labels), filtros con contador (Todo / Bot-IA / Variables / Mensajes / Estados
+  y etiquetas / Reclamo), timeline con separadores por día, mensajes con roles (Comprador / IA /
+  Agente / Nota interna / Plantilla) y metadata IA (`n8n_intent`, respuesta estándar, logística,
+  ETA, handoff), eventos con resumen en español y diff visual old→new para variables, grupos
+  `group_key` estilo "Acciones del bot", `<details>` para payload/JSON, paginación "Cargar
+  actividad anterior", polling 20 s (pausa si hay detalles abiertos o pestaña oculta).
+- Backend del panel: `ReplyAi::ConversationLogPanel` arma el JSON combinando eventos +
+  `messages` (excluye `activity` nativo para no duplicar) + timeline de reclamos; resuelve
+  venta/claim por display_id; auth `set_account` (cookie de sesión) y `account_id` en URL/calls
+  (fix multi-cuenta §21.9). La vista siempre renderiza el shell; errores se muestran dentro del JS.
+- **Registro**: 4ª Dashboard App en `LandingController#setup_account_channels` (title `Eventos`,
+  panel `conversation-log-panel`, URL con `account_id` y `conversation_id={{conversation.id}}`).
+  Backfill idempotente para cuentas existentes: `custom/register_conversation_log_app.rb`
+  (`docker compose exec rails bundle exec rails runner custom/register_conversation_log_app.rb`).
+- **Retención**: `ReplyAi::ConversationEventsCleanupWorker` + cron
+  `reply_ai_conversation_events_cleanup_job` en `config/schedule.yml` (diario 03:30 UTC, queue
+  `low`); retención configurable con `REPLY_AI_EVENT_RETENTION_DAYS` (default 180 días).
+- **Verificación**: `custom/verify.rb` suma modelo `ReplyAiConversationEvent`, tabla,
+  asociación `Account#reply_ai_conversation_events`, worker y libs del log.

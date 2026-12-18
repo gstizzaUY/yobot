@@ -8,9 +8,9 @@ class LandingController < ApplicationController
 
   PASSWORD_COMPLEXITY_REGEX = /(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])/.freeze
 
-  skip_before_action :authenticate_user!, only: [:index, :signup, :create_account, :meli_callback, :welcome, :go_to_chats, :dashboard, :logout, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :rag_search, :human_answer, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :bot_active, :conversation_ai_gate, :post_venta, :update_post_venta, :create_standard_response, :update_standard_response, :destroy_standard_response, :import_standard_responses, :resolve_standard_response, :pv_upload_document, :pv_destroy_document, :pv_rag_search, :bulk_import_preview, :bulk_import, :bulk_import_file, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :bridge_question, :bridge_message, :bridge_order, :bridge_claim, :bridge_manual_response, :bridge_sign, :bridge_seller_status, :bridge_register, :bridge_sync_config, :bridge_message_status, :bridge_sync_conversation_reads, :claims_webhook, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_postsale_ml_messages, :check_postsale_human_reply, :sync_presale_question_answer, :dashboard_sync_postsale_ml_messages, :pv_document_file, :pv_document_reprocess, :pv_document_status, :export_products, :post_sale_simulation, :pre_sale_simulation, :simulation_create, :simulation_show, :simulation_message, :simulation_destroy, :simulation_sales, :simulation_sale, :simulation_sale_lookup], raise: false
+  skip_before_action :authenticate_user!, only: [:index, :signup, :create_account, :meli_callback, :welcome, :go_to_chats, :dashboard, :logout, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :rag_search, :human_answer, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :bot_active, :conversation_ai_gate, :post_venta, :update_post_venta, :create_standard_response, :update_standard_response, :destroy_standard_response, :import_standard_responses, :resolve_standard_response, :pv_upload_document, :pv_destroy_document, :pv_rag_search, :bulk_import_preview, :bulk_import, :bulk_import_file, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :bridge_question, :bridge_message, :bridge_order, :bridge_claim, :bridge_manual_response, :bridge_sign, :bridge_seller_status, :bridge_register, :bridge_sync_config, :bridge_message_status, :bridge_sync_conversation_reads, :claims_webhook, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_postsale_ml_messages, :check_postsale_human_reply, :sync_presale_question_answer, :dashboard_sync_postsale_ml_messages, :pv_document_file, :pv_document_reprocess, :pv_document_status, :export_products, :post_sale_simulation, :pre_sale_simulation, :simulation_create, :simulation_show, :simulation_message, :simulation_destroy, :simulation_sales, :simulation_sale, :simulation_sale_lookup, :conversation_log_panel, :conversation_log_data, :internal_conversation_events], raise: false
   layout false
-  before_action :set_account, only: [:dashboard, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :post_venta, :update_post_venta, :create_standard_response, :update_standard_response, :destroy_standard_response, :import_standard_responses, :pv_upload_document, :pv_destroy_document, :bulk_import_preview, :bulk_import, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_products, :export_products, :post_sale_simulation, :pre_sale_simulation, :simulation_create, :simulation_show, :simulation_message, :simulation_destroy, :simulation_sales, :simulation_sale, :simulation_sale_lookup, :bridge_sync_config, :dashboard_sync_postsale_ml_messages]
+  before_action :set_account, only: [:dashboard, :update_settings, :upload_document, :destroy_document, :dashboard_status, :dashboard_products, :pv_dashboard_products, :update_store_greeting, :refresh_official_stores, :refresh_tokens, :post_venta, :update_post_venta, :create_standard_response, :update_standard_response, :destroy_standard_response, :import_standard_responses, :pv_upload_document, :pv_destroy_document, :bulk_import_preview, :bulk_import, :product_docs_list, :destroy_document_ajax, :pv_destroy_document_ajax, :migrate_rag_pre, :migrate_rag_post, :confidence_report, :claims_index, :claims_list, :claims_sync, :claim_detail, :claim_messages, :claim_evidences, :claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_available_offers, :claim_allow_return, :claim_open_dispute, :claim_affects_reputation, :claim_agent_pending, :claim_agent_execute, :claim_agent_cancel, :claim_agent_rerun, :return_detail, :return_review, :return_reasons, :return_cost, :change_detail, :change_allow_replace, :claim_panel, :claim_panel_data, :sales_list, :sale_detail, :sale_panel, :sale_panel_data, :product_panel, :product_panel_data, :sync_products, :export_products, :post_sale_simulation, :pre_sale_simulation, :simulation_create, :simulation_show, :simulation_message, :simulation_destroy, :simulation_sales, :simulation_sale, :simulation_sale_lookup, :bridge_sync_config, :dashboard_sync_postsale_ml_messages, :conversation_log_panel, :conversation_log_data]
   # Modo recepción (testing): cuentas marcadas receive_only reciben/ingestan el flujo
   # (preguntas, mensajes, reclamos → Chatwoot) pero NUNCA ejecutan acciones que escriban en ML/Yobot.
   before_action :reject_receive_only_write, only: [:claim_send_message, :claim_send_evidence, :claim_refund, :claim_partial_refund, :claim_allow_return, :claim_open_dispute, :claim_agent_execute, :claim_agent_rerun, :return_review, :change_allow_replace]
@@ -692,17 +692,26 @@ class LandingController < ApplicationController
                    account.conversations.find_by(id: params[:conversation_id])
 
     if conversation
-      return render json: { should_respond: false, reason: 'conversation_resolved' } if conversation.resolved?
+      if conversation.resolved?
+        log_reply_ai_gate_blocked(conversation, 'conversation_resolved', conversation_type)
+        return render json: { should_respond: false, reason: 'conversation_resolved' }
+      end
 
       # La asignación automática al agente Reply no debe bloquear la IA.
       # Solo bloquea una asignación a otro usuario humano.
       reply_agent_email = ENV.fetch('REPLY_AGENT_EMAIL', 'usuario-reply@replylatam.com').to_s.downcase
       assignee_email    = conversation.assignee&.email.to_s.downcase
       assigned_to_human = conversation.assignee_id.present? && assignee_email != reply_agent_email
-      return render json: { should_respond: false, reason: 'assigned_to_human' } if assigned_to_human
+      if assigned_to_human
+        log_reply_ai_gate_blocked(conversation, 'assigned_to_human', conversation_type)
+        return render json: { should_respond: false, reason: 'assigned_to_human' }
+      end
 
       labels = conversation.label_list
-      return render json: { should_respond: false, reason: 'human_handover_label', labels: labels } if labels.include?('atencion-humana')
+      if labels.include?('atencion-humana')
+        log_reply_ai_gate_blocked(conversation, 'human_handover_label', conversation_type)
+        return render json: { should_respond: false, reason: 'human_handover_label', labels: labels }
+      end
 
       conversation_type ||= conversation.additional_attributes&.dig('type')
     else
@@ -718,10 +727,12 @@ class LandingController < ApplicationController
     if is_postsale
       pv_ia = config['post_venta_ia'] || {}
       unless pv_ia.fetch('enabled', true)
+        log_reply_ai_gate_blocked(conversation, 'postsale_ia_disabled', conversation_type)
         return render json: { should_respond: false, reason: 'postsale_ia_disabled' }
       end
     else
       unless config['chatGPTEnabled']
+        log_reply_ai_gate_blocked(conversation, 'globally_disabled', conversation_type)
         return render json: { should_respond: false, reason: 'globally_disabled' }
       end
 
@@ -1622,6 +1633,55 @@ class LandingController < ApplicationController
     return render json: { error: 'No autorizado' }, status: :unauthorized unless request.headers['X-Bridge-Secret'] == ENV['BRIDGE_SECRET']
 
     render json: { signature: OpenSSL::HMAC.hexdigest('SHA256', ENV['BRIDGE_SECRET'].to_s, params[:body].to_s) }
+  end
+
+  # ======= LOG / EVENTOS DE CONVERSACIÓN (Dashboard App "Eventos") =======
+
+  # Vista iframe para la Dashboard App "Eventos". El contexto real de la
+  # conversación llega por postMessage (appContext) al igual que los otros paneles.
+  def conversation_log_panel; end
+
+  # JSON del registro de actividad de una conversación (eventos + mensajes).
+  def conversation_log_data
+    conversation_id = params[:conversation_id].to_s
+    return render json: { error: 'conversation_id requerido' }, status: :unprocessable_entity if conversation_id.blank?
+
+    conversation = @account.conversations.find_by(display_id: conversation_id.to_i) ||
+                   @account.conversations.find_by(id: conversation_id.to_i)
+    return render json: { error: 'Conversación no encontrada para esta cuenta.' }, status: :not_found unless conversation
+
+    render json: ReplyAi::ConversationLogPanel.new(
+      account: @account,
+      conversation: conversation,
+      before: params[:before],
+      limit: params[:limit]
+    ).payload
+  rescue StandardError => e
+    Rails.logger.error "[conversation_log_data] #{e.class}: #{e.message}"
+    render json: { error: 'No se pudo cargar el registro de actividad.' }, status: :internal_server_error
+  end
+
+  # Endpoint interno para que n8n emita eventos del bot al log de conversación.
+  # Auth: x-internal-secret. Body: { account_id, conversation_id, source?, group_key?,
+  # occurred_at?, events: [{ category, kind, summary, payload?, occurred_at?, dedupe_key? }],
+  # variables?: { ... } }
+  def internal_conversation_events
+    return render json: { error: 'No autorizado' }, status: :unauthorized unless valid_internal_secret?
+
+    if params[:account_id].blank?
+      return render json: { error: 'account_id requerido' }, status: :unprocessable_entity
+    end
+
+    account = Account.find_by(id: params[:account_id])
+    return render json: { error: 'account_not_found' }, status: :not_found unless account
+
+    result = ReplyAi::ConversationEventIngest.new(account: account, params: params).perform
+    render json: { ok: true }.merge(result)
+  rescue ReplyAi::ConversationEventIngest::ValidationError => e
+    render json: { error: e.message }, status: :unprocessable_entity
+  rescue StandardError => e
+    Rails.logger.error "[internal_conversation_events] #{e.class}: #{e.message}"
+    render json: { error: 'No se pudieron registrar los eventos.' }, status: :internal_server_error
   end
 
   # Vista compacta para la Dashboard App de Chatwoot (iframe en el sidebar de la
@@ -3041,6 +3101,34 @@ class LandingController < ApplicationController
     UTC
   ].freeze
 
+  def log_reply_ai_gate_blocked(conversation, reason, conversation_type = nil)
+    return unless conversation
+
+    recent = ReplyAiConversationEvent.where(conversation_id: conversation.id, kind: 'ai_gate_blocked')
+                                     .where('occurred_at > ?', 3.seconds.ago)
+                                     .where("payload->>'reason' = ?", reason.to_s)
+                                     .exists?
+    return if recent
+
+    ReplyAi::ConversationEventLogger.log!(
+      conversation: conversation,
+      category: 'decision',
+      kind: 'ai_gate_blocked',
+      source: 'reply_ai',
+      actor_name: 'Control IA',
+      actor_type: 'system',
+      summary: ReplyAi::ConversationEventText.gate_reason_label(reason),
+      payload: {
+        reason: reason.to_s,
+        conversation_type: conversation_type.presence,
+        status: conversation.status,
+        labels: conversation.label_list
+      }
+    )
+  rescue StandardError => e
+    Rails.logger.warn("[reply_ai][events] gate log falló conversation=#{conversation&.id}: #{e.class}: #{e.message}")
+  end
+
   def valid_internal_secret?
     provided = (request.headers['x-internal-secret'] || params[:internal_secret]).to_s
     expected = ENV['INTERNAL_API_SECRET'].presence || 'reply_ai_internal_2026'
@@ -3130,7 +3218,8 @@ class LandingController < ApplicationController
     [
       { title: 'Reclamo ML', panel: 'claim-panel' },
       { title: 'Venta ML', panel: 'sale-panel' },
-      { title: 'Producto ML', panel: 'product-panel' }
+      { title: 'Producto ML', panel: 'product-panel' },
+      { title: 'Eventos', panel: 'conversation-log-panel' }
     ].each do |app|
       account.dashboard_apps.create!(
         title: app[:title],

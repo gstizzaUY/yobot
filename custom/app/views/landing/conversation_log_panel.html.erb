@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="csrf-token" content="<%= form_authenticity_token %>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <title>Eventos de la conversación</title>
+    <style>
+        :root {
+            --bg: #f4f5f7;
+            --surface: #ffffff;
+            --surface-2: #f7f8fa;
+            --surface-3: #eef0f3;
+            --border: #e4e7ec;
+            --border-strong: #d5d9e0;
+            --text: #111827;
+            --text-2: #475467;
+            --muted: #8a94a6;
+            --rail: #dde1e8;
+            --code-bg: #f7f8fa;
+            --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 4px 10px rgba(16, 24, 40, .035);
+            --shadow-hover: 0 2px 4px rgba(16, 24, 40, .05), 0 8px 18px rgba(16, 24, 40, .06);
+            --c-violet: #7c3aed;
+            --c-violet-soft: rgba(124, 58, 237, .10);
+            --c-indigo: #4f46e5;
+            --c-indigo-soft: rgba(79, 70, 229, .10);
+            --c-blue: #2563eb;
+            --c-blue-soft: rgba(37, 99, 235, .10);
+            --c-emerald: #059669;
+            --c-emerald-soft: rgba(5, 150, 105, .10);
+            --c-amber: #b45309;
+            --c-amber-soft: rgba(217, 119, 6, .12);
+            --c-orange: #c2410c;
+            --c-orange-soft: rgba(234, 88, 12, .12);
+            --c-red: #dc2626;
+            --c-red-soft: rgba(220, 38, 38, .10);
+            --c-pink: #be185d;
+            --c-pink-soft: rgba(219, 39, 119, .10);
+            --c-slate: #64748b;
+            --c-slate-soft: rgba(100, 116, 139, .12);
+            --ai-bg: #fbf8ff;
+            --ai-border: #e6d9fb;
+            --agent-bg: #f6f9ff;
+            --agent-border: #d8e4fb;
+            --note-bg: #fffbf0;
+            --note-border: #ecd9ac;
+            --buyer-bg: #ffffff;
+        }
+        html.dark {
+            --bg: #101114;
+            --surface: #181a1f;
+            --surface-2: #1f2228;
+            --surface-3: #262a32;
+            --border: #282c34;
+            --border-strong: #343946;
+            --text: #eef0f4;
+            --text-2: #c3c9d4;
+            --muted: #858e9e;
+            --rail: #2b303a;
+            --code-bg: #121419;
+            --shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 4px 12px rgba(0, 0, 0, .18);
+            --shadow-hover: 0 2px 4px rgba(0, 0, 0, .3), 0 8px 20px rgba(0, 0, 0, .25);
+            --c-violet: #b79cff;
+            --c-violet-soft: rgba(145, 104, 255, .16);
+            --c-indigo: #a5b4fc;
+            --c-indigo-soft: rgba(129, 140, 248, .15);
+            --c-blue: #7db4ff;
+            --c-blue-soft: rgba(96, 165, 250, .14);
+            --c-emerald: #4ade9f;
+            --c-emerald-soft: rgba(52, 211, 153, .13);
+            --c-amber: #f6b955;
+            --c-amber-soft: rgba(245, 158, 11, .16);
+            --c-orange: #ff9b6a;
+            --c-orange-soft: rgba(251, 146, 60, .15);
+            --c-red: #ff8585;
+            --c-red-soft: rgba(248, 113, 113, .14);
+            --c-pink: #f9a8d4;
+            --c-pink-soft: rgba(244, 114, 182, .14);
+            --c-slate: #9aa6b8;
+            --c-slate-soft: rgba(148, 163, 184, .14);
+            --ai-bg: #1b1826;
+            --ai-border: #34295a;
+            --agent-bg: #151c2b;
+            --agent-border: #263a5e;
+            --note-bg: #211c12;
+            --note-border: #4d3d1d;
+            --buyer-bg: #181a1f;
+        }
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 13px;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+        button { font-family: inherit; }
+
+        /* ── Header ─────────────────────────────────────────────── */
+        .top {
+            flex: none;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 12px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 5;
+        }
+        .top-row { display: flex; align-items: flex-start; gap: 8px; }
+        .title-wrap { flex: 1; min-width: 0; }
+        .eyebrow {
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: .09em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 2px;
+        }
+        h1 {
+            margin: 0;
+            font-size: 15px;
+            line-height: 1.25;
+            font-weight: 800;
+            letter-spacing: -.01em;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sub {
+            margin-top: 2px;
+            font-size: 11px;
+            color: var(--text-2);
+            line-height: 1.4;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sub .dot { color: var(--muted); margin: 0 3px; }
+        .icon-btn {
+            flex: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-2);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background .15s, border-color .15s, color .15s;
+        }
+        .icon-btn:hover { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
+        .icon-btn:active { transform: scale(.97); }
+        .icon-btn.loading svg { animation: spin .8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .icon-btn svg { width: 15px; height: 15px; }
+
+        .chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            max-width: 100%;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1.5;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text-2);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .chip::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            border-radius: 999px;
+            background: currentColor;
+            flex: none;
+            opacity: .85;
+        }
+        .chip.no-dot::before { display: none; }
+        .chip.open { color: var(--c-emerald); background: var(--c-emerald-soft); border-color: transparent; }
+        .chip.resolved { color: var(--c-blue); background: var(--c-blue-soft); border-color: transparent; }
+        .chip.pending { color: var(--c-amber); background: var(--c-amber-soft); border-color: transparent; }
+        .chip.snoozed { color: var(--c-slate); background: var(--c-slate-soft); border-color: transparent; }
+        .chip.bot-active { color: var(--c-violet); background: var(--c-violet-soft); border-color: transparent; }
+        .chip.bot-warn { color: var(--c-amber); background: var(--c-amber-soft); border-color: transparent; }
+        .chip.bot-danger { color: var(--c-red); background: var(--c-red-soft); border-color: transparent; }
+        .chip.order { color: var(--c-indigo); background: var(--c-indigo-soft); border-color: transparent; }
+        .chip.claim { color: var(--c-pink); background: var(--c-pink-soft); border-color: transparent; }
+        .chip.label { color: var(--c-slate); background: var(--c-slate-soft); border-color: transparent; font-weight: 600; }
+        .chip.label.control { color: var(--c-orange); background: var(--c-orange-soft); }
+
+        .filters {
+            display: flex;
+            gap: 4px;
+            overflow-x: auto;
+            padding-bottom: 1px;
+            scrollbar-width: none;
+        }
+        .filters::-webkit-scrollbar { display: none; }
+        .filter-btn {
+            flex: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-2);
+            font-size: 10.5px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background .15s, border-color .15s, color .15s;
+            white-space: nowrap;
+        }
+        .filter-btn:hover { background: var(--surface-2); }
+        .filter-btn.active {
+            background: var(--text);
+            border-color: var(--text);
+            color: var(--surface);
+        }
+        .filter-count {
+            font-size: 9px;
+            font-weight: 800;
+            border-radius: 999px;
+            padding: 0 4px;
+            min-width: 14px;
+            text-align: center;
+            background: var(--surface-3);
+            color: var(--text-2);
+        }
+        .filter-btn.active .filter-count { background: rgba(255,255,255,.22); color: inherit; }
+        html.dark .filter-btn.active .filter-count { background: rgba(0,0,0,.28); }
+
+        /* ── Feed ───────────────────────────────────────────────── */
+        .feed-wrap {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 2px 12px 18px;
+            scroll-behavior: auto;
+        }
+        .feed { display: flex; flex-direction: column; }
+
+        .state-card {
+            margin: 14px 0;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px 16px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+        .state-icon {
+            width: 38px;
+            height: 38px;
+            margin: 0 auto 10px;
+            border-radius: 12px;
+            background: var(--c-violet-soft);
+            color: var(--c-violet);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .state-icon svg { width: 19px; height: 19px; }
+        .state-icon.danger { background: var(--c-red-soft); color: var(--c-red); }
+        .state-title { font-size: 12.5px; font-weight: 700; color: var(--text); margin: 0 0 4px; }
+        .state-text { font-size: 11.5px; line-height: 1.5; color: var(--muted); margin: 0; }
+        .state-btn {
+            margin-top: 10px;
+            border: 0;
+            background: var(--text);
+            color: var(--surface);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .skeleton { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+        .sk-row { display: flex; gap: 8px; }
+        .sk-dot { width: 22px; height: 22px; border-radius: 999px; background: var(--surface-3); flex: none; }
+        .sk-card { flex: 1; height: 54px; border-radius: 11px; background: var(--surface); border: 1px solid var(--border); position: relative; overflow: hidden; }
+        .sk-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,.38), transparent);
+            animation: shimmer 1.3s infinite;
+        }
+        html.dark .sk-card::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,.05), transparent); }
+        @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+        .load-older {
+            align-self: center;
+            margin: 10px 0 2px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-2);
+            border-radius: 999px;
+            padding: 4px 11px;
+            font-size: 10.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: var(--shadow);
+        }
+        .load-older:hover { background: var(--surface-2); }
+        .load-older:disabled { opacity: .6; cursor: default; }
+
+        .day-sep {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 13px 0 9px;
+            color: var(--muted);
+            font-size: 9.5px;
+            font-weight: 800;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+        }
+        .day-sep::before, .day-sep::after { content: ''; height: 1px; background: var(--border); flex: 1; }
+
+        .item-row { display: flex; gap: 8px; align-items: stretch; }
+        .item-rail { width: 22px; flex: none; display: flex; flex-direction: column; align-items: center; position: relative; }
+        .rail-icon {
+            width: 22px;
+            height: 22px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 800;
+            z-index: 1;
+            border: 1px solid transparent;
+            flex: none;
+            margin-top: 7px;
+        }
+        .rail-icon svg { width: 12px; height: 12px; }
+        .rail-line {
+            width: 1.5px;
+            flex: 1;
+            background: var(--rail);
+            margin-top: 2px;
+            margin-bottom: -2px;
+            min-height: 8px;
+        }
+        .item-row:last-child .rail-line { display: none; }
+        .item-body { flex: 1; min-width: 0; padding-bottom: 9px; }
+        .item-row:last-child .item-body { padding-bottom: 0; }
+
+        /* Category colors */
+        .c-violet .rail-icon { background: var(--c-violet-soft); color: var(--c-violet); }
+        .c-indigo .rail-icon { background: var(--c-indigo-soft); color: var(--c-indigo); }
+        .c-blue .rail-icon { background: var(--c-blue-soft); color: var(--c-blue); }
+        .c-emerald .rail-icon { background: var(--c-emerald-soft); color: var(--c-emerald); }
+        .c-amber .rail-icon { background: var(--c-amber-soft); color: var(--c-amber); }
+        .c-orange .rail-icon { background: var(--c-orange-soft); color: var(--c-orange); }
+        .c-red .rail-icon { background: var(--c-red-soft); color: var(--c-red); }
+        .c-pink .rail-icon { background: var(--c-pink-soft); color: var(--c-pink); }
+        .c-slate .rail-icon { background: var(--c-slate-soft); color: var(--c-slate); }
+
+        .cat-pill {
+            display: inline-flex;
+            align-items: center;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            padding: 1px 6px;
+            border-radius: 999px;
+            line-height: 1.5;
+        }
+        .c-violet .cat-pill { color: var(--c-violet); background: var(--c-violet-soft); }
+        .c-indigo .cat-pill { color: var(--c-indigo); background: var(--c-indigo-soft); }
+        .c-blue .cat-pill { color: var(--c-blue); background: var(--c-blue-soft); }
+        .c-emerald .cat-pill { color: var(--c-emerald); background: var(--c-emerald-soft); }
+        .c-amber .cat-pill { color: var(--c-amber); background: var(--c-amber-soft); }
+        .c-orange .cat-pill { color: var(--c-orange); background: var(--c-orange-soft); }
+        .c-red .cat-pill { color: var(--c-red); background: var(--c-red-soft); }
+        .c-pink .cat-pill { color: var(--c-pink); background: var(--c-pink-soft); }
+        .c-slate .cat-pill { color: var(--c-slate); background: var(--c-slate-soft); }
+
+        /* ── Event card ─────────────────────────────────────────── */
+        .event-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 7px 10px 8px;
+            box-shadow: var(--shadow);
+        }
+        .event-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .event-time {
+            margin-left: auto;
+            font-size: 9.5px;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .event-summary {
+            margin-top: 4px;
+            font-size: 12px;
+            line-height: 1.45;
+            color: var(--text);
+            font-weight: 500;
+            overflow-wrap: anywhere;
+        }
+        .event-summary.muted { color: var(--text-2); }
+        .event-foot {
+            margin-top: 4px;
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            flex-wrap: wrap;
+            font-size: 9.5px;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+        .event-foot .sep { opacity: .55; }
+        .actor { font-weight: 600; color: var(--text-2); }
+        .source-tag {
+            font-size: 8.5px;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            border-radius: 4px;
+            padding: 0 4px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--muted);
+        }
+        .mini-code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 10px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: 0 5px;
+            color: var(--text-2);
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+
+        /* Variable diff */
+        .var-line { margin-top: 5px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+        .var-old {
+            font-size: 11px;
+            line-height: 1.45;
+            color: var(--muted);
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1px 6px;
+            text-decoration: line-through;
+            text-decoration-color: var(--c-red);
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+        .var-arrow { color: var(--muted); font-size: 11px; flex: none; }
+        .var-new {
+            font-size: 11px;
+            line-height: 1.45;
+            font-weight: 700;
+            color: var(--c-amber);
+            background: var(--c-amber-soft);
+            border-radius: 6px;
+            padding: 1px 7px;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+        .var-new.cleared { color: var(--muted); font-weight: 600; font-style: italic; background: var(--surface-2); }
+        .var-scope { font-size: 9px; color: var(--muted); font-weight: 600; }
+
+        details.details { margin-top: 5px; }
+        details.details > summary {
+            list-style: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 9.5px;
+            font-weight: 600;
+            color: var(--muted);
+            user-select: none;
+        }
+        details.details > summary::-webkit-details-marker { display: none; }
+        details.details > summary::before {
+            content: '▸';
+            font-size: 9px;
+            transition: transform .12s;
+        }
+        details.details[open] > summary::before { transform: rotate(90deg); }
+        details.details > summary:hover { color: var(--text-2); }
+        details.details pre {
+            margin: 4px 0 0;
+            padding: 6px 8px;
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 9.5px;
+            line-height: 1.45;
+            color: var(--text-2);
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            max-height: 190px;
+            overflow: auto;
+        }
+
+        /* ── Bot group card ─────────────────────────────────────── */
+        .group-card {
+            background: var(--surface);
+            border: 1px solid var(--ai-border);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        .group-head {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 10px;
+            background: linear-gradient(90deg, var(--c-violet-soft), transparent);
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+        .group-title { font-size: 10.5px; font-weight: 800; color: var(--c-violet); }
+        .group-head .event-time { margin-left: auto; }
+        .group-foot { padding: 0 10px 8px; }
+        .group-list { padding: 7px 10px 8px; display: flex; flex-direction: column; gap: 7px; }
+        .group-line { display: flex; gap: 7px; align-items: flex-start; }
+        .group-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            margin-top: 5px;
+            flex: none;
+            background: var(--c-slate);
+        }
+        .group-line.c-violet .group-dot { background: var(--c-violet); }
+        .group-line.c-indigo .group-dot { background: var(--c-indigo); }
+        .group-line.c-blue .group-dot { background: var(--c-blue); }
+        .group-line.c-emerald .group-dot { background: var(--c-emerald); }
+        .group-line.c-amber .group-dot { background: var(--c-amber); }
+        .group-line.c-orange .group-dot { background: var(--c-orange); }
+        .group-line.c-red .group-dot { background: var(--c-red); }
+        .group-line.c-pink .group-dot { background: var(--c-pink); }
+        .group-line.c-slate .group-dot { background: var(--c-slate); }
+        .group-line-body { flex: 1; min-width: 0; }
+        .group-line-summary { font-size: 11.5px; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
+        .group-line .cat-tag { font-size: 8.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+
+        /* ── Message cards ──────────────────────────────────────── */
+        .msg-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 8px 10px 8px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            transition: box-shadow .15s;
+        }
+        .msg-card:hover { box-shadow: var(--shadow-hover); }
+        .msg-card.role-buyer { background: var(--buyer-bg); }
+        .msg-card.role-ai { background: var(--ai-bg); border-color: var(--ai-border); }
+        .msg-card.role-agent { background: var(--agent-bg); border-color: var(--agent-border); }
+        .msg-card.role-internal_note { background: var(--note-bg); border-color: var(--note-border); border-style: dashed; }
+        .msg-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .msg-author { font-size: 11px; font-weight: 700; color: var(--text); }
+        .role-pill {
+            font-size: 8.5px;
+            font-weight: 800;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            border-radius: 999px;
+            padding: 1px 6px;
+            line-height: 1.5;
+        }
+        .role-buyer .role-pill { color: var(--c-slate); background: var(--c-slate-soft); }
+        .role-ai .role-pill { color: var(--c-violet); background: var(--c-violet-soft); }
+        .role-agent .role-pill { color: var(--c-blue); background: var(--c-blue-soft); }
+        .role-internal_note .role-pill { color: var(--c-amber); background: var(--c-amber-soft); }
+        .role-template .role-pill { color: var(--c-indigo); background: var(--c-indigo-soft); }
+        .msg-time {
+            margin-left: auto;
+            font-size: 9.5px;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .msg-status { font-size: 9px; font-weight: 700; color: var(--muted); }
+        .msg-status.read { color: var(--c-blue); }
+        .msg-status.delivered { color: var(--c-emerald); }
+        .msg-status.failed { color: var(--c-red); }
+        .msg-content {
+            margin-top: 5px;
+            font-size: 12px;
+            line-height: 1.55;
+            color: var(--text);
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        .msg-content.clamped { max-height: 132px; overflow: hidden; }
+        .msg-more-btn {
+            margin-top: 4px;
+            border: 0;
+            background: transparent;
+            padding: 0;
+            color: var(--c-violet);
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .msg-more-btn:hover { text-decoration: underline; }
+        .msg-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+        .meta-pill {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 4px;
+            font-size: 9.5px;
+            line-height: 1.5;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1px 6px;
+            color: var(--text-2);
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+        .meta-pill b { color: var(--muted); font-weight: 700; font-size: 8.5px; text-transform: uppercase; letter-spacing: .03em; }
+        .attach-chip { font-size: 9.5px; color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; display: inline-flex; gap: 4px; align-items: center; }
+        .attach-chip svg { width: 10px; height: 10px; }
+
+        .foot-note {
+            margin: 12px 0 0;
+            text-align: center;
+            font-size: 9.5px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <header class="top">
+        <div class="top-row">
+            <div class="title-wrap">
+                <div class="eyebrow">Registro de actividad</div>
+                <h1 id="conv-title">Conversación</h1>
+                <div class="sub" id="conv-sub">Esperando contexto de la conversación…</div>
+            </div>
+            <button class="icon-btn" id="refresh-btn" title="Actualizar" aria-label="Actualizar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            </button>
+        </div>
+        <div class="chips" id="meta-chips"></div>
+        <div class="filters" id="filters"></div>
+    </header>
+
+    <main class="feed-wrap" id="feed-wrap">
+        <div class="feed" id="feed">
+            <div class="skeleton">
+                <div class="sk-row"><div class="sk-dot"></div><div class="sk-card"></div></div>
+                <div class="sk-row"><div class="sk-dot"></div><div class="sk-card"></div></div>
+                <div class="sk-row"><div class="sk-dot"></div><div class="sk-card"></div></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        var CSRF = document.querySelector('meta[name="csrf-token"]').content;
+        var accountId = '<%= params[:account_id].to_s %>';
+        var rawConversationParam = '<%= params[:conversation_id].to_s %>';
+        var conversationId = /^\d+$/.test(rawConversationParam) ? rawConversationParam : null;
+        if (!/^\d+$/.test(accountId)) accountId = '';
+
+        // Tema inicial y sincronización con Chatwoot por appContext.
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        // Forzar consistencia de tema al recibir appContext (Chatwoot lo envía en data.theme).
+        var currentTheme = null;
+
+        var state = {
+            items: [],
+            hasMore: false,
+            oldestCursor: null,
+            conversation: null,
+            filter: 'all',
+            loading: false,
+            loadingOlder: false,
+            initialized: false,
+            requestSeq: 0,
+            openDetails: {},
+            expandedMessages: {},
+            stickToBottom: true
+        };
+
+        var FILTERS = [
+            { id: 'all', label: 'Todo' },
+            { id: 'bot', label: 'Bot / IA' },
+            { id: 'variables', label: 'Variables' },
+            { id: 'messages', label: 'Mensajes' },
+            { id: 'status', label: 'Estados y etiquetas' },
+            { id: 'claim', label: 'Reclamo' }
+        ];
+
+        var CATEGORY_META = {
+            session:    { label: 'Sesión',      color: 'emerald', icon: '<path d="M5 12h14M13 6l6 6-6 6"/>' },
+            message:    { label: 'Mensaje',     color: 'slate',   icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' },
+            bot:        { label: 'Bot',         color: 'violet',  icon: '<path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/>' },
+            decision:   { label: 'Decisión IA', color: 'indigo',  icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>' },
+            variable:   { label: 'Variable',    color: 'amber',   icon: '<path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1"/><path d="M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/>' },
+            assignment: { label: 'Asignación',  color: 'indigo',  icon: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' },
+            label:      { label: 'Etiqueta',    color: 'slate',   icon: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/>' },
+            status:     { label: 'Estado',      color: 'blue',    icon: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>' },
+            handoff:    { label: 'Derivación',  color: 'orange',  icon: '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>' },
+            claim:      { label: 'Reclamo',     color: 'pink',    icon: '<path d="M10.3 3.2L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.2a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>' },
+            system:     { label: 'Sistema',     color: 'slate',   icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .7.4 1.33 1.02 1.62.16.08.33.13.5.15H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>' },
+            error:      { label: 'Error',       color: 'red',     icon: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>' }
+        };
+
+        var ROLE_META = {
+            buyer:         { label: 'Comprador',     color: 'slate',  icon: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' },
+            ai:            { label: 'IA',            color: 'violet', icon: '<path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/>' },
+            agent:         { label: 'Agente',        color: 'blue',   icon: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' },
+            internal_note: { label: 'Nota interna',  color: 'amber',  icon: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>' },
+            template:      { label: 'Plantilla',     color: 'indigo', icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/>' }
+        };
+
+        var SOURCE_LABELS = {
+            chatwoot: 'Chatwoot',
+            reply_ai: 'Reply-AI',
+            n8n: 'n8n',
+            bridge: 'Bridge',
+            agent: 'Agente',
+            system: 'Sistema'
+        };
+
+        var BOT_STATE_LABELS = { activa: 'Bot activo', cerrada: 'Bot cerrado', needs_human: 'Derivada a humano', bloqueada: 'Mensajería bloqueada' };
+        var HANDOFF_REASON_LABELS = {
+            cliente_solicita_humano: 'el cliente pidió humano',
+            enojado_2_turnos: 'cliente enojado',
+            loop_3_mensajes: 'loop detectado',
+            mencion_legal: 'mención legal',
+            fallback_logistica: 'logística',
+            fallback_soporte: 'soporte',
+            facturacion: 'facturación',
+            close_limit: 'límite de cierres'
+        };
+        var SOURCE_STATUS_LABELS = { open: 'Abierta', resolved: 'Resuelta', pending: 'Pendiente', snoozed: 'Pospuesta' };
+        var ORDER_STATUS_LABELS = { paid: 'Pagada', cancelled: 'Cancelada', payment_required: 'Pago pendiente', payment_in_process: 'Pago en proceso', shipped: 'Enviada', delivered: 'Entregada', confirmed: 'Confirmada' };
+        var CONTROL_LABELS = ['atencion-humana', 'atencion-prioritaria', 'bot-procesando', 'mensajeria-bloqueada', 'reclamo-abierto', 'reclamo-mediacion', 'reclamo-cerrado', 'reclamo-pendiente-accion', 'reclamo-derivado'];
+        var VARIABLE_KEY_LABELS = {
+            pack_id: 'pack id', ml_order_id: 'orden ML', order_id: 'id de orden', orders_ids: 'ids de órdenes',
+            ml_item_id: 'producto ML', ml_question_id: 'pregunta ML', ml_buyer_id: 'comprador ML',
+            user_id: 'id del comprador', buyer_id: 'id del comprador', buyer_first_name: 'nombre del comprador',
+            buyer_last_name: 'apellido del comprador', buyer_nickname: 'nickname del comprador', type: 'tipo de conversación',
+            order_status: 'estado de la orden', order_currency: 'moneda de la orden', currency_id: 'moneda',
+            shipping_mode: 'modalidad de envío', shipping_status: 'estado del envío', shipping_id: 'id de envío',
+            site_id: 'sitio de Mercado Libre', items: 'productos', products: 'productos', meli_products: 'productos de Mercado Libre',
+            estado_conversacion: 'estado del bot', handoff_reason: 'motivo de derivación', last_sentiment: 'último sentimiento',
+            consecutive_enojado: 'enojado consecutivo', repeat_count: 'mensajes repetidos', close_response_count: 'respuestas de cierre',
+            blocked_substatus: 'bloqueo de mensajería', item_title: 'título del producto', total_amount: 'monto total',
+            quantity: 'cantidad', message_sent: 'mensaje inicial enviado',
+            intent: 'intención', question_id: 'id de pregunta', shipping_type: 'tipo de envío',
+            resolved_greeting: 'saludo de la IA', resolved_shipping: 'mensaje de envío de la IA',
+            eta_status: 'estado de la fecha estimada', logistics_handoff_required: 'derivación logística requerida',
+            logistics_handoff_reason: 'motivo de derivación logística', buyer_name: 'nombre del comprador'
+        };
+
+        function esc(value) {
+            return String(value === null || value === undefined ? '' : value)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function svg(path) {
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg>';
+        }
+        function api(url, opts) {
+            if (accountId && url.indexOf('/dashboard/') === 0) {
+                var u = new URL(url, window.location.origin);
+                u.searchParams.set('account_id', accountId);
+                url = u.pathname + u.search;
+            }
+            var headers = Object.assign({ 'X-CSRF-Token': CSRF }, (opts && opts.headers) || {});
+            return fetch(url, Object.assign({ headers: headers }, opts || {})).then(function (response) {
+                return response.json().catch(function () { return {}; }).then(function (data) {
+                    if (!response.ok) {
+                        var err = new Error((data && data.error) || ('Error ' + response.status));
+                        err.data = data;
+                        throw err;
+                    }
+                    return data;
+                });
+            });
+        }
+        function parseTs(ts) { var d = new Date(ts); return isNaN(d.getTime()) ? null : d; }
+        function timeLabel(ts, withSeconds) {
+            var d = parseTs(ts);
+            if (!d) return '';
+            return d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: withSeconds ? '2-digit' : undefined, hour12: false });
+        }
+        function dayKey(ts) { var d = parseTs(ts); return d ? d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate() : 'nd'; }
+        function dayLabel(ts) {
+            var d = parseTs(ts);
+            if (!d) return 'Sin fecha';
+            var now = new Date();
+            var yesterday = new Date(); yesterday.setDate(now.getDate() - 1);
+            var base = d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+            base = base.charAt(0).toUpperCase() + base.slice(1);
+            if (d.toDateString() === now.toDateString()) return 'Hoy · ' + base;
+            if (d.toDateString() === yesterday.toDateString()) return 'Ayer · ' + base;
+            if (d.getFullYear() !== now.getFullYear()) return base + ' de ' + d.getFullYear();
+            return base;
+        }
+        function formatValue(value) {
+            if (value === null || value === undefined || value === '') return 'vacío';
+            if (typeof value === 'string') return '“' + value + '”';
+            if (typeof value === 'boolean' || typeof value === 'number') return String(value);
+            try { return JSON.stringify(value); } catch (e) { return String(value); }
+        }
+        function isEmptyValue(value) {
+            if (value === null || value === undefined || value === '') return true;
+            if (Array.isArray(value) && value.length === 0) return true;
+            if (typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 0) return true;
+            return false;
+        }
+        function shortText(value, max) {
+            var text = String(value === null || value === undefined ? '' : value);
+            var limit = max || 120;
+            return text.length > limit ? text.slice(0, limit - 1) + '…' : text;
+        }
+        function variableName(event) {
+            var payload = event.payload || {};
+            if (payload.label) return payload.label;
+            var key = payload.key || payload.field || '';
+            return VARIABLE_KEY_LABELS[key] || String(key).replace(/_/g, ' ');
+        }
+        function categoryMeta(category) { return CATEGORY_META[category] || CATEGORY_META.system; }
+        function roleMeta(role) { return ROLE_META[role] || ROLE_META.agent; }
+
+        function matchesFilter(item, filter) {
+            if (filter === 'all') return true;
+            if (filter === 'messages') return item.type === 'message';
+            if (filter === 'variables') return item.type === 'event' && item.category === 'variable';
+            if (filter === 'claim') return item.type === 'claim_event' || (item.type === 'event' && item.category === 'claim');
+            if (filter === 'bot') {
+                return (item.type === 'event' && ['bot', 'decision', 'handoff'].indexOf(item.category) !== -1) ||
+                    (item.type === 'message' && item.role === 'ai');
+            }
+            if (filter === 'status') {
+                return item.type === 'event' && ['status', 'label', 'assignment', 'session'].indexOf(item.category) !== -1;
+            }
+            return true;
+        }
+
+        function prettyPayload(payload) {
+            if (!payload || typeof payload !== 'object' || Object.keys(payload).length === 0) return '';
+            try { return JSON.stringify(payload, null, 2); } catch (e) { return String(payload); }
+        }
+        function renderDetails(key, payload, label) {
+            var pretty = prettyPayload(payload);
+            if (!pretty) return '';
+            var open = state.openDetails[key] ? ' open' : '';
+            return '<details class="details" data-key="' + esc(key) + '"' + open + '><summary>' + esc(label || 'Ver detalles') + '</summary><pre>' + esc(pretty) + '</pre></details>';
+        }
+
+        function renderVariableDiff(event) {
+            var payload = event.payload || {};
+            var key = payload.key || payload.field;
+            if (!key) return '';
+            var name = variableName(event);
+            var hasFrom = Object.prototype.hasOwnProperty.call(payload, 'from');
+            var hasTo = Object.prototype.hasOwnProperty.call(payload, 'to');
+            if (!hasFrom && !hasTo) return '';
+            var fromVal = payload.from;
+            var toVal = payload.to;
+            var cleared = isEmptyValue(toVal) && !isEmptyValue(fromVal);
+            var scope = payload.attribute === 'additional_attributes' ? 'atributos adicionales' :
+                payload.attribute === 'custom_attributes' ? 'atributos personalizados' :
+                    payload.context ? 'contexto IA' : payload.order_db_id ? 'pedido' : '';
+            var html = '<div class="var-line">';
+            if (!isEmptyValue(fromVal)) {
+                html += '<span class="var-old" title="' + esc(formatValue(fromVal)) + '">' + esc(shortText(formatValue(fromVal), 90)) + '</span>';
+                html += '<span class="var-arrow">→</span>';
+            }
+            if (isEmptyValue(toVal)) {
+                html += '<span class="var-new cleared">limpiada</span>';
+            } else {
+                html += '<span class="var-new" title="' + esc(formatValue(toVal)) + '">' + esc(shortText(formatValue(toVal), 130)) + '</span>';
+            }
+            html += '</div>';
+            var title = '<div class="event-summary">Variable “<b>' + esc(name) + '</b>”' +
+                (cleared ? ' se limpió' : ' se actualizó') +
+                (scope ? ' <span class="var-scope">· ' + esc(scope) + '</span>' : '') + '</div>';
+            return title + html;
+        }
+
+        function renderEventContent(event, compact) {
+            var meta = categoryMeta(event.category);
+            if (event.category === 'variable' && (event.payload || {}).key !== undefined) {
+                var diff = renderVariableDiff(event);
+                if (diff && event.payload && (event.payload.from !== undefined || event.payload.to !== undefined)) {
+                    return diff + renderDetails(event.key, event.payload, compact ? 'Detalles' : 'Ver detalles técnicos');
+                }
+            }
+            var summary = esc(event.summary || '');
+            var html = '<div class="event-summary">' + summary + '</div>';
+            if (event.category === 'label' && event.payload && event.payload.label && String(event.summary || '').indexOf(event.payload.label) === -1) {
+                html += '<div class="var-line"><span class="mini-code">' + esc(event.payload.label) + '</span></div>';
+            }
+            html += renderDetails(event.key, event.payload, compact ? 'Detalles' : 'Ver detalles técnicos');
+            return html;
+        }
+
+        function renderEventRow(item) {
+            var meta = categoryMeta(item.category);
+            var source = SOURCE_LABELS[item.source] || item.source;
+            var actor = item.actor_name ? '<span class="actor">' + esc(item.actor_name) + '</span>' + (source ? '<span class="sep">·</span>' : '') : '';
+            var foot = '<div class="event-foot">' + actor + (source ? '<span class="source-tag">' + esc(source) + '</span>' : '') + '</div>';
+            return '<div class="item-row c-' + meta.color + '">' +
+                '<div class="item-rail"><div class="rail-icon">' + svg(meta.icon) + '</div><div class="rail-line"></div></div>' +
+                '<div class="item-body"><div class="event-card">' +
+                '<div class="event-head"><span class="cat-pill">' + esc(meta.label) + '</span><span class="event-time">' + esc(timeLabel(item.ts, true)) + '</span></div>' +
+                renderEventContent(item, false) + foot +
+                '</div></div></div>';
+        }
+
+        function renderGroupCard(block) {
+            var first = block.items[0];
+            var items = block.items;
+            var meta = categoryMeta(first.category || 'bot');
+            var source = SOURCE_LABELS[first.source] || first.source;
+            var lines = items.map(function (ev) {
+                var m = categoryMeta(ev.category);
+                var catTag = m.label ? '<span class="cat-tag">' + esc(m.label) + '</span> ' : '';
+                return '<div class="group-line c-' + m.color + '">' +
+                    '<div class="group-dot"></div>' +
+                    '<div class="group-line-body">' +
+                    (ev.category === 'variable' ? renderEventContent(ev, true) : '<div class="group-line-summary">' + catTag + esc(ev.summary || '') + renderDetails(ev.key, ev.payload, 'Detalles') + '</div>') +
+                    '</div></div>';
+            }).join('');
+            var actorHtml = first.actor_name ? '<span class="actor">' + esc(first.actor_name) + '</span>' + (source ? '<span class="sep">·</span>' : '') : '';
+            return '<div class="item-row c-' + meta.color + '">' +
+                '<div class="item-rail"><div class="rail-icon">' + svg(meta.icon) + '</div><div class="rail-line"></div></div>' +
+                '<div class="item-body"><div class="group-card">' +
+                '<div class="group-head">' +
+                '<span class="group-title">Acciones del bot</span>' +
+                '<span class="event-time">' + esc(timeLabel(first.ts, true)) + '</span>' +
+                '</div>' +
+                '<div class="group-list">' + lines + '</div>' +
+                '<div class="event-foot group-foot">' + actorHtml + (source ? '<span class="source-tag">' + esc(source) + '</span>' : '') + '</div>' +
+                '</div></div></div>';
+        }
+
+        function renderMessageRow(item) {
+            var meta = roleMeta(item.role);
+            var roleLabel = meta.label;
+            var status = item.status ? '<span class="msg-status ' + esc(item.status) + '">' + (item.status === 'read' ? '✓✓ leído' : item.status === 'delivered' ? '✓✓ entregado' : item.status === 'failed' ? '✕ falló' : '✓ enviado') + '</span>' : '';
+            var contentKey = item.key;
+            var expanded = !!state.expandedMessages[contentKey];
+            var isLong = ((item.content || '').length > 280) || (((item.content || '').indexOf('\n') !== -1) && (item.content || '').length > 160);
+            var contentClass = 'msg-content' + (isLong && !expanded ? ' clamped' : '');
+            var moreBtn = isLong ? '<button class="msg-more-btn" data-action="toggle-msg" data-key="' + esc(contentKey) + '">' + (expanded ? 'Ver menos' : 'Ver mensaje completo') + '</button>' : '';
+            var metaHtml = '';
+            if (item.metadata && item.metadata.length) {
+                metaHtml += item.metadata.map(function (pair) {
+                    return '<span class="meta-pill"><b>' + esc(pair.label) + '</b>' + esc(pair.value) + '</span>';
+                }).join('');
+            }
+            if (item.attachments_count) {
+                metaHtml += '<span class="attach-chip">' + svg('<path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66L9.64 17.2a2 2 0 0 1-2.83-2.83l8.49-8.48"/>') + item.attachments_count + ' adjunto' + (item.attachments_count === 1 ? '' : 's') + '</span>';
+            }
+            var raw = item.raw_metadata && Object.keys(item.raw_metadata).length ? renderDetails(contentKey, item.raw_metadata, 'Ver metadata') : '';
+            return '<div class="item-row c-' + meta.color + '">' +
+                '<div class="item-rail"><div class="rail-icon">' + svg(meta.icon) + '</div><div class="rail-line"></div></div>' +
+                '<div class="item-body"><div class="msg-card role-' + esc(item.role) + '">' +
+                '<div class="msg-head">' +
+                '<span class="msg-author">' + esc(item.author_name || roleLabel) + '</span>' +
+                '<span class="role-pill">' + esc(roleLabel) + '</span>' +
+                '<span class="msg-time">' + status + esc(timeLabel(item.ts, true)) + '</span>' +
+                '</div>' +
+                '<div class="' + contentClass + '">' + esc(item.content || '') + '</div>' + moreBtn +
+                (metaHtml ? '<div class="msg-meta">' + metaHtml + '</div>' : '') + raw +
+                '</div></div></div>';
+        }
+
+        function renderClaimRow(item) {
+            var meta = categoryMeta('claim');
+            return '<div class="item-row c-' + meta.color + '">' +
+                '<div class="item-rail"><div class="rail-icon">' + svg(meta.icon) + '</div><div class="rail-line"></div></div>' +
+                '<div class="item-body"><div class="event-card">' +
+                '<div class="event-head"><span class="cat-pill">' + esc(meta.label) + '</span><span class="event-time">' + esc(timeLabel(item.ts, true)) + '</span></div>' +
+                '<div class="event-summary">' + esc(item.summary || '') + '</div>' +
+                renderDetails(item.key, item.payload, 'Ver detalles técnicos') +
+                '</div></div></div>';
+        }
+
+        function renderBlocks(items) {
+            var groups = {};
+            var blocks = [];
+            items.forEach(function (item) {
+                if (item.type === 'event' && item.group_key && item.kind !== 'variables_snapshot') {
+                    if (groups[item.group_key]) {
+                        groups[item.group_key].items.push(item);
+                        return;
+                    }
+                    var block = { type: 'group', key: item.group_key, ts: item.ts, items: [item] };
+                    groups[item.group_key] = block;
+                    blocks.push(block);
+                } else {
+                    blocks.push({ type: 'single', key: item.key, ts: item.ts, item: item });
+                }
+            });
+            return blocks;
+        }
+
+        function renderHeader() {
+            var conv = state.conversation;
+            var titleEl = document.getElementById('conv-title');
+            var subEl = document.getElementById('conv-sub');
+            var chipsEl = document.getElementById('meta-chips');
+            if (!conv) {
+                titleEl.textContent = conversationId ? 'Conversación #' + conversationId : 'Conversación';
+                subEl.textContent = 'Esperando contexto de la conversación…';
+                chipsEl.innerHTML = '';
+                return;
+            }
+            titleEl.textContent = 'Conversación #' + conv.id;
+            var parts = [];
+            if (conv.contact && conv.contact.name) parts.push(conv.contact.name);
+            if (conv.inbox) parts.push(conv.inbox);
+            if (conv.assignee_name) parts.push('Asignada a ' + conv.assignee_name);
+            if (conv.team_name) parts.push('Equipo ' + conv.team_name);
+            subEl.textContent = parts.join(' · ') || 'Sin datos de contacto';
+
+            var chips = [];
+            var statusKey = conv.status || '';
+            chips.push('<span class="chip ' + esc(statusKey) + '">' + esc(SOURCE_STATUS_LABELS[statusKey] || conv.status_label || statusKey) + '</span>');
+            if (conv.order) {
+                var order = conv.order;
+                var botState = order.estado_conversacion || '';
+                var botClass = botState === 'needs_human' ? 'bot-warn' : botState === 'bloqueada' ? 'bot-danger' : botState === 'activa' ? 'bot-active' : '';
+                if (botState) {
+                    var botLabel = BOT_STATE_LABELS[botState] || botState;
+                    var reason = order.handoff_reason ? ' · ' + (HANDOFF_REASON_LABELS[order.handoff_reason] || String(order.handoff_reason).replace(/_/g, ' ')) : '';
+                    chips.push('<span class="chip ' + botClass + '">' + esc(botLabel) + esc(reason) + '</span>');
+                }
+                var orderBits = [];
+                if (order.id) orderBits.push('Venta #' + order.id);
+                if (order.order_status) orderBits.push(ORDER_STATUS_LABELS[order.order_status] || order.order_status);
+                if (order.shipping_mode) orderBits.push('Envío ' + order.shipping_mode);
+                if (orderBits.length) chips.push('<span class="chip order">' + esc(orderBits.join(' · ')) + '</span>');
+            }
+            if (conv.claim) {
+                var claimBits = ['Reclamo #' + conv.claim.id];
+                if (conv.claim.status) claimBits.push(conv.claim.status === 'opened' ? 'abierto' : conv.claim.status);
+                if (conv.claim.stage) claimBits.push(conv.claim.stage === 'dispute' ? 'mediación' : conv.claim.stage);
+                chips.push('<span class="chip claim">' + esc(claimBits.join(' · ')) + '</span>');
+            }
+            (conv.labels || []).forEach(function (label) {
+                var control = CONTROL_LABELS.indexOf(label) !== -1;
+                chips.push('<span class="chip label' + (control ? ' control' : '') + '">' + esc(label) + '</span>');
+            });
+            chipsEl.innerHTML = chips.join('');
+        }
+
+        function renderFilters() {
+            var el = document.getElementById('filters');
+            var counts = {};
+            FILTERS.forEach(function (filter) {
+                counts[filter.id] = state.items.filter(function (item) { return matchesFilter(item, filter.id); }).length;
+            });
+            el.innerHTML = FILTERS.map(function (filter) {
+                return '<button class="filter-btn' + (state.filter === filter.id ? ' active' : '') + '" data-filter="' + esc(filter.id) + '">' +
+                    esc(filter.label) + '<span class="filter-count">' + counts[filter.id] + '</span></button>';
+            }).join('');
+        }
+
+        function skeletonHtml() {
+            return '<div class="skeleton">' +
+                '<div class="sk-row"><div class="sk-dot"></div><div class="sk-card"></div></div>' +
+                '<div class="sk-row"><div class="sk-dot"></div><div class="sk-card"></div></div>' +
+                '<div class="sk-row"><div class="sk-dot"></div><div class="sk-card"></div></div>' +
+                '</div>';
+        }
+        function emptyHtml() {
+            var filtered = state.filter !== 'all';
+            return '<div class="state-card">' +
+                '<div class="state-icon">' + svg('<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/>') + '</div>' +
+                '<p class="state-title">' + (filtered ? 'Sin resultados para este filtro' : 'Sin actividad registrada') + '</p>' +
+                '<p class="state-text">' + (filtered
+                    ? 'Probá cambiando el filtro para ver el resto de los eventos y mensajes de la conversación.'
+                    : 'Los cambios de estado, etiquetas, mensajes y acciones de la IA van a aparecer acá a medida que ocurran.') + '</p>' +
+                '</div>';
+        }
+        function waitingHtml() {
+            return '<div class="state-card">' +
+                '<div class="state-icon">' + svg('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>') + '</div>' +
+                '<p class="state-title">Esperando contexto de la conversación</p>' +
+                '<p class="state-text">La Dashboard App recibe los datos de la conversación desde Chatwoot. Si esto persiste, recargá la conversación.</p>' +
+                '</div>';
+        }
+        function errorHtml(message) {
+            return '<div class="state-card">' +
+                '<div class="state-icon danger">' + svg('<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>') + '</div>' +
+                '<p class="state-title">No se pudo cargar el registro</p>' +
+                '<p class="state-text">' + esc(message || 'Intentá nuevamente en unos segundos.') + '</p>' +
+                '<button class="state-btn" id="retry-btn">Reintentar</button>' +
+                '</div>';
+        }
+
+        function renderFeed() {
+            var feed = document.getElementById('feed');
+            if (!conversationId) {
+                feed.innerHTML = waitingHtml();
+                return;
+            }
+            if (!state.initialized && state.loading) {
+                feed.innerHTML = skeletonHtml();
+                return;
+            }
+            var items = state.items.filter(function (item) { return matchesFilter(item, state.filter); });
+            if (!items.length) {
+                feed.innerHTML = state.loadError ? errorHtml(state.loadError) : emptyHtml();
+                return;
+            }
+            var html = '';
+            if (state.hasMore) {
+                html += '<button class="load-older" id="load-older-btn"' + (state.loadingOlder ? ' disabled' : '') + '>' +
+                    svg('<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>') + (state.loadingOlder ? 'Cargando…' : 'Cargar actividad anterior') + '</button>';
+            }
+            var blocks = renderBlocks(items);
+            var lastDay = null;
+            blocks.forEach(function (block) {
+                var key = dayKey(block.ts);
+                if (key !== lastDay) {
+                    html += '<div class="day-sep">' + esc(dayLabel(block.ts)) + '</div>';
+                    lastDay = key;
+                }
+                if (block.type === 'group') {
+                    html += block.items.length > 1 ? renderGroupCard(block) : renderEventRow(block.items[0]);
+                } else if (block.type === 'single') {
+                    var item = block.item;
+                    if (item.type === 'message') html += renderMessageRow(item);
+                    else if (item.type === 'claim_event') html += renderClaimRow(item);
+                    else html += renderEventRow(item);
+                }
+            });
+            html += '<p class="foot-note">Actualización automática cada 10 segundos · ' + state.items.length + ' elementos cargados</p>';
+            feed.innerHTML = html;
+        }
+
+        function renderAll() {
+            renderHeader();
+            renderFilters();
+            renderFeed();
+        }
+
+        function setTheme(theme) {
+            if (!theme) return;
+            currentTheme = theme;
+            document.documentElement.classList.toggle('dark', theme === 'dark');
+        }
+
+        function mergeItems(newItems, reset) {
+            if (reset) {
+                state.items = newItems.slice();
+            } else {
+                var existing = {};
+                state.items.forEach(function (item) { existing[item.key] = item; });
+                newItems.forEach(function (item) { existing[item.key] = item; });
+                state.items = Object.keys(existing).map(function (key) { return existing[key]; });
+            }
+            state.items.sort(function (a, b) {
+                if (a.ts < b.ts) return -1;
+                if (a.ts > b.ts) return 1;
+                return String(a.key).localeCompare(String(b.key));
+            });
+        }
+
+        function loadLog(options) {
+            var opts = options || {};
+            if (!conversationId) { renderFeed(); return Promise.resolve(); }
+            if (state.loading || state.loadingOlder) return Promise.resolve();
+            state.loading = true;
+            var seq = ++state.requestSeq;
+            var feedWrap = document.getElementById('feed-wrap');
+            var wasNearBottom = (feedWrap.scrollHeight - feedWrap.scrollTop - feedWrap.clientHeight) < 80;
+            if (opts.manual) {
+                var btn = document.getElementById('refresh-btn');
+                if (btn) btn.classList.add('loading');
+            }
+            if (opts.reset) {
+                state.initialized = false;
+                state.items = [];
+                state.hasMore = false;
+                state.oldestCursor = null;
+            }
+            if (!state.initialized) renderFeed();
+
+            var url = '/dashboard/conversation-log/panel-data?conversation_id=' + encodeURIComponent(conversationId);
+            if (opts.before) url += '&before=' + encodeURIComponent(opts.before);
+
+            return api(url).then(function (data) {
+                if (seq !== state.requestSeq) return;
+                state.loadError = null;
+                state.conversation = data.conversation || state.conversation;
+                if (opts.before) {
+                    var existing = {};
+                    state.items.forEach(function (item) { existing[item.key] = item; });
+                    (data.items || []).forEach(function (item) { existing[item.key] = item; });
+                    state.items = Object.keys(existing).map(function (key) { return existing[key]; });
+                    state.items.sort(function (a, b) {
+                        if (a.ts < b.ts) return -1;
+                        if (a.ts > b.ts) return 1;
+                        return String(a.key).localeCompare(String(b.key));
+                    });
+                    if (data.has_more !== undefined) state.hasMore = !!data.has_more;
+                    if (data.oldest_cursor) state.oldestCursor = data.oldest_cursor;
+                } else {
+                    mergeItems(data.items || [], !!opts.reset);
+                    state.hasMore = !!data.has_more;
+                    state.oldestCursor = data.oldest_cursor || state.oldestCursor;
+                }
+                state.initialized = true;
+                try {
+                    renderAll();
+                } catch (renderError) {
+                    console.error('panel render error', renderError);
+                    var feedEl = document.getElementById('feed');
+                    if (feedEl) feedEl.innerHTML = errorHtml('No se pudo dibujar el registro: ' + renderError.message);
+                }
+                if (opts.loadOlder) {
+                    // Conservar la posición visual al prependear actividad anterior.
+                    var addedHeight = feedWrap.scrollHeight - (opts.prevScrollHeight || 0);
+                    feedWrap.scrollTop = (opts.prevScrollTop || 0) + Math.max(addedHeight, 0);
+                } else if (wasNearBottom || opts.reset) {
+                    feedWrap.scrollTop = feedWrap.scrollHeight;
+                }
+            }).catch(function (error) {
+                if (seq !== state.requestSeq) return;
+                if (!state.items.length) {
+                    state.initialized = true;
+                    state.loadError = (error && error.message) || 'Error al cargar el registro.';
+                    renderFeed();
+                }
+            }).then(function () {
+                if (seq === state.requestSeq) state.loading = false;
+                if (opts.manual) {
+                    var btn = document.getElementById('refresh-btn');
+                    if (btn) btn.classList.remove('loading');
+                }
+            });
+        }
+
+        function loadOlder() {
+            if (!state.hasMore || state.loadingOlder || !state.oldestCursor) return;
+            var feedWrap = document.getElementById('feed-wrap');
+            state.loadingOlder = true;
+            renderFeed();
+            var prevScrollHeight = feedWrap.scrollHeight;
+            var prevScrollTop = feedWrap.scrollTop;
+            api('/dashboard/conversation-log/panel-data?conversation_id=' + encodeURIComponent(conversationId) + '&before=' + encodeURIComponent(state.oldestCursor))
+                .then(function (data) {
+                    var existing = {};
+                    state.items.forEach(function (item) { existing[item.key] = item; });
+                    (data.items || []).forEach(function (item) { existing[item.key] = item; });
+                    state.items = Object.keys(existing).map(function (key) { return existing[key]; });
+                    state.items.sort(function (a, b) {
+                        if (a.ts < b.ts) return -1;
+                        if (a.ts > b.ts) return 1;
+                        return String(a.key).localeCompare(String(b.key));
+                    });
+                    state.hasMore = !!data.has_more;
+                    if (data.oldest_cursor) state.oldestCursor = data.oldest_cursor;
+                })
+                .catch(function () {})
+                .then(function () {
+                    state.loadingOlder = false;
+                    renderAll();
+                    var addedHeight = feedWrap.scrollHeight - prevScrollHeight;
+                    feedWrap.scrollTop = prevScrollTop + Math.max(addedHeight, 0);
+                });
+        }
+
+        // ── Eventos DOM ──────────────────────────────────────────
+        document.addEventListener('click', function (event) {
+            var filterBtn = event.target.closest ? event.target.closest('[data-filter]') : null;
+            if (filterBtn) {
+                state.filter = filterBtn.getAttribute('data-filter');
+                renderFilters();
+                renderFeed();
+                var feedWrap = document.getElementById('feed-wrap');
+                feedWrap.scrollTop = 0;
+                return;
+            }
+            var moreBtn = event.target.closest ? event.target.closest('[data-action="toggle-msg"]') : null;
+            if (moreBtn) {
+                var key = moreBtn.getAttribute('data-key');
+                state.expandedMessages[key] = !state.expandedMessages[key];
+                renderFeed();
+                return;
+            }
+            if (event.target.id === 'load-older-btn') { loadOlder(); return; }
+            if (event.target.id === 'retry-btn') { loadLog({ reset: true }); return; }
+            if (event.target.closest && event.target.closest('#refresh-btn')) { loadLog({ manual: true }); return; }
+        });
+        document.getElementById('feed').addEventListener('toggle', function (event) {
+            var details = event.target;
+            if (!details || !details.matches || !details.matches('details.details')) return;
+            var key = details.getAttribute('data-key');
+            if (!key) return;
+            if (details.open) state.openDetails[key] = true; else delete state.openDetails[key];
+        }, true);
+
+        // ── Contexto de Chatwoot (Dashboard App) ─────────────────
+        function applyContext(payload) {
+            if (!payload || payload.event !== 'appContext' || !payload.data) return;
+            var data = payload.data;
+            if (data.theme) setTheme(data.theme);
+            var conv = data.conversation || {};
+            var newId = conv.id !== undefined && conv.id !== null ? String(conv.id) : null;
+            if (!newId || !/^\d+$/.test(newId)) return;
+            if (newId !== conversationId) {
+                state.requestSeq += 1;
+                state.loading = false;
+                state.loadingOlder = false;
+                conversationId = newId;
+                state.conversation = null;
+                state.filter = 'all';
+                state.openDetails = {};
+                state.expandedMessages = {};
+                state.stickToBottom = true;
+                loadLog({ reset: true });
+            } else if (!state.initialized && !state.loading) {
+                loadLog({ reset: true });
+            }
+        }
+        window.addEventListener('message', function (event) {
+            var raw = event.data;
+            var payload = raw;
+            if (typeof raw === 'string') {
+                try { payload = JSON.parse(raw); } catch (e) { return; }
+            }
+            applyContext(payload);
+        });
+
+        function requestContext() {
+            try { window.parent.postMessage('chatwoot-dashboard-app:fetch-info', '*'); } catch (e) {}
+        }
+        requestContext();
+        setTimeout(requestContext, 300);
+        setTimeout(requestContext, 1200);
+
+        if (!window.matchMedia) { /* navegador muy viejo */ }
+        else if (window.matchMedia('(prefers-color-scheme: dark)').matches) { document.documentElement.classList.add('dark'); }
+
+        // Carga inicial (cuando la URL ya trae un conversation_id real) y polling suave.
+        if (conversationId) loadLog({ reset: true });
+        else renderFeed();
+
+        setInterval(function () {
+            if (!conversationId || state.loading || state.loadingOlder || document.hidden) return;
+            var hasOpenDetails = document.querySelector('#feed details[open]');
+            if (hasOpenDetails) return;
+            loadLog({});
+        }, 10000);
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden && conversationId && state.initialized) loadLog({});
+        });
+        window.addEventListener('focus', function () {
+            if (conversationId && state.initialized && !document.hidden) loadLog({});
+        });
+    </script>
+</body>
+</html>

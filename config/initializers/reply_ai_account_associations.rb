@@ -14,5 +14,6 @@ Rails.application.config.to_prepare do
     has_many :reply_ai_simulation_sessions, dependent: :destroy, class_name: 'ReplyAiSimulationSession'
     has_many :reply_ai_standard_responses, dependent: :destroy, class_name: 'ReplyAiStandardResponse'
     has_many :meli_claims,           dependent: :destroy, class_name: 'MeliClaim'
+    has_many :reply_ai_conversation_events, dependent: :delete_all, class_name: 'ReplyAiConversationEvent'
   end
 end
