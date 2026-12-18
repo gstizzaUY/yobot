@@ -275,6 +275,11 @@ auth `set_account` por cookie y `account_id` obligatorio en URL/llamadas (multi-
   día con mensajes (bubbles/roles), eventos con resumen legible, diff visual old→new de variables,
   agrupación de acciones del bot por `group_key`, detalles JSON expandibles, paginación hacia
   atrás y polling 20 s. Dark mode vía `appContext.theme`/`prefers-color-scheme`.
+- **Metadata técnica (depuración)**: cada mensaje tiene "Ver metadata técnica" (IDs de Chatwoot/ML,
+  tipo, estado y `external_error`, remitente, timestamps, motivo del rol, `content_attributes`/
+  `additional_attributes` completos, adjuntos y eventos vinculados); cada evento muestra `payload` +
+  `registro` (id, `group_key`, `dedupe_key`, `occurred_at` vs registrado y demora). Detalle en
+  TECHNICAL §28.
 - **Registro/backfill**: `LandingController#setup_account_channels` (4ª app) + script idempotente
   `custom/register_conversation_log_app.rb` (runner). Local ya registrada en cuentas 50/63/78.
 - **n8n**: cambios en `n8n/reply_ai_postsale_main.json` y `n8n/reply_ai_questions_main.json`;

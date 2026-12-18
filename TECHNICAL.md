@@ -3258,6 +3258,20 @@ core de Chatwoot (todo en `custom/` + initializers `reply_ai_*`/`reply-ai_*` + w
   ETA, handoff), eventos con resumen en español y diff visual old→new para variables, grupos
   `group_key` estilo "Acciones del bot", `<details>` para payload/JSON, paginación "Cargar
   actividad anterior", polling 20 s (pausa si hay detalles abiertos o pestaña oculta).
+- **Metadata técnica para depuración** (cada ítem trae `debug`; la vista lo muestra en el
+  `<details>` del ítem):
+  - Mensajes ("Ver metadata técnica"): `message_id`, display/db id de la conversación,
+    `message_type`, `content_type`, `private`, `status` + `external_error`, `source_id`,
+    `ml_message_id`, `in_reply_to(_external_id)`, `role_reason` (por qué se clasificó con ese
+    rol), remitente (`type/id/name/email`), `created_at`/`updated_at`, `content_attributes`,
+    `additional_attributes` y `external_source_ids` completos (strings ≤500), adjuntos (id, tipo,
+    archivo, content_type, tamaño) y `related_events` (eventos cargados cuyo
+    `payload.chatwoot_message_id` apunta al mensaje; los calcula el cliente).
+  - Eventos ("Ver detalles técnicos"): `{ payload, registro }`, donde `registro` incluye
+    `event_id`, `category`, `kind`, `source`, `actor_type`, `group_key`, `dedupe_key`,
+    `occurred_at`, `recorded_at` y `recorded_delay_seconds` (sirve para ver eventos de n8n que
+    llegaron tarde o con `occurred_at` inconsistente).
+  - Reclamo: `claim_db_id`, estado/etapa, `timeline_index` y la entrada cruda del timeline.
 - Backend del panel: `ReplyAi::ConversationLogPanel` arma el JSON combinando eventos +
   `messages` (excluye `activity` nativo para no duplicar) + timeline de reclamos; resuelve
   venta/claim por display_id; auth `set_account` (cookie de sesión) y `account_id` en URL/calls

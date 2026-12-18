@@ -5,6 +5,7 @@ module ReplyAi
     DEFAULT_LIMIT = 250
     MAX_LIMIT = 400
     MESSAGE_CONTENT_LIMIT = 6000
+    DEBUG_STRING_LIMIT = 500
 
     def initialize(account:, conversation:, before: nil, limit: nil)
       @account = account
@@ -83,7 +84,7 @@ module ReplyAi
     end
 
     def fetch_messages
-      scope = @conversation.messages.where.not(message_type: :activity).includes(:sender, :attachments)
+      scope = @conversation.messages.where.not(message_type: :activity).includes(:sender, attachments: { file_attachment: :blob })
       scope = scope.where('created_at <= ?', before_time) if before_time
       scope.reorder(created_at: :desc, id: :desc).limit(@limit + 1).map { |message| serialize_message(message) }
     end
@@ -101,13 +102,25 @@ module ReplyAi
         actor_type: event.actor_type,
         group_key: event.group_key,
         summary: event.summary,
-        payload: event.payload || {}
+        payload: event.payload || {},
+        debug: {
+          event_id: event.id,
+          category: event.category,
+          kind: event.kind,
+          source: event.source,
+          actor_type: event.actor_type,
+          group_key: event.group_key,
+          dedupe_key: event.dedupe_key,
+          occurred_at: iso(event.occurred_at),
+          recorded_at: iso(event.created_at),
+          recorded_delay_seconds: (event.created_at - event.occurred_at).round(3)
+        }
       }
     end
 
     def serialize_message(message)
       content_attributes = message.content_attributes || {}
-      role = message_role(message, content_attributes)
+      role, role_reason = message_role(message, content_attributes)
       content = message.content.to_s
       truncated = content.length > MESSAGE_CONTENT_LIMIT
       content = "#{content[0, MESSAGE_CONTENT_LIMIT]}…" if truncated
@@ -127,20 +140,85 @@ module ReplyAi
         attachments_count: attachments.size,
         attachments: attachments,
         metadata: message_metadata(role, content_attributes),
-        raw_metadata: raw_message_metadata(content_attributes)
+        debug: message_debug(message, content_attributes, role_reason)
       }
     end
 
+    # Devuelve [rol, motivo]: el motivo explica en la metadata técnica por qué se
+    # clasificó así el mensaje (sirve para detectar clasificaciones incorrectas).
     def message_role(message, content_attributes)
-      return 'internal_note' if message.private?
-      return 'buyer' if message.message_type == 'incoming'
-      return 'template' if message.message_type == 'template'
+      return %w[internal_note private=true] if message.private?
+      return %w[buyer message_type=incoming] if message.message_type == 'incoming'
+      return %w[template message_type=template] if message.message_type == 'template'
 
       source = content_attributes['source'].to_s
-      return 'ai' if source == 'n8n_ai'
-      return 'external_app' if message.sender_type.to_s == 'AgentBot' || source == 'ml_sync'
+      return ['ai', 'content_attributes.source=n8n_ai'] if source == 'n8n_ai'
+      return ['external_app', 'sender_type=AgentBot'] if message.sender_type.to_s == 'AgentBot'
+      return ['external_app', 'content_attributes.source=ml_sync'] if source == 'ml_sync'
 
-      'agent'
+      ['agent', "outgoing sin source IA (source=#{source.presence || 'vacío'}, sender_type=#{message.sender_type.presence || 'vacío'})"]
+    end
+
+    def message_debug(message, content_attributes, role_reason)
+      {
+        message_id: message.id,
+        conversation_id: @conversation.display_id,
+        conversation_db_id: @conversation.id,
+        message_type: message.message_type,
+        content_type: message.content_type,
+        private: message.private?,
+        status: message.status,
+        external_error: content_attributes['external_error'],
+        source_id: message.source_id,
+        ml_message_id: content_attributes['ml_message_id'],
+        in_reply_to: content_attributes['in_reply_to'],
+        in_reply_to_external_id: content_attributes['in_reply_to_external_id'],
+        role_reason: role_reason,
+        sender: message_sender_debug(message),
+        created_at: iso(message.created_at),
+        updated_at: iso(message.updated_at),
+        sentiment: message.sentiment.presence,
+        content_length: message.content.to_s.length,
+        content_attributes: debug_value(content_attributes),
+        additional_attributes: debug_value(message.additional_attributes || {}),
+        external_source_ids: debug_value(message.external_source_ids || {}),
+        attachments: message.attachments.map { |attachment| attachment_debug(attachment) }
+      }.reject { |_key, value| value.nil? || (value.respond_to?(:empty?) && value.empty?) }
+    end
+
+    def message_sender_debug(message)
+      return nil if message.sender_type.blank?
+
+      sender = message.sender
+      {
+        type: message.sender_type,
+        id: message.sender_id,
+        name: sender&.name,
+        email: sender.respond_to?(:email) ? sender.email : nil
+      }.compact
+    end
+
+    def attachment_debug(attachment)
+      blob = attachment.file.attached? ? attachment.file.blob : nil
+      {
+        id: attachment.id,
+        file_type: attachment.file_type,
+        extension: attachment.extension,
+        filename: blob&.filename&.to_s,
+        content_type: blob&.content_type,
+        byte_size: blob&.byte_size,
+        external_url: attachment.external_url.present?,
+        fallback_title: attachment.fallback_title
+      }.compact
+    end
+
+    def debug_value(value)
+      case value
+      when Hash then value.to_h { |key, inner| [key.to_s, debug_value(inner)] }
+      when Array then value.map { |inner| debug_value(inner) }
+      when String then value.truncate(DEBUG_STRING_LIMIT)
+      else value
+      end
     end
 
     def message_author(message, role)
@@ -202,15 +280,6 @@ module ReplyAi
       source
     end
 
-    def raw_message_metadata(content_attributes)
-      allowed_prefixes = %w[n8n_]
-      allowed_keys = %w[source ml_message_id automation_rule_id]
-      raw = (content_attributes || {}).select do |key, value|
-        value.present? && (allowed_keys.include?(key.to_s) || allowed_prefixes.any? { |prefix| key.to_s.start_with?(prefix) })
-      end
-      raw.transform_values { |value| value.is_a?(String) ? value.truncate(500) : value }
-    end
-
     def truthy?(value)
       value == true || value.to_s == 'true'
     end
@@ -237,7 +306,15 @@ module ReplyAi
           actor_name: nil,
           actor_type: 'system',
           summary: "Reclamo ##{claim.claim_id}: #{evento}",
-          payload: { claim_id: claim.claim_id, tipo: entry['tipo'] || entry[:tipo] }
+          payload: { claim_id: claim.claim_id, tipo: entry['tipo'] || entry[:tipo] },
+          debug: {
+            claim_db_id: claim.id,
+            claim_id: claim.claim_id,
+            claim_status: claim.status,
+            claim_stage: claim.stage,
+            timeline_index: index,
+            timeline_entry: debug_value(entry)
+          }
         }
       end
     end

@@ -903,6 +903,23 @@
             return '<details class="details" data-key="' + esc(key) + '"' + open + '><summary>' + esc(label || 'Ver detalles') + '</summary><pre>' + esc(pretty) + '</pre></details>';
         }
 
+        function eventDebugPayload(event) {
+            var details = {};
+            if (event.payload && typeof event.payload === 'object' && Object.keys(event.payload).length) details.payload = event.payload;
+            if (event.debug) details.registro = event.debug;
+            return details;
+        }
+
+        function messageDebugPayload(item) {
+            var debug = Object.assign({}, item.debug || {});
+            var related = state.items.filter(function (other) {
+                var payload = other.payload || {};
+                return other.type === 'event' && payload.chatwoot_message_id !== undefined && String(payload.chatwoot_message_id) === String(item.id);
+            }).map(function (other) { return { event_id: other.id, kind: other.kind, group_key: other.group_key }; });
+            if (related.length) debug.related_events = related;
+            return debug;
+        }
+
         function renderVariableDiff(event) {
             var payload = event.payload || {};
             var key = payload.key || payload.field;
@@ -939,7 +956,7 @@
             if (event.category === 'variable' && (event.payload || {}).key !== undefined) {
                 var diff = renderVariableDiff(event);
                 if (diff && event.payload && (event.payload.from !== undefined || event.payload.to !== undefined)) {
-                    return diff + renderDetails(event.key, event.payload, compact ? 'Detalles' : 'Ver detalles técnicos');
+                    return diff + renderDetails(event.key, eventDebugPayload(event), compact ? 'Detalles' : 'Ver detalles técnicos');
                 }
             }
             var summary = esc(event.summary || '');
@@ -947,7 +964,7 @@
             if (event.category === 'label' && event.payload && event.payload.label && String(event.summary || '').indexOf(event.payload.label) === -1) {
                 html += '<div class="var-line"><span class="mini-code">' + esc(event.payload.label) + '</span></div>';
             }
-            html += renderDetails(event.key, event.payload, compact ? 'Detalles' : 'Ver detalles técnicos');
+            html += renderDetails(event.key, eventDebugPayload(event), compact ? 'Detalles' : 'Ver detalles técnicos');
             return html;
         }
 
@@ -975,7 +992,7 @@
                 return '<div class="group-line c-' + m.color + '">' +
                     '<div class="group-dot"></div>' +
                     '<div class="group-line-body">' +
-                    (ev.category === 'variable' ? renderEventContent(ev, true) : '<div class="group-line-summary">' + catTag + esc(ev.summary || '') + renderDetails(ev.key, ev.payload, 'Detalles') + '</div>') +
+                    (ev.category === 'variable' ? renderEventContent(ev, true) : '<div class="group-line-summary">' + catTag + esc(ev.summary || '') + renderDetails(ev.key, eventDebugPayload(ev), 'Detalles') + '</div>') +
                     '</div></div>';
             }).join('');
             var actorHtml = first.actor_name ? '<span class="actor">' + esc(first.actor_name) + '</span>' + (source ? '<span class="sep">·</span>' : '') : '';
@@ -1009,7 +1026,7 @@
             if (item.attachments_count) {
                 metaHtml += '<span class="attach-chip">' + svg('<path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66L9.64 17.2a2 2 0 0 1-2.83-2.83l8.49-8.48"/>') + item.attachments_count + ' adjunto' + (item.attachments_count === 1 ? '' : 's') + '</span>';
             }
-            var raw = item.raw_metadata && Object.keys(item.raw_metadata).length ? renderDetails(contentKey, item.raw_metadata, 'Ver metadata') : '';
+            var raw = renderDetails(contentKey, messageDebugPayload(item), 'Ver metadata técnica');
             return '<div class="item-row c-' + meta.color + '">' +
                 '<div class="item-rail"><div class="rail-icon">' + svg(meta.icon) + '</div><div class="rail-line"></div></div>' +
                 '<div class="item-body"><div class="msg-card role-' + esc(item.role) + '">' +
@@ -1030,7 +1047,7 @@
                 '<div class="item-body"><div class="event-card">' +
                 '<div class="event-head"><span class="cat-pill">' + esc(meta.label) + '</span><span class="event-time">' + esc(timeLabel(item.ts, true)) + '</span></div>' +
                 '<div class="event-summary">' + esc(item.summary || '') + '</div>' +
-                renderDetails(item.key, item.payload, 'Ver detalles técnicos') +
+                renderDetails(item.key, eventDebugPayload(item), 'Ver detalles técnicos') +
                 '</div></div></div>';
         }
 
