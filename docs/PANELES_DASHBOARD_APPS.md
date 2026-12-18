@@ -153,8 +153,8 @@ clave-valor, badges con punto, tiles, burbujas, botones y estados vacíos), el m
 Eventos. Sin Tailwind CDN. Tema por `prefers-color-scheme` y `appContext.data.theme`; formatos
 `es-AR`.
 
-- **`product_panel.html.erb`** — encabezado con imagen grande, título, id, badges y precio
-  destacado; estadísticas Disponibles/Vendidos; Características e Información en tabla; Descripción
+- **`product_panel.html.erb`** — encabezado con imagen cuadrada a la izquierda y título, id, badges
+  y precio centrados a su derecha; estadísticas Disponibles/Vendidos; Características e Información en tabla; Descripción
   plegable; botón "Ver publicación en Mercado Libre".
 - **`sale_panel.html.erb`** — ficha de venta con encabezado (número, fecha, badges, total) y etapas
   Pagada → Preparando → En camino → Entregada; Producto, Comprador (avatar), Pago, Envío, Entrega y
@@ -272,8 +272,9 @@ auth `set_account` por cookie y `account_id` obligatorio en URL/llamadas (multi-
   título, una línea de resumen (estado, bot y etiquetas con su color) y detalles plegables (asignado,
   equipo, motivo de derivación, venta, envío, reclamo; preferencia en `localStorage`), pestañas con
   contador (Todo, Mensajes, IA, Variables, Estados, Reclamo); timeline por día con tarjetas de alto
-  fijo (título, hora y vista previa) y dos desplegables por ítem, **Detalle** y **JSON**, plegados
-  por defecto; la IA en naranja de Reply; "Turno de la IA" por `group_key`; paginación hacia atrás y polling 10 s
+  fijo (título, hora y vista previa) y dos desplegables por ítem, **Detalle** y **JSON** (negrita,
+  texto blanco), plegados por defecto; mensajes con fondo de burbuja (salientes azul claro,
+  entrantes gris, notas amarillo) para distinguirlos de los eventos de sistema; la IA en naranja de Reply; "Turno de la IA" por `group_key`; paginación hacia atrás y polling 10 s
   (sin redibujar si no hay cambios). Dark mode vía `appContext.theme`/`prefers-color-scheme`.
 - **Metadata técnica (depuración)**, como JSON con resaltado (botón JSON de cada ítem, plegado por defecto): cada mensaje (IDs de Chatwoot/ML,
   tipo, estado y `external_error`, remitente, timestamps, motivo del rol, `content_attributes`/

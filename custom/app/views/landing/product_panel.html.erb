@@ -91,14 +91,16 @@
             const price = p.price != null ? Number(p.price).toLocaleString('es-AR') : null;
 
             document.getElementById('panel-body').innerHTML = `
-                <section class="hero plain">
+                <section class="hero plain product-hero">
                     <div class="media${pic ? '' : ' no-img'}">${icon('image')}${pic ? '<img src="' + esc(pic) + '" alt="" onerror="this.parentNode.classList.add(\'no-img\'); this.remove()">' : ''}</div>
-                    <div class="eyebrow">Producto · Mercado Libre</div>
-                    <h1 class="hero-id">${esc(p.title || '—')}</h1>
-                    <div class="badges">${p.id ? '<span class="chip-id">' + esc(p.id) + '</span>' : ''}${badges}</div>
-                    ${price != null
-                        ? '<div class="amount"><span class="cur">' + esc(p.currency_id || 'ARS') + '</span><span class="num">' + esc(price) + '</span></div>'
-                        : '<p class="amount-note">Precio no disponible</p>'}
+                    <div class="product-info">
+                        <div class="eyebrow">Producto · Mercado Libre</div>
+                        <h1 class="hero-id">${esc(p.title || '—')}</h1>
+                        <div class="badges">${p.id ? '<span class="chip-id">' + esc(p.id) + '</span>' : ''}${badges}</div>
+                        ${price != null
+                            ? '<div class="amount"><span class="cur">' + esc(p.currency_id || 'ARS') + '</span><span class="num">' + esc(price) + '</span></div>'
+                            : '<p class="amount-note">Precio no disponible</p>'}
+                    </div>
                 </section>
 
                 <div class="stats">

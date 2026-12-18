@@ -2378,8 +2378,9 @@ con punto, `.tiles`, burbujas `.bubble`, botones `.btn`, `.input`, `.tl`, estado
 Tailwind CDN. Tema: `prefers-color-scheme` al cargar y luego `appContext.data.theme`. Fechas y montos
 en `es-AR`.
 
-- **`product_panel.html.erb`** — encabezado con imagen grande (o ícono si no hay), título, id,
-  badges (condición, envío) y precio destacado; estadísticas Disponibles/Vendidos con ícono;
+- **`product_panel.html.erb`** — encabezado con la imagen cuadrada (112px, esquinas redondeadas;
+  ícono si no hay) a la izquierda y, centrados verticalmente a su derecha, título, id, badges
+  (condición, envío) y precio destacado; estadísticas Disponibles/Vendidos con ícono;
   Características e Información como tabla de dos columnas; Descripción con "Ver descripción
   completa"; botón "Ver publicación en Mercado Libre".
 - **`sale_panel.html.erb`** — ficha de venta: encabezado con número, fecha, pack, badges, total
@@ -3273,6 +3274,10 @@ core de Chatwoot (todo en `custom/` + initializers `reply_ai_*`/`reply-ai_*` + w
     `bot`/`decision`, "Turno de la IA" y el badge "Bot activo") usa el **naranja de Reply**
     (`--reply` `#fd5101`). Los eventos de etiqueta usan el color de la etiqueta (`payload.color` o
     el color actual). Eventos con el mismo `group_key` van en una tarjeta "Turno de la IA".
+  - Mensajes con fondo de burbuja de chat para separarlos de los eventos de sistema (blancos):
+    salientes (Agente, IA, App externa, Plantilla) en azul claro (`--msg-out-bg`), entrantes del
+    comprador en gris (`--msg-in-bg`) y notas internas en amarillo. Nodos de 34px. Los botones
+    **Detalle** (azul) y **JSON** (gris oscuro) van en negrita con texto blanco.
   - Metadatos como JSON con resaltado de sintaxis (mensajes: `debug` sin el id de conversación +
     `related_events`; eventos y reclamo: `{ payload, registro }`; turno de la IA: `{ acciones }`).
   - Paginación "Cargar actividad anterior" y polling cada 10 s (pausa con la pestaña oculta). El
