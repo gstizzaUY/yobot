@@ -142,4 +142,10 @@ Rails.application.routes.prepend do
   post '/api/postsale/check-human-reply'      => 'landing#check_postsale_human_reply'
   # Interno n8n -> Reply: respuesta externa de una pregunta de pre-venta
   post '/api/presale/sync-question-answer'    => 'landing#sync_presale_question_answer'
+
+  # ======= LOG / EVENTOS DE CONVERSACIÓN (Dashboard App "Eventos") =======
+  get  '/dashboard/conversation-log-panel'      => 'landing#conversation_log_panel', as: :conversation_log_panel
+  get  '/dashboard/conversation-log/panel-data' => 'landing#conversation_log_data',  as: :conversation_log_data
+  # Interno n8n -> Rails: eventos del bot (intención, handoff, variables) para el log
+  post '/api/internal/conversation-events'      => 'landing#internal_conversation_events'
 end

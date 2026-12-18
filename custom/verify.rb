@@ -54,13 +54,14 @@ puts
 puts '2. Autoloading de clases'
 
 MODELS = %w[MeliCredential MeliProduct MeliCategory MeliOfficialStore
-            MeliOrder MeliClaim ReplyAiDocument ReplyAiPvDocument ReplyAiMlMessage].freeze
+            MeliOrder MeliClaim ReplyAiDocument ReplyAiPvDocument ReplyAiMlMessage
+            ReplyAiConversationEvent].freeze
 MODELS.each { |m| check("Modelo #{m}") { m.constantize } }
 
 WORKERS = %w[TokenRefreshWorker MeliSyncProductsWorker MeliSyncOfficialStoresWorker
              BulkImportWorker DocumentProcessorWorker PvDocumentProcessorWorker
              ClaimAgentWorker ClaimsSyncWorker ClaimsSyncAllWorker InjectCssMiddleware
-             BridgeConfigSyncWorker].freeze
+             BridgeConfigSyncWorker ConversationEventsCleanupWorker].freeze
 WORKERS.each { |w| check("Worker ReplyAi::#{w}") { "ReplyAi::#{w}".constantize } }
 
 check('Controller LandingController') { LandingController }
@@ -72,6 +73,9 @@ check('Librería ReplyAi::BridgeApi') { ReplyAi::BridgeApi }
 check('Librería ReplyAi::BridgeConfigMapper') { ReplyAi::BridgeConfigMapper }
 check('Librería ReplyAi::PostsaleMlMessageSync') { ReplyAi::PostsaleMlMessageSync }
 check('Librería ReplyAi::PostsaleHumanReplyCheck') { ReplyAi::PostsaleHumanReplyCheck }
+check('Librería ReplyAi::ConversationEventLogger') { ReplyAi::ConversationEventLogger }
+check('Librería ReplyAi::ConversationEventIngest') { ReplyAi::ConversationEventIngest }
+check('Librería ReplyAi::ConversationLogPanel') { ReplyAi::ConversationLogPanel }
 
 # ── 3. Base de datos ─────────────────────────────────────────────────────
 puts
@@ -79,7 +83,7 @@ puts '3. Tablas custom en la base de datos'
 
 TABLES = %w[meli_credentials meli_products meli_categories meli_official_stores
             meli_orders meli_claims meli_questions reply_ai_documents reply_ai_pv_documents
-            reply_ai_ml_messages].freeze
+            reply_ai_ml_messages reply_ai_conversation_events].freeze
 TABLES.each do |t|
   check("Tabla #{t}") { ActiveRecord::Base.connection.table_exists?(t) }
 end
@@ -138,7 +142,8 @@ puts
 puts '6. Asociaciones en modelo Account'
 
 ASSOCIATIONS = %w[meli_products meli_categories meli_credentials meli_claims
-                  reply_ai_documents reply_ai_pv_documents reply_ai_ml_messages].freeze
+                  reply_ai_documents reply_ai_pv_documents reply_ai_ml_messages
+                  reply_ai_conversation_events].freeze
 ASSOCIATIONS.each do |assoc|
   check("Account.has_many :#{assoc}") do
     Account.reflect_on_association(assoc.to_sym).present?
