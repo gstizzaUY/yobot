@@ -3250,24 +3250,34 @@ core de Chatwoot (todo en `custom/` + initializers `reply_ai_*`/`reply-ai_*` + w
   - `GET /dashboard/conversation-log/panel-data?conversation_id=<display_id>&before=<cursor>`
     → `landing#conversation_log_data` (JSON paginado).
   - `POST /api/internal/conversation-events` (interno n8n).
-- Vista `custom/app/views/landing/conversation_log_panel.html.erb`: diseño propio (CSS inline,
-  Inter, dark mode) con header sticky (título, contacto/inbox/agente/equipo, chips de estado,
-  bot/order/claim/labels), filtros con contador (Todo / Bot-IA / Variables / Mensajes / Estados
-  y etiquetas / Reclamo), timeline con separadores por día, mensajes con roles (Comprador / IA /
-  Agente / Nota interna / Plantilla) y metadata IA (`n8n_intent`, respuesta estándar, logística,
-  ETA, handoff), eventos con resumen en español y diff visual old→new para variables, grupos
-  `group_key` estilo "Acciones del bot", `<details>` para payload/JSON, paginación "Cargar
-  actividad anterior", polling 20 s (pausa si hay detalles abiertos o pestaña oculta).
+- Vista `custom/app/views/landing/conversation_log_panel.html.erb` (rediseño 2026-12-18): CSS
+  inline con la paleta de Chatwoot (Radix slate + brand `#2781F6`, claro/oscuro) e Inter.
+  - Cabecera: "Actividad #id", contacto · inbox y una ficha de campos etiquetados (Estado, IA +
+    motivo de derivación, Asignado a, Equipo, Venta + producto, Envío, Reclamo), etiquetas aparte
+    (las de control resaltadas) y pestañas con contador (Todo / Mensajes / IA / Variables /
+    Estados / Reclamo; las vacías se ocultan salvo Todo y la activa). Las etiquetas usan el color de
+    Chatwoot (`Label.color`, expuesto como `conversation.label_colors`).
+  - Timeline: separador de día sticky; mensajes como tarjetas neutras (el color por rol va solo en
+    el ícono: Comprador / IA / Agente / App externa / Nota interna / Plantilla), estado de envío y
+    hora con segundos; eventos de etiqueta con el ícono en el color de la etiqueta (el evento guarda
+    `payload.color` al registrarse; los anteriores usan el color actual); eventos como líneas livianas (título, categoría · actor · origen, diff old→new en
+    variables); eventos con el mismo `group_key` en la tarjeta "Turno de la IA".
+  - **Metadatos abiertos por defecto** en cada ítem, como JSON con resaltado de sintaxis (mensajes:
+    `debug` sin el id de conversación + `related_events`; eventos y reclamo: `{ payload, registro }`).
+    Se recuerda cuáles cerró el usuario.
+  - Paginación "Cargar actividad anterior" y polling cada 10 s (pausa con la pestaña oculta). El
+    polling **no redibuja** si la respuesta no cambió ni mientras el usuario selecciona texto del
+    registro, así no se pierde el scroll ni la selección.
 - **Metadata técnica para depuración** (cada ítem trae `debug`; la vista lo muestra en el
   `<details>` del ítem):
-  - Mensajes ("Ver metadata técnica"): `message_id`, display/db id de la conversación,
+  - Mensajes (bloque "Metadatos"; la vista omite el id de conversación, ya visible en la cabecera): `message_id`,
     `message_type`, `content_type`, `private`, `status` + `external_error`, `source_id`,
     `ml_message_id`, `in_reply_to(_external_id)`, `role_reason` (por qué se clasificó con ese
     rol), remitente (`type/id/name/email`), `created_at`/`updated_at`, `content_attributes`,
     `additional_attributes` y `external_source_ids` completos (strings ≤500), adjuntos (id, tipo,
     archivo, content_type, tamaño) y `related_events` (eventos cargados cuyo
     `payload.chatwoot_message_id` apunta al mensaje; los calcula el cliente).
-  - Eventos ("Ver detalles técnicos"): `{ payload, registro }`, donde `registro` incluye
+  - Eventos (bloque "Metadatos"): `{ payload, registro }`, donde `registro` incluye
     `event_id`, `category`, `kind`, `source`, `actor_type`, `group_key`, `dedupe_key`,
     `occurred_at`, `recorded_at` y `recorded_delay_seconds` (sirve para ver eventos de n8n que
     llegaron tarde o con `occurred_at` inconsistente).

@@ -186,7 +186,7 @@ module Custom
           kind: change == 'added' ? 'label_added' : 'label_removed',
           source: 'chatwoot',
           summary: ReplyAi::ConversationEventText.label_summary(label, change),
-          payload: { label: label, change: change, labels: current_labels }
+          payload: { label: label, change: change, labels: current_labels, color: account.labels.find_by(title: label)&.color }
         )
       end
 

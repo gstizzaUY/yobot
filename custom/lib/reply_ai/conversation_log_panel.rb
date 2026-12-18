@@ -376,6 +376,7 @@ module ReplyAi
         assignee_name: conv.assignee&.name,
         team_name: conv.team&.name,
         labels: Array(conv.label_list),
+        label_colors: @account.labels.pluck(:title, :color).to_h,
         created_at: iso(conv.created_at),
         last_activity_at: iso(conv.last_activity_at),
         order: order_summary,
