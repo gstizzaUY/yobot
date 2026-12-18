@@ -4,110 +4,11 @@
     <meta charset="UTF-8">
     <meta name="csrf-token" content="<%= form_authenticity_token %>">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+    <%= render 'landing/panel_theme' %>
     <title>Eventos de la conversación</title>
     <style>
-        /* Paleta alineada con Chatwoot (Radix slate + brand) */
-        :root {
-            --bg: #f9f9fb;
-            --surface: #ffffff;
-            --surface-2: #f9f9fb;
-            --surface-3: #f0f0f3;
-            --border: #e8e8ec;
-            --border-strong: #d9d9e0;
-            --text: #1c2024;
-            --text-2: #60646c;
-            --muted: #8b8d98;
-            --brand: #2781f6;
-            --brand-soft: #e6f4fe;
-            --c-violet: #6550b9;
-            --c-violet-soft: #f4f0fe;
-            --c-indigo: #5151cd;
-            --c-indigo-soft: #f0f0fe;
-            --c-blue: #0d74ce;
-            --c-blue-soft: #e6f4fe;
-            --c-emerald: #218358;
-            --c-emerald-soft: #e6f6eb;
-            --c-amber: #ab6400;
-            --c-amber-soft: #fff7c2;
-            --c-orange: #cc4e00;
-            --c-orange-soft: #ffefd6;
-            --c-red: #ce2c31;
-            --c-red-soft: #feebec;
-            --c-pink: #c2298a;
-            --c-pink-soft: #fce5f3;
-            --c-teal: #008573;
-            --c-teal-soft: #e0f8f3;
-            --c-slate: #60646c;
-            --c-slate-soft: #f0f0f3;
-            --note-bg: #fffbeb;
-            --code-bg: #f9f9fb;
-            --code-key: #5151cd;
-            --code-string: #218358;
-            --code-number: #cc4e00;
-            --code-literal: #c2298a;
-        }
-        html.dark {
-            --bg: #111113;
-            --surface: #18191b;
-            --surface-2: #1d1e21;
-            --surface-3: #212225;
-            --border: #272a2d;
-            --border-strong: #363a3f;
-            --text: #edeef0;
-            --text-2: #b0b4ba;
-            --muted: #8b8d98;
-            --brand: #3d93f8;
-            --brand-soft: #0d2847;
-            --c-violet: #baa7ff;
-            --c-violet-soft: #291f43;
-            --c-indigo: #b1a9ff;
-            --c-indigo-soft: #202248;
-            --c-blue: #70b8ff;
-            --c-blue-soft: #0d2847;
-            --c-emerald: #3dd68c;
-            --c-emerald-soft: #132d21;
-            --c-amber: #ffca16;
-            --c-amber-soft: #302008;
-            --c-orange: #ff801f;
-            --c-orange-soft: #331e0b;
-            --c-red: #ff9592;
-            --c-red-soft: #3b1219;
-            --c-pink: #ff8dcc;
-            --c-pink-soft: #37172f;
-            --c-teal: #0bd8b6;
-            --c-teal-soft: #0d2d2a;
-            --c-slate: #b0b4ba;
-            --c-slate-soft: #272a2d;
-            --note-bg: #241d0b;
-            --code-bg: #111113;
-            --code-key: #b1a9ff;
-            --code-string: #3dd68c;
-            --code-number: #ff9a5c;
-            --code-literal: #ff8dcc;
-        }
-        * { box-sizing: border-box; }
         html, body { height: 100%; }
-        body {
-            margin: 0;
-            font-family: 'Inter', -apple-system, system-ui, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            font-size: 13px;
-            line-height: 1.5;
-            background: var(--bg);
-            color: var(--text);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
-        button { font-family: inherit; }
-        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+        body { display: flex; flex-direction: column; overflow: hidden; }
 
         /* ── Cabecera ───────────────────────────────────────────── */
         .hdr {
@@ -116,88 +17,52 @@
             border-bottom: 1px solid var(--border);
             z-index: 5;
         }
-        .hdr-top { display: flex; align-items: flex-start; gap: 8px; padding: 12px 14px 0; }
-        .hdr-titles { flex: 1; min-width: 0; }
-        .hdr-title { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3; letter-spacing: -.005em; }
+        .hdr-top { display: flex; align-items: center; gap: 6px; padding: 8px 12px 0; }
+        .hdr-titles { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; }
+        .hdr-title { flex: none; margin: 0; font-size: 14px; font-weight: 600; line-height: 1.4; letter-spacing: -.005em; }
         .hdr-title .hdr-id { color: var(--muted); font-weight: 500; }
         .hdr-sub {
-            margin-top: 1px;
+            flex: 1;
+            min-width: 0;
             font-size: 12px;
             color: var(--text-2);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
-        .icon-btn {
-            flex: none;
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            color: var(--text-2);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: background .15s, color .15s;
-        }
-        .icon-btn:hover { background: var(--surface-3); color: var(--text); }
-        .icon-btn.loading svg { animation: spin .8s linear infinite; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .icon-btn svg { width: 14px; height: 14px; }
+        .hdr.open #details-btn svg { transform: rotate(180deg); }
 
+        /* Resumen siempre visible: estado, IA y etiquetas en una sola línea */
+        .summary {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin: 6px 12px 0;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .summary::-webkit-scrollbar { display: none; }
+        .summary:empty { display: none; }
+
+        /* Detalles plegables (cerrados por defecto) */
         .facts {
-            margin: 10px 14px 0;
+            margin: 6px 12px 0;
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-            gap: 8px 12px;
-            padding: 10px 12px;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 4px 12px;
+            padding: 6px 10px;
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: 8px;
             background: var(--surface-2);
         }
-        .facts:empty { display: none; }
+        .hdr:not(.open) .facts, .facts:empty { display: none; }
         .fact { min-width: 0; }
         .fact-label { font-size: 11px; color: var(--muted); font-weight: 500; line-height: 1.4; }
-        .fact-value {
-            font-size: 13px;
-            color: var(--text);
-            font-weight: 500;
-            line-height: 1.4;
-            overflow-wrap: anywhere;
-        }
+        .fact-value { font-size: 12px; color: var(--text); font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
         .fact.wide { grid-column: 1 / -1; }
         .fact-value .fact-note { color: var(--text-2); font-weight: 400; }
 
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 12px;
-            font-weight: 500;
-            line-height: 1.5;
-            padding: 0 7px;
-            border-radius: 6px;
-            background: var(--c-slate-soft);
-            color: var(--c-slate);
-            max-width: 100%;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .badge::before { content: ''; width: 6px; height: 6px; border-radius: 99px; background: currentColor; flex: none; }
-        .badge.t-emerald { background: var(--c-emerald-soft); color: var(--c-emerald); }
-        .badge.t-blue { background: var(--c-blue-soft); color: var(--c-blue); }
-        .badge.t-amber { background: var(--c-amber-soft); color: var(--c-amber); }
-        .badge.t-violet { background: var(--c-violet-soft); color: var(--c-violet); }
-        .badge.t-red { background: var(--c-red-soft); color: var(--c-red); }
-        .badge.t-orange { background: var(--c-orange-soft); color: var(--c-orange); }
-
-        .labels { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 14px 0; align-items: center; }
-        .labels:empty { display: none; }
-        .labels-title { font-size: 11px; color: var(--muted); font-weight: 500; margin-right: 2px; }
-        /* Igual que Chatwoot: pastilla neutra con el punto del color de la etiqueta */
+        /* Etiqueta: pastilla neutra con el punto de su color */
         .label-tag {
             display: inline-flex;
             align-items: center;
@@ -210,6 +75,7 @@
             background: var(--surface);
             color: var(--text);
             white-space: nowrap;
+            flex: none;
         }
         .label-dot { width: 8px; height: 8px; border-radius: 99px; flex: none; background: var(--muted); }
         .node.node-label { color: var(--label-color); background: color-mix(in srgb, var(--label-color) 16%, var(--surface)); }
@@ -217,8 +83,8 @@
         .tabs {
             display: flex;
             gap: 2px;
-            margin-top: 8px;
-            padding: 0 10px;
+            margin-top: 4px;
+            padding: 0 8px;
             overflow-x: auto;
             scrollbar-width: none;
         }
@@ -234,7 +100,7 @@
             color: var(--text-2);
             font-size: 13px;
             font-weight: 500;
-            padding: 7px 6px 8px;
+            padding: 6px 6px 7px;
             cursor: pointer;
             white-space: nowrap;
         }
@@ -461,41 +327,6 @@
         .code .j-num { color: var(--code-number); }
         .code .j-lit { color: var(--code-literal); }
 
-        /* Estados de carga / vacío / error */
-        .state-card {
-            margin: 16px 0;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 24px 16px;
-            text-align: center;
-        }
-        .state-icon {
-            width: 36px;
-            height: 36px;
-            margin: 0 auto 10px;
-            border-radius: 10px;
-            background: var(--brand-soft);
-            color: var(--brand);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .state-icon svg { width: 18px; height: 18px; }
-        .state-icon.danger { background: var(--c-red-soft); color: var(--c-red); }
-        .state-title { font-size: 14px; font-weight: 600; margin: 0 0 4px; }
-        .state-text { font-size: 13px; color: var(--text-2); margin: 0; }
-        .state-btn {
-            margin-top: 12px;
-            border: 0;
-            background: var(--brand);
-            color: #fff;
-            border-radius: 8px;
-            padding: 6px 14px;
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-        }
         .skeleton { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
         .sk-row { display: flex; gap: 10px; }
         .sk-dot { width: 24px; height: 24px; border-radius: 99px; background: var(--surface-3); flex: none; }
@@ -532,18 +363,21 @@
     </style>
 </head>
 <body>
-    <header class="hdr">
+    <header class="hdr" id="hdr">
         <div class="hdr-top">
             <div class="hdr-titles">
                 <h1 class="hdr-title" id="conv-title">Actividad</h1>
-                <div class="hdr-sub" id="conv-sub">Esperando contexto de la conversación…</div>
+                <span class="hdr-sub" id="conv-sub">Esperando contexto de la conversación…</span>
             </div>
+            <button class="icon-btn" id="details-btn" title="Ver detalles" aria-label="Ver detalles" aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
             <button class="icon-btn" id="refresh-btn" title="Actualizar" aria-label="Actualizar">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
             </button>
         </div>
+        <div class="summary" id="summary"></div>
         <div class="facts" id="facts"></div>
-        <div class="labels" id="labels"></div>
         <nav class="tabs" id="filters" aria-label="Filtros"></nav>
     </header>
 
@@ -564,11 +398,7 @@
         var conversationId = /^\d+$/.test(rawConversationParam) ? rawConversationParam : null;
         if (!/^\d+$/.test(accountId)) accountId = '';
 
-        // Tema inicial; Chatwoot lo confirma por appContext (data.theme).
-        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            document.documentElement.classList.add('dark');
-        }
-
+        var HEADER_OPEN_KEY = 'reply_ai_eventos_header_open';
         var state = {
             items: [],
             hasMore: false,
@@ -581,8 +411,14 @@
             requestSeq: 0,
             lastSignature: null,
             closedDetails: {},
-            expandedMessages: {}
+            expandedMessages: {},
+            headerOpen: readHeaderOpen()
         };
+
+        // Los detalles de la cabecera arrancan plegados; se recuerda la preferencia.
+        function readHeaderOpen() {
+            try { return window.localStorage.getItem(HEADER_OPEN_KEY) === '1'; } catch (e) { return false; }
+        }
 
         var FILTERS = [
             { id: 'all', label: 'Todo' },
@@ -617,7 +453,7 @@
             template:      { label: 'Plantilla',     color: 'indigo', icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/>' }
         };
 
-        var SOURCE_LABELS = { chatwoot: 'Chatwoot', reply_ai: 'Reply-AI', n8n: 'n8n', bridge: 'Bridge', agent: 'Agente', system: 'Sistema' };
+        var SOURCE_LABELS = { chatwoot: 'Reply-AI', reply_ai: 'Reply-AI', n8n: 'n8n', bridge: 'Bridge', agent: 'Agente', system: 'Sistema' };
         var STATUS_META = {
             open: { label: 'Abierta', tone: 'emerald' },
             resolved: { label: 'Resuelta', tone: 'blue' },
@@ -797,7 +633,7 @@
             return details;
         }
 
-        // ── Colores de etiquetas (Label.color de Chatwoot) ─────────
+        // ── Colores de etiquetas (Label.color) ─────────
         function labelColor(title, storedColor) {
             var colors = (state.conversation && state.conversation.label_colors) || {};
             var color = storedColor || colors[title];
@@ -935,13 +771,15 @@
             var conv = state.conversation;
             var titleEl = document.getElementById('conv-title');
             var subEl = document.getElementById('conv-sub');
+            var summaryEl = document.getElementById('summary');
             var factsEl = document.getElementById('facts');
-            var labelsEl = document.getElementById('labels');
+            document.getElementById('hdr').classList.toggle('open', state.headerOpen);
+            document.getElementById('details-btn').setAttribute('aria-expanded', state.headerOpen ? 'true' : 'false');
             if (!conv) {
                 titleEl.innerHTML = 'Actividad' + (conversationId ? ' <span class="hdr-id">#' + esc(conversationId) + '</span>' : '');
                 subEl.textContent = 'Esperando contexto de la conversación…';
+                summaryEl.innerHTML = '';
                 factsEl.innerHTML = '';
-                labelsEl.innerHTML = '';
                 return;
             }
             titleEl.innerHTML = 'Actividad <span class="hdr-id">#' + esc(conv.id) + '</span>';
@@ -949,18 +787,26 @@
             if (conv.contact && conv.contact.name) subParts.push(conv.contact.name);
             if (conv.inbox) subParts.push(conv.inbox);
             subEl.textContent = subParts.join(' · ') || 'Sin datos de contacto';
+            subEl.title = subEl.textContent;
 
-            var facts = [];
+            // Resumen en una línea: estado, IA y etiquetas.
             var statusMeta = STATUS_META[conv.status] || { label: conv.status_label || conv.status || '—', tone: 'slate' };
-            facts.push(fact('Estado', badge(statusMeta.label, statusMeta.tone)));
+            var summary = [badge(statusMeta.label, statusMeta.tone)];
             var order = conv.order;
+            var reason = '';
             if (order && order.estado_conversacion) {
                 var botMeta = BOT_STATE_META[order.estado_conversacion] || { label: humanize(order.estado_conversacion), tone: 'slate' };
-                var reason = order.handoff_reason ? (HANDOFF_REASON_LABELS[order.handoff_reason] || humanize(order.handoff_reason)) : '';
-                facts.push(fact('IA', badge(botMeta.label, botMeta.tone) + (reason ? ' <span class="fact-note">' + esc(reason) + '</span>' : ''), reason, !!reason));
+                reason = order.handoff_reason ? (HANDOFF_REASON_LABELS[order.handoff_reason] || humanize(order.handoff_reason)) : '';
+                summary.push(badge(botMeta.label, botMeta.tone));
             }
+            (conv.labels || []).forEach(function (label) { summary.push(labelTag(label)); });
+            summaryEl.innerHTML = summary.join('');
+
+            // Detalles (se despliegan con el botón).
+            var facts = [];
             facts.push(fact('Asignado a', conv.assignee_name ? esc(conv.assignee_name) : '<span class="fact-note">Sin asignar</span>', conv.assignee_name));
             if (conv.team_name) facts.push(fact('Equipo', esc(conv.team_name), conv.team_name));
+            if (reason) facts.push(fact('Motivo de derivación', esc(reason), reason));
             if (order && (order.id || order.order_status)) {
                 var orderText = (order.id ? '#' + order.id : 'Venta') + (order.order_status ? ' · ' + (ORDER_STATUS_LABELS[order.order_status] || order.order_status) : '');
                 facts.push(fact('Venta', esc(orderText) + (order.item_title ? '<div class="fact-note">' + esc(order.item_title) + '</div>' : ''), null, true));
@@ -972,9 +818,6 @@
                 facts.push(fact('Reclamo', esc(claimText), null, true));
             }
             factsEl.innerHTML = facts.join('');
-
-            var labels = conv.labels || [];
-            labelsEl.innerHTML = labels.length ? '<span class="labels-title">Etiquetas</span>' + labels.map(function (label) { return labelTag(label); }).join('') : '';
         }
 
         function renderFilters() {
@@ -1009,7 +852,7 @@
             return '<div class="state-card">' +
                 '<div class="state-icon">' + svg('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>') + '</div>' +
                 '<p class="state-title">Esperando contexto de la conversación</p>' +
-                '<p class="state-text">La app recibe los datos de la conversación desde Chatwoot. Si esto persiste, recargá la conversación.</p>' +
+                '<p class="state-text">El panel recibe los datos de la conversación desde Reply-AI. Si esto persiste, recargá la conversación.</p>' +
                 '</div>';
         }
         function errorHtml(message) {
@@ -1204,6 +1047,11 @@
             if (target.closest && target.closest('#load-older-btn')) { loadOlder(); return; }
             if (target.id === 'retry-btn') { loadLog({ reset: true }); return; }
             if (target.closest && target.closest('#refresh-btn')) { loadLog({ manual: true }); return; }
+            if (target.closest && target.closest('#details-btn')) {
+                state.headerOpen = !state.headerOpen;
+                try { window.localStorage.setItem(HEADER_OPEN_KEY, state.headerOpen ? '1' : '0'); } catch (e) {}
+                renderHeader();
+            }
         });
         // Los metadatos arrancan abiertos; se recuerda cuáles cerró el usuario.
         document.getElementById('feed').addEventListener('toggle', function (event) {
@@ -1214,7 +1062,7 @@
             if (details.open) delete state.closedDetails[key]; else state.closedDetails[key] = true;
         }, true);
 
-        // ── Contexto de Chatwoot (Dashboard App) ─────────────────
+        // ── Contexto de la conversación (Dashboard App) ─────────────────
         function applyContext(payload) {
             if (!payload || payload.event !== 'appContext' || !payload.data) return;
             var data = payload.data;
