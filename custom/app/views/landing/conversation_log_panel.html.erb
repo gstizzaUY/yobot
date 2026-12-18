@@ -6,163 +6,125 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
     <title>Eventos de la conversación</title>
     <style>
+        /* Paleta alineada con Chatwoot (Radix slate + brand) */
         :root {
-            --bg: #f4f5f7;
+            --bg: #f9f9fb;
             --surface: #ffffff;
-            --surface-2: #f7f8fa;
-            --surface-3: #eef0f3;
-            --border: #e4e7ec;
-            --border-strong: #d5d9e0;
-            --text: #111827;
-            --text-2: #475467;
-            --muted: #8a94a6;
-            --rail: #dde1e8;
-            --code-bg: #f7f8fa;
-            --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 4px 10px rgba(16, 24, 40, .035);
-            --shadow-hover: 0 2px 4px rgba(16, 24, 40, .05), 0 8px 18px rgba(16, 24, 40, .06);
-            --c-violet: #7c3aed;
-            --c-violet-soft: rgba(124, 58, 237, .10);
-            --c-indigo: #4f46e5;
-            --c-indigo-soft: rgba(79, 70, 229, .10);
-            --c-blue: #2563eb;
-            --c-blue-soft: rgba(37, 99, 235, .10);
-            --c-emerald: #059669;
-            --c-emerald-soft: rgba(5, 150, 105, .10);
-            --c-amber: #b45309;
-            --c-amber-soft: rgba(217, 119, 6, .12);
-            --c-orange: #c2410c;
-            --c-orange-soft: rgba(234, 88, 12, .12);
-            --c-red: #dc2626;
-            --c-red-soft: rgba(220, 38, 38, .10);
-            --c-pink: #be185d;
-            --c-pink-soft: rgba(219, 39, 119, .10);
-            --c-teal: #0f766e;
-            --c-teal-soft: rgba(15, 118, 110, .10);
-            --c-slate: #64748b;
-            --c-slate-soft: rgba(100, 116, 139, .12);
-            --ai-bg: #fbf8ff;
-            --ai-border: #e6d9fb;
-            --agent-bg: #f6f9ff;
-            --agent-border: #d8e4fb;
-            --external-bg: #f0fdfa;
-            --external-border: #c8eee7;
-            --note-bg: #fffbf0;
-            --note-border: #ecd9ac;
-            --buyer-bg: #ffffff;
+            --surface-2: #f9f9fb;
+            --surface-3: #f0f0f3;
+            --border: #e8e8ec;
+            --border-strong: #d9d9e0;
+            --text: #1c2024;
+            --text-2: #60646c;
+            --muted: #8b8d98;
+            --brand: #2781f6;
+            --brand-soft: #e6f4fe;
+            --c-violet: #6550b9;
+            --c-violet-soft: #f4f0fe;
+            --c-indigo: #5151cd;
+            --c-indigo-soft: #f0f0fe;
+            --c-blue: #0d74ce;
+            --c-blue-soft: #e6f4fe;
+            --c-emerald: #218358;
+            --c-emerald-soft: #e6f6eb;
+            --c-amber: #ab6400;
+            --c-amber-soft: #fff7c2;
+            --c-orange: #cc4e00;
+            --c-orange-soft: #ffefd6;
+            --c-red: #ce2c31;
+            --c-red-soft: #feebec;
+            --c-pink: #c2298a;
+            --c-pink-soft: #fce5f3;
+            --c-teal: #008573;
+            --c-teal-soft: #e0f8f3;
+            --c-slate: #60646c;
+            --c-slate-soft: #f0f0f3;
+            --note-bg: #fffbeb;
+            --note-border: #f3d673;
         }
         html.dark {
-            --bg: #101114;
-            --surface: #181a1f;
-            --surface-2: #1f2228;
-            --surface-3: #262a32;
-            --border: #282c34;
-            --border-strong: #343946;
-            --text: #eef0f4;
-            --text-2: #c3c9d4;
-            --muted: #858e9e;
-            --rail: #2b303a;
-            --code-bg: #121419;
-            --shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 4px 12px rgba(0, 0, 0, .18);
-            --shadow-hover: 0 2px 4px rgba(0, 0, 0, .3), 0 8px 20px rgba(0, 0, 0, .25);
-            --c-violet: #b79cff;
-            --c-violet-soft: rgba(145, 104, 255, .16);
-            --c-indigo: #a5b4fc;
-            --c-indigo-soft: rgba(129, 140, 248, .15);
-            --c-blue: #7db4ff;
-            --c-blue-soft: rgba(96, 165, 250, .14);
-            --c-emerald: #4ade9f;
-            --c-emerald-soft: rgba(52, 211, 153, .13);
-            --c-amber: #f6b955;
-            --c-amber-soft: rgba(245, 158, 11, .16);
-            --c-orange: #ff9b6a;
-            --c-orange-soft: rgba(251, 146, 60, .15);
-            --c-red: #ff8585;
-            --c-red-soft: rgba(248, 113, 113, .14);
-            --c-pink: #f9a8d4;
-            --c-pink-soft: rgba(244, 114, 182, .14);
-            --c-teal: #5eead4;
-            --c-teal-soft: rgba(45, 212, 191, .14);
-            --c-slate: #9aa6b8;
-            --c-slate-soft: rgba(148, 163, 184, .14);
-            --ai-bg: #1b1826;
-            --ai-border: #34295a;
-            --agent-bg: #151c2b;
-            --agent-border: #263a5e;
-            --external-bg: #122120;
-            --external-border: #234741;
-            --note-bg: #211c12;
-            --note-border: #4d3d1d;
-            --buyer-bg: #181a1f;
+            --bg: #111113;
+            --surface: #18191b;
+            --surface-2: #1d1e21;
+            --surface-3: #212225;
+            --border: #272a2d;
+            --border-strong: #363a3f;
+            --text: #edeef0;
+            --text-2: #b0b4ba;
+            --muted: #8b8d98;
+            --brand: #3d93f8;
+            --brand-soft: #0d2847;
+            --c-violet: #baa7ff;
+            --c-violet-soft: #291f43;
+            --c-indigo: #b1a9ff;
+            --c-indigo-soft: #202248;
+            --c-blue: #70b8ff;
+            --c-blue-soft: #0d2847;
+            --c-emerald: #3dd68c;
+            --c-emerald-soft: #132d21;
+            --c-amber: #ffca16;
+            --c-amber-soft: #302008;
+            --c-orange: #ff801f;
+            --c-orange-soft: #331e0b;
+            --c-red: #ff9592;
+            --c-red-soft: #3b1219;
+            --c-pink: #ff8dcc;
+            --c-pink-soft: #37172f;
+            --c-teal: #0bd8b6;
+            --c-teal-soft: #0d2d2a;
+            --c-slate: #b0b4ba;
+            --c-slate-soft: #272a2d;
+            --note-bg: #241d0b;
+            --note-border: #4f3a0c;
         }
         * { box-sizing: border-box; }
         html, body { height: 100%; }
         body {
             margin: 0;
-            font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-family: 'Inter', -apple-system, system-ui, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
             font-size: 13px;
+            line-height: 1.5;
             background: var(--bg);
             color: var(--text);
             display: flex;
             flex-direction: column;
             overflow: hidden;
             -webkit-font-smoothing: antialiased;
-            text-rendering: optimizeLegibility;
+            -moz-osx-font-smoothing: grayscale;
         }
-        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
         button { font-family: inherit; }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
 
-        /* ── Header ─────────────────────────────────────────────── */
-        .top {
+        /* ── Cabecera ───────────────────────────────────────────── */
+        .hdr {
             flex: none;
             background: var(--surface);
             border-bottom: 1px solid var(--border);
-            padding: 10px 12px 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
             z-index: 5;
         }
-        .top-row { display: flex; align-items: flex-start; gap: 8px; }
-        .title-wrap { flex: 1; min-width: 0; }
-        .eyebrow {
-            font-size: 9px;
-            font-weight: 800;
-            letter-spacing: .09em;
-            text-transform: uppercase;
-            color: var(--muted);
-            margin-bottom: 2px;
-        }
-        h1 {
-            margin: 0;
-            font-size: 15px;
-            line-height: 1.25;
-            font-weight: 800;
-            letter-spacing: -.01em;
-            color: var(--text);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .sub {
-            margin-top: 2px;
-            font-size: 11px;
+        .hdr-top { display: flex; align-items: flex-start; gap: 8px; padding: 12px 14px 0; }
+        .hdr-titles { flex: 1; min-width: 0; }
+        .hdr-title { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3; letter-spacing: -.005em; }
+        .hdr-title .hdr-id { color: var(--muted); font-weight: 500; }
+        .hdr-sub {
+            margin-top: 1px;
+            font-size: 12px;
             color: var(--text-2);
-            line-height: 1.4;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
-        .sub .dot { color: var(--muted); margin: 0 3px; }
         .icon-btn {
             flex: none;
-            width: 30px;
-            height: 30px;
-            border-radius: 9px;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
             border: 1px solid var(--border);
             background: var(--surface);
             color: var(--text-2);
@@ -170,151 +132,384 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: background .15s, border-color .15s, color .15s;
+            transition: background .15s, color .15s;
         }
-        .icon-btn:hover { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
-        .icon-btn:active { transform: scale(.97); }
+        .icon-btn:hover { background: var(--surface-3); color: var(--text); }
         .icon-btn.loading svg { animation: spin .8s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
-        .icon-btn svg { width: 15px; height: 15px; }
+        .icon-btn svg { width: 14px; height: 14px; }
 
-        .chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-        .chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            max-width: 100%;
-            font-size: 10px;
-            font-weight: 700;
-            line-height: 1.5;
-            padding: 1px 7px;
-            border-radius: 999px;
-            background: var(--surface-2);
+        .facts {
+            margin: 10px 14px 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 8px 12px;
+            padding: 10px 12px;
             border: 1px solid var(--border);
-            color: var(--text-2);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            border-radius: 10px;
+            background: var(--surface-2);
         }
-        .chip::before {
-            content: '';
-            width: 5px;
-            height: 5px;
-            border-radius: 999px;
-            background: currentColor;
-            flex: none;
-            opacity: .85;
+        .facts:empty { display: none; }
+        .fact { min-width: 0; }
+        .fact-label { font-size: 11px; color: var(--muted); font-weight: 500; line-height: 1.4; }
+        .fact-value {
+            font-size: 13px;
+            color: var(--text);
+            font-weight: 500;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
         }
-        .chip.no-dot::before { display: none; }
-        .chip.open { color: var(--c-emerald); background: var(--c-emerald-soft); border-color: transparent; }
-        .chip.resolved { color: var(--c-blue); background: var(--c-blue-soft); border-color: transparent; }
-        .chip.pending { color: var(--c-amber); background: var(--c-amber-soft); border-color: transparent; }
-        .chip.snoozed { color: var(--c-slate); background: var(--c-slate-soft); border-color: transparent; }
-        .chip.bot-active { color: var(--c-violet); background: var(--c-violet-soft); border-color: transparent; }
-        .chip.bot-warn { color: var(--c-amber); background: var(--c-amber-soft); border-color: transparent; }
-        .chip.bot-danger { color: var(--c-red); background: var(--c-red-soft); border-color: transparent; }
-        .chip.order { color: var(--c-indigo); background: var(--c-indigo-soft); border-color: transparent; }
-        .chip.claim { color: var(--c-pink); background: var(--c-pink-soft); border-color: transparent; }
-        .chip.label { color: var(--c-slate); background: var(--c-slate-soft); border-color: transparent; font-weight: 600; }
-        .chip.label.control { color: var(--c-orange); background: var(--c-orange-soft); }
+        .fact.wide { grid-column: 1 / -1; }
+        .fact-value .fact-note { color: var(--text-2); font-weight: 400; }
 
-        .filters {
-            display: flex;
-            gap: 4px;
-            overflow-x: auto;
-            padding-bottom: 1px;
-            scrollbar-width: none;
-        }
-        .filters::-webkit-scrollbar { display: none; }
-        .filter-btn {
-            flex: none;
+        .badge {
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            color: var(--text-2);
-            font-size: 10.5px;
-            font-weight: 600;
-            padding: 3px 8px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: background .15s, border-color .15s, color .15s;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.5;
+            padding: 0 7px;
+            border-radius: 6px;
+            background: var(--c-slate-soft);
+            color: var(--c-slate);
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
             white-space: nowrap;
         }
-        .filter-btn:hover { background: var(--surface-2); }
-        .filter-btn.active {
-            background: var(--text);
-            border-color: var(--text);
-            color: var(--surface);
+        .badge::before { content: ''; width: 6px; height: 6px; border-radius: 99px; background: currentColor; flex: none; }
+        .badge.t-emerald { background: var(--c-emerald-soft); color: var(--c-emerald); }
+        .badge.t-blue { background: var(--c-blue-soft); color: var(--c-blue); }
+        .badge.t-amber { background: var(--c-amber-soft); color: var(--c-amber); }
+        .badge.t-violet { background: var(--c-violet-soft); color: var(--c-violet); }
+        .badge.t-red { background: var(--c-red-soft); color: var(--c-red); }
+        .badge.t-orange { background: var(--c-orange-soft); color: var(--c-orange); }
+
+        .labels { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 14px 0; align-items: center; }
+        .labels:empty { display: none; }
+        .labels-title { font-size: 11px; color: var(--muted); font-weight: 500; margin-right: 2px; }
+        .label-tag {
+            font-size: 12px;
+            line-height: 1.5;
+            padding: 0 7px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-2);
+            white-space: nowrap;
         }
-        .filter-count {
-            font-size: 9px;
-            font-weight: 800;
-            border-radius: 999px;
-            padding: 0 4px;
-            min-width: 14px;
+        .label-tag.control { border-color: transparent; background: var(--c-orange-soft); color: var(--c-orange); font-weight: 500; }
+
+        .tabs {
+            display: flex;
+            gap: 2px;
+            margin-top: 8px;
+            padding: 0 10px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab {
+            flex: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 0;
+            border-bottom: 2px solid transparent;
+            background: transparent;
+            color: var(--text-2);
+            font-size: 13px;
+            font-weight: 500;
+            padding: 7px 6px 8px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .tab:hover { color: var(--text); }
+        .tab.active { color: var(--brand); border-bottom-color: var(--brand); }
+        .tab-count {
+            font-size: 11px;
+            font-weight: 500;
+            min-width: 18px;
             text-align: center;
+            padding: 0 5px;
+            border-radius: 99px;
             background: var(--surface-3);
             color: var(--text-2);
+            font-variant-numeric: tabular-nums;
         }
-        .filter-btn.active .filter-count { background: rgba(255,255,255,.22); color: inherit; }
-        html.dark .filter-btn.active .filter-count { background: rgba(0,0,0,.28); }
+        .tab.active .tab-count { background: var(--brand-soft); color: var(--brand); }
 
-        /* ── Feed ───────────────────────────────────────────────── */
-        .feed-wrap {
-            flex: 1;
-            min-height: 0;
-            overflow-y: auto;
-            padding: 2px 12px 18px;
-            scroll-behavior: auto;
-        }
+        /* ── Línea de tiempo ────────────────────────────────────── */
+        .feed-wrap { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 14px 20px; }
         .feed { display: flex; flex-direction: column; }
 
-        .state-card {
-            margin: 14px 0;
+        .day-sep {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            display: flex;
+            justify-content: center;
+            padding: 10px 0 8px;
+            background: linear-gradient(var(--bg) 70%, transparent);
+        }
+        .day-sep span {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-2);
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 22px 16px;
+            border-radius: 99px;
+            padding: 1px 10px;
+        }
+
+        .row { display: flex; gap: 10px; }
+        .rail { width: 24px; flex: none; display: flex; flex-direction: column; align-items: center; }
+        .node {
+            width: 24px;
+            height: 24px;
+            border-radius: 99px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: none;
+            margin-top: 2px;
+            background: var(--c-slate-soft);
+            color: var(--c-slate);
+        }
+        .node svg { width: 13px; height: 13px; }
+        .line { width: 1px; flex: 1; background: var(--border-strong); margin: 3px 0 0; min-height: 10px; }
+        .row:last-child .line { display: none; }
+        .body { flex: 1; min-width: 0; padding-bottom: 14px; }
+        .msg, .turn, .kv, .meta-body { min-width: 0; max-width: 100%; }
+        .row:last-child .body { padding-bottom: 2px; }
+
+        .k-violet .node { background: var(--c-violet-soft); color: var(--c-violet); }
+        .k-indigo .node { background: var(--c-indigo-soft); color: var(--c-indigo); }
+        .k-blue .node { background: var(--c-blue-soft); color: var(--c-blue); }
+        .k-emerald .node { background: var(--c-emerald-soft); color: var(--c-emerald); }
+        .k-amber .node { background: var(--c-amber-soft); color: var(--c-amber); }
+        .k-orange .node { background: var(--c-orange-soft); color: var(--c-orange); }
+        .k-red .node { background: var(--c-red-soft); color: var(--c-red); }
+        .k-pink .node { background: var(--c-pink-soft); color: var(--c-pink); }
+        .k-teal .node { background: var(--c-teal-soft); color: var(--c-teal); }
+
+        /* Eventos: línea liviana, sin tarjeta */
+        .ev-head { display: flex; align-items: baseline; gap: 8px; min-height: 28px; padding-top: 4px; }
+        .ev-title { flex: 1; min-width: 0; font-size: 13px; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+        .time { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .ev-sub { font-size: 12px; color: var(--text-2); margin-top: 1px; }
+        .ev-sub .sep { color: var(--muted); margin: 0 4px; }
+        .tag {
+            display: inline-block;
+            font-size: 12px;
+            line-height: 1.5;
+            padding: 0 6px;
+            border-radius: 5px;
+            background: var(--surface-3);
+            color: var(--text-2);
+            overflow-wrap: anywhere;
+        }
+
+        .diff { margin-top: 5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; }
+        .diff-old {
+            color: var(--text-2);
+            background: var(--surface-3);
+            border-radius: 5px;
+            padding: 0 6px;
+            text-decoration: line-through;
+            text-decoration-color: var(--muted);
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+        .diff-arrow { color: var(--muted); }
+        .diff-new {
+            color: var(--text);
+            font-weight: 500;
+            background: var(--c-amber-soft);
+            border-radius: 5px;
+            padding: 0 6px;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+        .diff-new.cleared { background: var(--surface-3); color: var(--muted); font-style: italic; font-weight: 400; }
+
+        /* Turno del bot (eventos con el mismo group_key) */
+        .turn {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface);
+            overflow: hidden;
+        }
+        .turn-head {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            padding: 7px 12px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface-2);
+        }
+        .turn-title { flex: 1; font-size: 13px; font-weight: 600; color: var(--text); }
+        .turn-title .turn-count { color: var(--muted); font-weight: 500; }
+        .turn-list { display: flex; flex-direction: column; }
+        .turn-item { padding: 8px 12px; border-top: 1px solid var(--border); }
+        .turn-item:first-child { border-top: 0; }
+        .turn-item .ev-head { min-height: 0; padding-top: 0; }
+        .turn-foot { padding: 6px 12px 8px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-2); overflow-wrap: anywhere; }
+        .turn-foot .sep { color: var(--muted); margin: 0 4px; }
+
+        /* Mensajes */
+        .msg {
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--border-strong);
+            border-radius: 10px;
+            background: var(--surface);
+            padding: 9px 12px 10px;
+        }
+        .msg.role-ai { border-left-color: var(--c-violet); }
+        .msg.role-agent { border-left-color: var(--c-blue); }
+        .msg.role-external_app { border-left-color: var(--c-teal); }
+        .msg.role-template { border-left-color: var(--c-indigo); }
+        .msg.role-internal_note { background: var(--note-bg); border-color: var(--note-border); border-left-color: var(--c-amber); }
+        .msg-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+        .msg-author { font-size: 13px; font-weight: 600; color: var(--text); }
+        .msg-role { font-size: 12px; color: var(--text-2); }
+        .msg-right { margin-left: auto; display: inline-flex; align-items: baseline; gap: 8px; }
+        .msg-status { font-size: 12px; color: var(--muted); }
+        .msg-status.read { color: var(--c-blue); }
+        .msg-status.delivered { color: var(--c-emerald); }
+        .msg-status.failed { color: var(--c-red); font-weight: 500; }
+        .msg-text {
+            margin-top: 4px;
+            font-size: 13px;
+            line-height: 1.55;
+            color: var(--text);
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        .msg-text.clamped { max-height: 140px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 75%, transparent); mask-image: linear-gradient(#000 75%, transparent); }
+        .link-btn {
+            margin-top: 4px;
+            border: 0;
+            background: transparent;
+            padding: 0;
+            color: var(--brand);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .link-btn:hover { text-decoration: underline; }
+        .msg-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+        .pair {
+            font-size: 12px;
+            line-height: 1.5;
+            border-radius: 5px;
+            padding: 0 6px;
+            background: var(--surface-3);
+            color: var(--text);
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+        .pair b { font-weight: 500; color: var(--text-2); margin-right: 4px; }
+
+        /* Metadatos (abiertos por defecto) */
+        details.meta { margin-top: 8px; border-top: 1px dashed var(--border-strong); padding-top: 6px; }
+        .turn-item details.meta { margin-top: 6px; }
+        details.meta > summary {
+            list-style: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-2);
+            user-select: none;
+        }
+        details.meta > summary::-webkit-details-marker { display: none; }
+        details.meta > summary svg { width: 12px; height: 12px; transition: transform .12s; }
+        details.meta[open] > summary svg { transform: rotate(90deg); }
+        details.meta > summary:hover { color: var(--text); }
+        .meta-body { margin-top: 6px; display: flex; flex-direction: column; gap: 8px; }
+        .meta-section-title { font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 2px; letter-spacing: .02em; }
+        .kv {
+            margin: 0;
+            display: grid;
+            grid-template-columns: minmax(104px, 38%) minmax(0, 1fr);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--surface);
+        }
+        .kv > dt, .kv > dd {
+            margin: 0;
+            padding: 3px 8px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            line-height: 1.45;
+            min-width: 0;
+        }
+        .kv > dt:first-of-type, .kv > dt:first-of-type + dd { border-top: 0; }
+        .kv > dt { color: var(--text-2); background: var(--surface-2); overflow-wrap: anywhere; }
+        .kv > dd { color: var(--text); overflow-wrap: anywhere; }
+        .kv .kv { margin: 2px 0; }
+        .kv-empty { color: var(--muted); }
+        .kv-sub { color: var(--muted); }
+        .kv-list { margin: 0; padding-left: 16px; }
+        .kv-json {
+            margin: 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 11px;
+            white-space: pre-wrap;
+            color: var(--text-2);
+            max-height: 160px;
+            overflow: auto;
+        }
+
+        /* Estados de carga / vacío / error */
+        .state-card {
+            margin: 16px 0;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px 16px;
             text-align: center;
-            box-shadow: var(--shadow);
         }
         .state-icon {
-            width: 38px;
-            height: 38px;
+            width: 36px;
+            height: 36px;
             margin: 0 auto 10px;
-            border-radius: 12px;
-            background: var(--c-violet-soft);
-            color: var(--c-violet);
+            border-radius: 10px;
+            background: var(--brand-soft);
+            color: var(--brand);
             display: flex;
             align-items: center;
             justify-content: center;
         }
-        .state-icon svg { width: 19px; height: 19px; }
+        .state-icon svg { width: 18px; height: 18px; }
         .state-icon.danger { background: var(--c-red-soft); color: var(--c-red); }
-        .state-title { font-size: 12.5px; font-weight: 700; color: var(--text); margin: 0 0 4px; }
-        .state-text { font-size: 11.5px; line-height: 1.5; color: var(--muted); margin: 0; }
+        .state-title { font-size: 14px; font-weight: 600; margin: 0 0 4px; }
+        .state-text { font-size: 13px; color: var(--text-2); margin: 0; }
         .state-btn {
-            margin-top: 10px;
+            margin-top: 12px;
             border: 0;
-            background: var(--text);
-            color: var(--surface);
+            background: var(--brand);
+            color: #fff;
             border-radius: 8px;
-            padding: 6px 12px;
-            font-size: 11px;
-            font-weight: 700;
+            padding: 6px 14px;
+            font-size: 13px;
+            font-weight: 500;
             cursor: pointer;
         }
-        .skeleton { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-        .sk-row { display: flex; gap: 8px; }
-        .sk-dot { width: 22px; height: 22px; border-radius: 999px; background: var(--surface-3); flex: none; }
-        .sk-card { flex: 1; height: 54px; border-radius: 11px; background: var(--surface); border: 1px solid var(--border); position: relative; overflow: hidden; }
+        .skeleton { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+        .sk-row { display: flex; gap: 10px; }
+        .sk-dot { width: 24px; height: 24px; border-radius: 99px; background: var(--surface-3); flex: none; }
+        .sk-card { flex: 1; height: 56px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); position: relative; overflow: hidden; }
         .sk-card::after {
             content: '';
             position: absolute;
             inset: 0;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,.38), transparent);
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent);
             animation: shimmer 1.3s infinite;
         }
         html.dark .sk-card::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,.05), transparent); }
@@ -322,375 +517,39 @@
 
         .load-older {
             align-self: center;
-            margin: 10px 0 2px;
+            margin: 10px 0 4px;
             border: 1px solid var(--border);
             background: var(--surface);
             color: var(--text-2);
-            border-radius: 999px;
-            padding: 4px 11px;
-            font-size: 10.5px;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            box-shadow: var(--shadow);
-        }
-        .load-older:hover { background: var(--surface-2); }
-        .load-older:disabled { opacity: .6; cursor: default; }
-
-        .day-sep {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin: 13px 0 9px;
-            color: var(--muted);
-            font-size: 9.5px;
-            font-weight: 800;
-            letter-spacing: .07em;
-            text-transform: uppercase;
-        }
-        .day-sep::before, .day-sep::after { content: ''; height: 1px; background: var(--border); flex: 1; }
-
-        .item-row { display: flex; gap: 8px; align-items: stretch; }
-        .item-rail { width: 22px; flex: none; display: flex; flex-direction: column; align-items: center; position: relative; }
-        .rail-icon {
-            width: 22px;
-            height: 22px;
-            border-radius: 999px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 10px;
-            font-weight: 800;
-            z-index: 1;
-            border: 1px solid transparent;
-            flex: none;
-            margin-top: 7px;
-        }
-        .rail-icon svg { width: 12px; height: 12px; }
-        .rail-line {
-            width: 1.5px;
-            flex: 1;
-            background: var(--rail);
-            margin-top: 2px;
-            margin-bottom: -2px;
-            min-height: 8px;
-        }
-        .item-row:last-child .rail-line { display: none; }
-        .item-body { flex: 1; min-width: 0; padding-bottom: 9px; }
-        .item-row:last-child .item-body { padding-bottom: 0; }
-
-        /* Category colors */
-        .c-violet .rail-icon { background: var(--c-violet-soft); color: var(--c-violet); }
-        .c-indigo .rail-icon { background: var(--c-indigo-soft); color: var(--c-indigo); }
-        .c-blue .rail-icon { background: var(--c-blue-soft); color: var(--c-blue); }
-        .c-emerald .rail-icon { background: var(--c-emerald-soft); color: var(--c-emerald); }
-        .c-amber .rail-icon { background: var(--c-amber-soft); color: var(--c-amber); }
-        .c-orange .rail-icon { background: var(--c-orange-soft); color: var(--c-orange); }
-        .c-red .rail-icon { background: var(--c-red-soft); color: var(--c-red); }
-        .c-pink .rail-icon { background: var(--c-pink-soft); color: var(--c-pink); }
-        .c-teal .rail-icon { background: var(--c-teal-soft); color: var(--c-teal); }
-        .c-slate .rail-icon { background: var(--c-slate-soft); color: var(--c-slate); }
-
-        .cat-pill {
-            display: inline-flex;
-            align-items: center;
-            font-size: 9px;
-            font-weight: 800;
-            letter-spacing: .05em;
-            text-transform: uppercase;
-            padding: 1px 6px;
-            border-radius: 999px;
-            line-height: 1.5;
-        }
-        .c-violet .cat-pill { color: var(--c-violet); background: var(--c-violet-soft); }
-        .c-indigo .cat-pill { color: var(--c-indigo); background: var(--c-indigo-soft); }
-        .c-blue .cat-pill { color: var(--c-blue); background: var(--c-blue-soft); }
-        .c-emerald .cat-pill { color: var(--c-emerald); background: var(--c-emerald-soft); }
-        .c-amber .cat-pill { color: var(--c-amber); background: var(--c-amber-soft); }
-        .c-orange .cat-pill { color: var(--c-orange); background: var(--c-orange-soft); }
-        .c-red .cat-pill { color: var(--c-red); background: var(--c-red-soft); }
-        .c-pink .cat-pill { color: var(--c-pink); background: var(--c-pink-soft); }
-        .c-slate .cat-pill { color: var(--c-slate); background: var(--c-slate-soft); }
-
-        /* ── Event card ─────────────────────────────────────────── */
-        .event-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 11px;
-            padding: 7px 10px 8px;
-            box-shadow: var(--shadow);
-        }
-        .event-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-        .event-time {
-            margin-left: auto;
-            font-size: 9.5px;
-            color: var(--muted);
-            font-variant-numeric: tabular-nums;
-            white-space: nowrap;
-        }
-        .event-summary {
-            margin-top: 4px;
+            border-radius: 8px;
+            padding: 4px 12px;
             font-size: 12px;
-            line-height: 1.45;
-            color: var(--text);
             font-weight: 500;
-            overflow-wrap: anywhere;
-        }
-        .event-summary.muted { color: var(--text-2); }
-        .event-foot {
-            margin-top: 4px;
-            display: flex;
-            gap: 5px;
-            align-items: center;
-            flex-wrap: wrap;
-            font-size: 9.5px;
-            color: var(--muted);
-            line-height: 1.4;
-        }
-        .event-foot .sep { opacity: .55; }
-        .actor { font-weight: 600; color: var(--text-2); }
-        .source-tag {
-            font-size: 8.5px;
-            font-weight: 700;
-            letter-spacing: .04em;
-            text-transform: uppercase;
-            border-radius: 4px;
-            padding: 0 4px;
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            color: var(--muted);
-        }
-        .mini-code {
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: 10px;
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            border-radius: 5px;
-            padding: 0 5px;
-            color: var(--text-2);
-            max-width: 100%;
-            overflow-wrap: anywhere;
-        }
-
-        /* Variable diff */
-        .var-line { margin-top: 5px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-        .var-old {
-            font-size: 11px;
-            line-height: 1.45;
-            color: var(--muted);
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 1px 6px;
-            text-decoration: line-through;
-            text-decoration-color: var(--c-red);
-            max-width: 100%;
-            overflow-wrap: anywhere;
-        }
-        .var-arrow { color: var(--muted); font-size: 11px; flex: none; }
-        .var-new {
-            font-size: 11px;
-            line-height: 1.45;
-            font-weight: 700;
-            color: var(--c-amber);
-            background: var(--c-amber-soft);
-            border-radius: 6px;
-            padding: 1px 7px;
-            max-width: 100%;
-            overflow-wrap: anywhere;
-        }
-        .var-new.cleared { color: var(--muted); font-weight: 600; font-style: italic; background: var(--surface-2); }
-        .var-scope { font-size: 9px; color: var(--muted); font-weight: 600; }
-
-        details.details { margin-top: 5px; }
-        details.details > summary {
-            list-style: none;
             cursor: pointer;
             display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            font-size: 9.5px;
-            font-weight: 600;
-            color: var(--muted);
-            user-select: none;
-        }
-        details.details > summary::-webkit-details-marker { display: none; }
-        details.details > summary::before {
-            content: '▸';
-            font-size: 9px;
-            transition: transform .12s;
-        }
-        details.details[open] > summary::before { transform: rotate(90deg); }
-        details.details > summary:hover { color: var(--text-2); }
-        details.details pre {
-            margin: 4px 0 0;
-            padding: 6px 8px;
-            background: var(--code-bg);
-            border: 1px solid var(--border);
-            border-radius: 7px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            font-size: 9.5px;
-            line-height: 1.45;
-            color: var(--text-2);
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-            max-height: 190px;
-            overflow: auto;
-        }
-
-        /* ── Bot group card ─────────────────────────────────────── */
-        .group-card {
-            background: var(--surface);
-            border: 1px solid var(--ai-border);
-            border-radius: 12px;
-            box-shadow: var(--shadow);
-            overflow: hidden;
-        }
-        .group-head {
-            display: flex;
             align-items: center;
             gap: 6px;
-            padding: 7px 10px;
-            background: linear-gradient(90deg, var(--c-violet-soft), transparent);
-            border-bottom: 1px solid var(--border);
-            flex-wrap: wrap;
         }
-        .group-title { font-size: 10.5px; font-weight: 800; color: var(--c-violet); }
-        .group-head .event-time { margin-left: auto; }
-        .group-foot { padding: 0 10px 8px; }
-        .group-list { padding: 7px 10px 8px; display: flex; flex-direction: column; gap: 7px; }
-        .group-line { display: flex; gap: 7px; align-items: flex-start; }
-        .group-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 999px;
-            margin-top: 5px;
-            flex: none;
-            background: var(--c-slate);
-        }
-        .group-line.c-violet .group-dot { background: var(--c-violet); }
-        .group-line.c-indigo .group-dot { background: var(--c-indigo); }
-        .group-line.c-blue .group-dot { background: var(--c-blue); }
-        .group-line.c-emerald .group-dot { background: var(--c-emerald); }
-        .group-line.c-amber .group-dot { background: var(--c-amber); }
-        .group-line.c-orange .group-dot { background: var(--c-orange); }
-        .group-line.c-red .group-dot { background: var(--c-red); }
-        .group-line.c-pink .group-dot { background: var(--c-pink); }
-        .group-line.c-slate .group-dot { background: var(--c-slate); }
-        .group-line-body { flex: 1; min-width: 0; }
-        .group-line-summary { font-size: 11.5px; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
-        .group-line .cat-tag { font-size: 8.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
-
-        /* ── Message cards ──────────────────────────────────────── */
-        .msg-card {
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 8px 10px 8px;
-            background: var(--surface);
-            box-shadow: var(--shadow);
-            transition: box-shadow .15s;
-        }
-        .msg-card:hover { box-shadow: var(--shadow-hover); }
-        .msg-card.role-buyer { background: var(--buyer-bg); }
-        .msg-card.role-ai { background: var(--ai-bg); border-color: var(--ai-border); }
-        .msg-card.role-agent { background: var(--agent-bg); border-color: var(--agent-border); }
-        .msg-card.role-external_app { background: var(--external-bg); border-color: var(--external-border); }
-        .msg-card.role-internal_note { background: var(--note-bg); border-color: var(--note-border); border-style: dashed; }
-        .msg-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-        .msg-author { font-size: 11px; font-weight: 700; color: var(--text); }
-        .role-pill {
-            font-size: 8.5px;
-            font-weight: 800;
-            letter-spacing: .04em;
-            text-transform: uppercase;
-            border-radius: 999px;
-            padding: 1px 6px;
-            line-height: 1.5;
-        }
-        .role-buyer .role-pill { color: var(--c-slate); background: var(--c-slate-soft); }
-        .role-ai .role-pill { color: var(--c-violet); background: var(--c-violet-soft); }
-        .role-agent .role-pill { color: var(--c-blue); background: var(--c-blue-soft); }
-        .role-external_app .role-pill { color: var(--c-teal); background: var(--c-teal-soft); }
-        .role-internal_note .role-pill { color: var(--c-amber); background: var(--c-amber-soft); }
-        .role-template .role-pill { color: var(--c-indigo); background: var(--c-indigo-soft); }
-        .msg-time {
-            margin-left: auto;
-            font-size: 9.5px;
-            color: var(--muted);
-            font-variant-numeric: tabular-nums;
-            white-space: nowrap;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .msg-status { font-size: 9px; font-weight: 700; color: var(--muted); }
-        .msg-status.read { color: var(--c-blue); }
-        .msg-status.delivered { color: var(--c-emerald); }
-        .msg-status.failed { color: var(--c-red); }
-        .msg-content {
-            margin-top: 5px;
-            font-size: 12px;
-            line-height: 1.55;
-            color: var(--text);
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-        }
-        .msg-content.clamped { max-height: 132px; overflow: hidden; }
-        .msg-more-btn {
-            margin-top: 4px;
-            border: 0;
-            background: transparent;
-            padding: 0;
-            color: var(--c-violet);
-            font-size: 10px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .msg-more-btn:hover { text-decoration: underline; }
-        .msg-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-        .meta-pill {
-            display: inline-flex;
-            align-items: baseline;
-            gap: 4px;
-            font-size: 9.5px;
-            line-height: 1.5;
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 1px 6px;
-            color: var(--text-2);
-            max-width: 100%;
-            overflow-wrap: anywhere;
-        }
-        .meta-pill b { color: var(--muted); font-weight: 700; font-size: 8.5px; text-transform: uppercase; letter-spacing: .03em; }
-        .attach-chip { font-size: 9.5px; color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; display: inline-flex; gap: 4px; align-items: center; }
-        .attach-chip svg { width: 10px; height: 10px; }
-
-        .foot-note {
-            margin: 12px 0 0;
-            text-align: center;
-            font-size: 9.5px;
-            color: var(--muted);
-            line-height: 1.5;
-        }
+        .load-older svg { width: 13px; height: 13px; }
+        .load-older:hover { background: var(--surface-3); color: var(--text); }
+        .load-older:disabled { opacity: .6; cursor: default; }
+        .foot-note { margin: 14px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
     </style>
 </head>
 <body>
-    <header class="top">
-        <div class="top-row">
-            <div class="title-wrap">
-                <div class="eyebrow">Registro de actividad</div>
-                <h1 id="conv-title">Conversación</h1>
-                <div class="sub" id="conv-sub">Esperando contexto de la conversación…</div>
+    <header class="hdr">
+        <div class="hdr-top">
+            <div class="hdr-titles">
+                <h1 class="hdr-title" id="conv-title">Actividad</h1>
+                <div class="hdr-sub" id="conv-sub">Esperando contexto de la conversación…</div>
             </div>
             <button class="icon-btn" id="refresh-btn" title="Actualizar" aria-label="Actualizar">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
             </button>
         </div>
-        <div class="chips" id="meta-chips"></div>
-        <div class="filters" id="filters"></div>
+        <div class="facts" id="facts"></div>
+        <div class="labels" id="labels"></div>
+        <nav class="tabs" id="filters" aria-label="Filtros"></nav>
     </header>
 
     <main class="feed-wrap" id="feed-wrap">
@@ -710,12 +569,10 @@
         var conversationId = /^\d+$/.test(rawConversationParam) ? rawConversationParam : null;
         if (!/^\d+$/.test(accountId)) accountId = '';
 
-        // Tema inicial y sincronización con Chatwoot por appContext.
+        // Tema inicial; Chatwoot lo confirma por appContext (data.theme).
         if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
             document.documentElement.classList.add('dark');
         }
-        // Forzar consistencia de tema al recibir appContext (Chatwoot lo envía en data.theme).
-        var currentTheme = null;
 
         var state = {
             items: [],
@@ -727,17 +584,17 @@
             loadingOlder: false,
             initialized: false,
             requestSeq: 0,
-            openDetails: {},
-            expandedMessages: {},
-            stickToBottom: true
+            lastSignature: null,
+            closedDetails: {},
+            expandedMessages: {}
         };
 
         var FILTERS = [
             { id: 'all', label: 'Todo' },
-            { id: 'bot', label: 'Bot / IA' },
-            { id: 'variables', label: 'Variables' },
             { id: 'messages', label: 'Mensajes' },
-            { id: 'status', label: 'Estados y etiquetas' },
+            { id: 'bot', label: 'IA' },
+            { id: 'variables', label: 'Variables' },
+            { id: 'status', label: 'Estados' },
             { id: 'claim', label: 'Reclamo' }
         ];
 
@@ -765,16 +622,19 @@
             template:      { label: 'Plantilla',     color: 'indigo', icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/>' }
         };
 
-        var SOURCE_LABELS = {
-            chatwoot: 'Chatwoot',
-            reply_ai: 'Reply-AI',
-            n8n: 'n8n',
-            bridge: 'Bridge',
-            agent: 'Agente',
-            system: 'Sistema'
+        var SOURCE_LABELS = { chatwoot: 'Chatwoot', reply_ai: 'Reply-AI', n8n: 'n8n', bridge: 'Bridge', agent: 'Agente', system: 'Sistema' };
+        var STATUS_META = {
+            open: { label: 'Abierta', tone: 'emerald' },
+            resolved: { label: 'Resuelta', tone: 'blue' },
+            pending: { label: 'Pendiente', tone: 'amber' },
+            snoozed: { label: 'Pospuesta', tone: 'slate' }
         };
-
-        var BOT_STATE_LABELS = { activa: 'Bot activo', cerrada: 'Bot cerrado', needs_human: 'Derivada a humano', bloqueada: 'Mensajería bloqueada' };
+        var BOT_STATE_META = {
+            activa: { label: 'Bot activo', tone: 'violet' },
+            cerrada: { label: 'Bot cerrado', tone: 'slate' },
+            needs_human: { label: 'Derivada a humano', tone: 'orange' },
+            bloqueada: { label: 'Mensajería bloqueada', tone: 'red' }
+        };
         var HANDOFF_REASON_LABELS = {
             cliente_solicita_humano: 'el cliente pidió humano',
             enojado_2_turnos: 'cliente enojado',
@@ -785,9 +645,11 @@
             facturacion: 'facturación',
             close_limit: 'límite de cierres'
         };
-        var SOURCE_STATUS_LABELS = { open: 'Abierta', resolved: 'Resuelta', pending: 'Pendiente', snoozed: 'Pospuesta' };
         var ORDER_STATUS_LABELS = { paid: 'Pagada', cancelled: 'Cancelada', payment_required: 'Pago pendiente', payment_in_process: 'Pago en proceso', shipped: 'Enviada', delivered: 'Entregada', confirmed: 'Confirmada' };
+        var CLAIM_STATUS_LABELS = { opened: 'Abierto', closed: 'Cerrado' };
+        var CLAIM_STAGE_LABELS = { claim: 'Reclamo', dispute: 'Mediación', recontact: 'Recontacto' };
         var CONTROL_LABELS = ['atencion-humana', 'atencion-prioritaria', 'bot-procesando', 'mensajeria-bloqueada', 'reclamo-abierto', 'reclamo-mediacion', 'reclamo-cerrado', 'reclamo-pendiente-accion', 'reclamo-derivado'];
+        var MESSAGE_STATUS_LABELS = { sent: '✓ Enviado', delivered: '✓✓ Entregado', read: '✓✓ Leído', failed: '✕ Falló', progress: 'Enviando…' };
         var VARIABLE_KEY_LABELS = {
             pack_id: 'pack id', ml_order_id: 'orden ML', order_id: 'id de orden', orders_ids: 'ids de órdenes',
             ml_item_id: 'producto ML', ml_question_id: 'pregunta ML', ml_buyer_id: 'comprador ML',
@@ -805,6 +667,63 @@
             eta_status: 'estado de la fecha estimada', logistics_handoff_required: 'derivación logística requerida',
             logistics_handoff_reason: 'motivo de derivación logística', buyer_name: 'nombre del comprador'
         };
+
+        // Nombres legibles para los campos de metadatos (claves técnicas → etiqueta).
+        var FIELD_LABELS = {
+            message_id: 'ID del mensaje',
+            conversation_id: 'Conversación',
+            conversation_db_id: 'ID interno de la conversación',
+            message_type: 'Tipo',
+            content_type: 'Tipo de contenido',
+            private: 'Privado',
+            status: 'Estado',
+            external_error: 'Error externo',
+            source_id: 'Source ID',
+            ml_message_id: 'ID del mensaje en ML',
+            in_reply_to: 'Responde a',
+            in_reply_to_external_id: 'Responde a (externo)',
+            role_reason: 'Motivo del rol',
+            sender: 'Remitente',
+            created_at: 'Creado',
+            updated_at: 'Actualizado',
+            sentiment: 'Sentimiento',
+            content_length: 'Largo del contenido',
+            event_id: 'ID del evento',
+            category: 'Categoría',
+            kind: 'Tipo',
+            source: 'Origen',
+            actor_type: 'Tipo de actor',
+            group_key: 'Group key',
+            dedupe_key: 'Dedupe key',
+            occurred_at: 'Ocurrió',
+            recorded_at: 'Registrado',
+            recorded_delay_seconds: 'Demora (s)',
+            claim_db_id: 'ID interno del reclamo',
+            claim_id: 'Reclamo',
+            claim_status: 'Estado del reclamo',
+            claim_stage: 'Etapa del reclamo',
+            timeline_index: 'Posición en el timeline',
+            timeline_entry: 'Entrada del timeline',
+            chatwoot_message_id: 'ID del mensaje en Chatwoot',
+            standard_response_applied: 'Respuesta estándar aplicada',
+            standard_response_name: 'Respuesta estándar',
+            shipping_modality: 'Modalidad de envío',
+            logistics_handoff_required: 'Derivación logística',
+            logistics_handoff_reason: 'Motivo de derivación logística',
+            integration_error: 'Error de integración',
+            model_intent: 'Intención del modelo',
+            reason: 'Motivo',
+            attribute: 'Atributo',
+            from: 'Antes',
+            to: 'Después',
+            attachments: 'Adjuntos',
+            related_events: 'Eventos vinculados'
+        };
+        var MESSAGE_SECTIONS = [
+            { key: 'content_attributes', title: 'content_attributes' },
+            { key: 'additional_attributes', title: 'additional_attributes' },
+            { key: 'external_source_ids', title: 'external_source_ids' }
+        ];
 
         function esc(value) {
             return String(value === null || value === undefined ? '' : value)
@@ -833,10 +752,16 @@
             });
         }
         function parseTs(ts) { var d = new Date(ts); return isNaN(d.getTime()) ? null : d; }
-        function timeLabel(ts, withSeconds) {
+        function timeLabel(ts) {
             var d = parseTs(ts);
             if (!d) return '';
-            return d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: withSeconds ? '2-digit' : undefined, hour12: false });
+            return d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+        }
+        function dateTimeLabel(ts) {
+            var d = parseTs(ts);
+            if (!d) return String(ts);
+            var ms = String(d.getMilliseconds()).padStart(3, '0');
+            return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + timeLabel(ts) + '.' + ms;
         }
         function dayKey(ts) { var d = parseTs(ts); return d ? d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate() : 'nd'; }
         function dayLabel(ts) {
@@ -876,6 +801,7 @@
         }
         function categoryMeta(category) { return CATEGORY_META[category] || CATEGORY_META.system; }
         function roleMeta(role) { return ROLE_META[role] || ROLE_META.agent; }
+        function humanize(text) { return String(text || '').replace(/_/g, ' '); }
 
         function matchesFilter(item, filter) {
             if (filter === 'all') return true;
@@ -892,163 +818,185 @@
             return true;
         }
 
-        function prettyPayload(payload) {
-            if (!payload || typeof payload !== 'object' || Object.keys(payload).length === 0) return '';
-            try { return JSON.stringify(payload, null, 2); } catch (e) { return String(payload); }
+        // ── Metadatos: lista campo → valor ─────────────────────────
+        var ISO_TS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
+        function fieldLabel(key) { return FIELD_LABELS[key] || key; }
+        function senderValue(sender) {
+            var who = sender.name ? esc(sender.name) : '<span class="kv-empty">sin nombre</span>';
+            var ref = '<span class="kv-sub">' + esc(sender.type || '') + (sender.id !== undefined ? ' #' + esc(sender.id) : '') + '</span>';
+            return who + ' ' + ref + (sender.email ? '<br><span class="mono">' + esc(sender.email) + '</span>' : '');
         }
-        function renderDetails(key, payload, label) {
-            var pretty = prettyPayload(payload);
-            if (!pretty) return '';
-            var open = state.openDetails[key] ? ' open' : '';
-            return '<details class="details" data-key="' + esc(key) + '"' + open + '><summary>' + esc(label || 'Ver detalles') + '</summary><pre>' + esc(pretty) + '</pre></details>';
+        function attachmentValue(list) {
+            return '<ul class="kv-list">' + list.map(function (a) {
+                var size = a.byte_size ? ' · ' + (a.byte_size >= 1048576 ? (a.byte_size / 1048576).toFixed(1) + ' MB' : (a.byte_size / 1024).toFixed(1) + ' KB') : '';
+                return '<li>' + esc(a.filename || a.fallback_title || 'Adjunto') + ' <span class="kv-sub">' + esc([a.file_type, a.content_type].filter(Boolean).join(' · ')) + esc(size) + ' · #' + esc(a.id) + '</span></li>';
+            }).join('') + '</ul>';
         }
-
-        function eventDebugPayload(event) {
-            var details = {};
-            if (event.payload && typeof event.payload === 'object' && Object.keys(event.payload).length) details.payload = event.payload;
-            if (event.debug) details.registro = event.debug;
-            return details;
+        function relatedEventsValue(list) {
+            return '<ul class="kv-list">' + list.map(function (ev) {
+                return '<li><span class="mono">#' + esc(ev.event_id) + '</span> ' + esc(humanize(ev.kind)) + (ev.group_key ? ' <span class="kv-sub mono">' + esc(ev.group_key) + '</span>' : '') + '</li>';
+            }).join('') + '</ul>';
         }
-
-        function messageDebugPayload(item) {
+        function kvValue(key, value, depth) {
+            if (value === null || value === undefined || value === '') return '<span class="kv-empty">—</span>';
+            if (key === 'sender' && typeof value === 'object') return senderValue(value);
+            if (key === 'attachments' && Array.isArray(value)) return attachmentValue(value);
+            if (key === 'related_events' && Array.isArray(value)) return relatedEventsValue(value);
+            if (typeof value === 'boolean') return value ? 'Sí' : 'No';
+            if (typeof value === 'number') return '<span class="mono">' + esc(value) + '</span>';
+            if (typeof value === 'string') {
+                if (ISO_TS.test(value)) return '<span title="' + esc(value) + '">' + esc(dateTimeLabel(value)) + '</span>';
+                return /^[\w.:\-#@\/]+$/.test(value) ? '<span class="mono">' + esc(value) + '</span>' : esc(value);
+            }
+            if (Array.isArray(value) && value.every(function (v) { return v === null || typeof v !== 'object'; })) {
+                return value.length ? esc(value.join(', ')) : '<span class="kv-empty">—</span>';
+            }
+            if (depth < 1 && !Array.isArray(value) && Object.keys(value).length) return renderKv(value, depth + 1);
+            var json;
+            try { json = JSON.stringify(value, null, 2); } catch (e) { json = String(value); }
+            return '<pre class="kv-json">' + esc(json) + '</pre>';
+        }
+        function renderKv(obj, depth) {
+            var keys = Object.keys(obj || {});
+            if (!keys.length) return '';
+            return '<dl class="kv">' + keys.map(function (key) {
+                return '<dt title="' + esc(key) + '">' + esc(fieldLabel(key)) + '</dt><dd>' + kvValue(key, obj[key], depth || 0) + '</dd>';
+            }).join('') + '</dl>';
+        }
+        // sections: [{ title, data }] — se omiten las vacías.
+        function renderMeta(key, sections) {
+            var body = sections.filter(function (section) {
+                return section.data && typeof section.data === 'object' && Object.keys(section.data).length;
+            }).map(function (section) {
+                return '<div>' + (section.title ? '<div class="meta-section-title">' + esc(section.title) + '</div>' : '') + renderKv(section.data, 0) + '</div>';
+            }).join('');
+            if (!body) return '';
+            var open = state.closedDetails[key] ? '' : ' open';
+            return '<details class="meta" data-key="' + esc(key) + '"' + open + '><summary>' +
+                svg('<path d="M9 6l6 6-6 6"/>') + 'Metadatos</summary><div class="meta-body">' + body + '</div></details>';
+        }
+        function messageMetaSections(item) {
             var debug = Object.assign({}, item.debug || {});
             var related = state.items.filter(function (other) {
                 var payload = other.payload || {};
                 return other.type === 'event' && payload.chatwoot_message_id !== undefined && String(payload.chatwoot_message_id) === String(item.id);
             }).map(function (other) { return { event_id: other.id, kind: other.kind, group_key: other.group_key }; });
-            if (related.length) debug.related_events = related;
-            return debug;
+            var sections = [];
+            var main = {};
+            Object.keys(debug).forEach(function (key) {
+                var isSection = MESSAGE_SECTIONS.some(function (s) { return s.key === key; });
+                // La conversación ya está en la cabecera: no repetirla en cada mensaje.
+                var isConversation = key === 'conversation_id' || key === 'conversation_db_id';
+                if (!isSection && !isConversation && key !== 'attachments') main[key] = debug[key];
+            });
+            if (debug.attachments && debug.attachments.length) main.attachments = debug.attachments;
+            if (related.length) main.related_events = related;
+            sections.push({ title: 'Mensaje', data: main });
+            MESSAGE_SECTIONS.forEach(function (section) {
+                if (debug[section.key]) sections.push({ title: section.title, data: debug[section.key] });
+            });
+            return sections;
+        }
+        function eventMetaSections(event) {
+            var payload = Object.assign({}, event.payload || {});
+            // En variables, el cambio ya se ve arriba: no repetirlo en los datos.
+            if (event.category === 'variable') ['from', 'to', 'key', 'label', 'field'].forEach(function (k) { delete payload[k]; });
+            return [{ title: 'Datos', data: payload }, { title: 'Registro', data: event.debug }];
         }
 
-        function renderVariableDiff(event) {
+        // ── Render de ítems ───────────────────────────────────────
+        function rowHtml(tone, icon, inner) {
+            return '<div class="row k-' + tone + '"><div class="rail"><div class="node">' + svg(icon) + '</div><div class="line"></div></div>' +
+                '<div class="body">' + inner + '</div></div>';
+        }
+        function eventSubline(item) {
+            var bits = [esc(categoryMeta(item.category).label)];
+            if (item.actor_name) bits.push(esc(item.actor_name));
+            var source = SOURCE_LABELS[item.source] || item.source;
+            if (source && source !== item.actor_name) bits.push(esc(source));
+            return '<div class="ev-sub">' + bits.join('<span class="sep">·</span>') + '</div>';
+        }
+        function variableDiffHtml(event) {
             var payload = event.payload || {};
-            var key = payload.key || payload.field;
-            if (!key) return '';
-            var name = variableName(event);
             var hasFrom = Object.prototype.hasOwnProperty.call(payload, 'from');
             var hasTo = Object.prototype.hasOwnProperty.call(payload, 'to');
             if (!hasFrom && !hasTo) return '';
-            var fromVal = payload.from;
-            var toVal = payload.to;
-            var cleared = isEmptyValue(toVal) && !isEmptyValue(fromVal);
-            var scope = payload.attribute === 'additional_attributes' ? 'atributos adicionales' :
-                payload.attribute === 'custom_attributes' ? 'atributos personalizados' :
-                    payload.context ? 'contexto IA' : payload.order_db_id ? 'pedido' : '';
-            var html = '<div class="var-line">';
-            if (!isEmptyValue(fromVal)) {
-                html += '<span class="var-old" title="' + esc(formatValue(fromVal)) + '">' + esc(shortText(formatValue(fromVal), 90)) + '</span>';
-                html += '<span class="var-arrow">→</span>';
+            var html = '<div class="diff">';
+            if (!isEmptyValue(payload.from)) {
+                html += '<span class="diff-old" title="' + esc(formatValue(payload.from)) + '">' + esc(shortText(formatValue(payload.from), 90)) + '</span><span class="diff-arrow">→</span>';
             }
-            if (isEmptyValue(toVal)) {
-                html += '<span class="var-new cleared">limpiada</span>';
-            } else {
-                html += '<span class="var-new" title="' + esc(formatValue(toVal)) + '">' + esc(shortText(formatValue(toVal), 130)) + '</span>';
-            }
-            html += '</div>';
-            var title = '<div class="event-summary">Variable “<b>' + esc(name) + '</b>”' +
-                (cleared ? ' se limpió' : ' se actualizó') +
-                (scope ? ' <span class="var-scope">· ' + esc(scope) + '</span>' : '') + '</div>';
-            return title + html;
+            html += isEmptyValue(payload.to)
+                ? '<span class="diff-new cleared">limpiada</span>'
+                : '<span class="diff-new" title="' + esc(formatValue(payload.to)) + '">' + esc(shortText(formatValue(payload.to), 130)) + '</span>';
+            return html + '</div>';
         }
-
-        function renderEventContent(event, compact) {
-            var meta = categoryMeta(event.category);
-            if (event.category === 'variable' && (event.payload || {}).key !== undefined) {
-                var diff = renderVariableDiff(event);
-                if (diff && event.payload && (event.payload.from !== undefined || event.payload.to !== undefined)) {
-                    return diff + renderDetails(event.key, eventDebugPayload(event), compact ? 'Detalles' : 'Ver detalles técnicos');
-                }
+        function eventTitle(event) {
+            var payload = event.payload || {};
+            if (event.category === 'variable' && (payload.key || payload.field)) {
+                var cleared = isEmptyValue(payload.to) && !isEmptyValue(payload.from);
+                var scope = payload.attribute === 'additional_attributes' ? 'atributos adicionales' :
+                    payload.attribute === 'custom_attributes' ? 'atributos personalizados' :
+                        payload.context ? 'contexto IA' : payload.order_db_id ? 'pedido' : '';
+                return 'Variable “' + esc(variableName(event)) + '” ' + (cleared ? 'limpiada' : 'actualizada') +
+                    (scope ? ' <span class="kv-sub">· ' + esc(scope) + '</span>' : '');
             }
-            var summary = esc(event.summary || '');
-            var html = '<div class="event-summary">' + summary + '</div>';
-            if (event.category === 'label' && event.payload && event.payload.label && String(event.summary || '').indexOf(event.payload.label) === -1) {
-                html += '<div class="var-line"><span class="mini-code">' + esc(event.payload.label) + '</span></div>';
-            }
-            html += renderDetails(event.key, eventDebugPayload(event), compact ? 'Detalles' : 'Ver detalles técnicos');
-            return html;
+            return esc(event.summary || humanize(event.kind));
         }
-
+        function eventInner(item, compact) {
+            var html = '<div class="ev-head"><span class="ev-title">' + eventTitle(item) + '</span><span class="time">' + esc(timeLabel(item.ts)) + '</span></div>';
+            if (!compact) html += eventSubline(item);
+            if (item.category === 'variable') html += variableDiffHtml(item);
+            if (item.category === 'label' && item.payload && item.payload.label && String(item.summary || '').indexOf(item.payload.label) === -1) {
+                html += '<div class="diff"><span class="tag">' + esc(item.payload.label) + '</span></div>';
+            }
+            return html + renderMeta(item.key, eventMetaSections(item));
+        }
         function renderEventRow(item) {
             var meta = categoryMeta(item.category);
-            var source = SOURCE_LABELS[item.source] || item.source;
-            var actor = item.actor_name ? '<span class="actor">' + esc(item.actor_name) + '</span>' + (source ? '<span class="sep">·</span>' : '') : '';
-            var foot = '<div class="event-foot">' + actor + (source ? '<span class="source-tag">' + esc(source) + '</span>' : '') + '</div>';
-            return '<div class="item-row c-' + meta.color + '">' +
-                '<div class="item-rail"><div class="rail-icon">' + svg(meta.icon) + '</div><div class="rail-line"></div></div>' +
-                '<div class="item-body"><div class="event-card">' +
-                '<div class="event-head"><span class="cat-pill">' + esc(meta.label) + '</span><span class="event-time">' + esc(timeLabel(item.ts, true)) + '</span></div>' +
-                renderEventContent(item, false) + foot +
-                '</div></div></div>';
+            return rowHtml(meta.color, meta.icon, eventInner(item, false));
         }
-
         function renderGroupCard(block) {
             var first = block.items[0];
-            var items = block.items;
-            var meta = categoryMeta(first.category || 'bot');
             var source = SOURCE_LABELS[first.source] || first.source;
-            var lines = items.map(function (ev) {
-                var m = categoryMeta(ev.category);
-                var catTag = m.label ? '<span class="cat-tag">' + esc(m.label) + '</span> ' : '';
-                return '<div class="group-line c-' + m.color + '">' +
-                    '<div class="group-dot"></div>' +
-                    '<div class="group-line-body">' +
-                    (ev.category === 'variable' ? renderEventContent(ev, true) : '<div class="group-line-summary">' + catTag + esc(ev.summary || '') + renderDetails(ev.key, eventDebugPayload(ev), 'Detalles') + '</div>') +
-                    '</div></div>';
+            var lines = block.items.map(function (ev) {
+                return '<div class="turn-item">' + eventInner(ev, true) + '</div>';
             }).join('');
-            var actorHtml = first.actor_name ? '<span class="actor">' + esc(first.actor_name) + '</span>' + (source ? '<span class="sep">·</span>' : '') : '';
-            return '<div class="item-row c-' + meta.color + '">' +
-                '<div class="item-rail"><div class="rail-icon">' + svg(meta.icon) + '</div><div class="rail-line"></div></div>' +
-                '<div class="item-body"><div class="group-card">' +
-                '<div class="group-head">' +
-                '<span class="group-title">Acciones del bot</span>' +
-                '<span class="event-time">' + esc(timeLabel(first.ts, true)) + '</span>' +
-                '</div>' +
-                '<div class="group-list">' + lines + '</div>' +
-                '<div class="event-foot group-foot">' + actorHtml + (source ? '<span class="source-tag">' + esc(source) + '</span>' : '') + '</div>' +
-                '</div></div></div>';
+            var foot = [first.actor_name, source && source !== first.actor_name ? source : null, first.group_key].filter(Boolean);
+            var inner = '<div class="turn">' +
+                '<div class="turn-head"><span class="turn-title">Turno de la IA <span class="turn-count">· ' + block.items.length + ' acciones</span></span><span class="time">' + esc(timeLabel(first.ts)) + '</span></div>' +
+                '<div class="turn-list">' + lines + '</div>' +
+                '<div class="turn-foot">' + foot.map(esc).join('<span class="sep">·</span>') + '</div>' +
+                '</div>';
+            return rowHtml('violet', CATEGORY_META.bot.icon, inner);
         }
-
         function renderMessageRow(item) {
             var meta = roleMeta(item.role);
-            var roleLabel = meta.label;
-            var status = item.status ? '<span class="msg-status ' + esc(item.status) + '">' + (item.status === 'read' ? '✓✓ leído' : item.status === 'delivered' ? '✓✓ entregado' : item.status === 'failed' ? '✕ falló' : '✓ enviado') + '</span>' : '';
-            var contentKey = item.key;
-            var expanded = !!state.expandedMessages[contentKey];
-            var isLong = ((item.content || '').length > 280) || (((item.content || '').indexOf('\n') !== -1) && (item.content || '').length > 160);
-            var contentClass = 'msg-content' + (isLong && !expanded ? ' clamped' : '');
-            var moreBtn = isLong ? '<button class="msg-more-btn" data-action="toggle-msg" data-key="' + esc(contentKey) + '">' + (expanded ? 'Ver menos' : 'Ver mensaje completo') + '</button>' : '';
-            var metaHtml = '';
-            if (item.metadata && item.metadata.length) {
-                metaHtml += item.metadata.map(function (pair) {
-                    return '<span class="meta-pill"><b>' + esc(pair.label) + '</b>' + esc(pair.value) + '</span>';
-                }).join('');
-            }
-            if (item.attachments_count) {
-                metaHtml += '<span class="attach-chip">' + svg('<path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66L9.64 17.2a2 2 0 0 1-2.83-2.83l8.49-8.48"/>') + item.attachments_count + ' adjunto' + (item.attachments_count === 1 ? '' : 's') + '</span>';
-            }
-            var raw = renderDetails(contentKey, messageDebugPayload(item), 'Ver metadata técnica');
-            return '<div class="item-row c-' + meta.color + '">' +
-                '<div class="item-rail"><div class="rail-icon">' + svg(meta.icon) + '</div><div class="rail-line"></div></div>' +
-                '<div class="item-body"><div class="msg-card role-' + esc(item.role) + '">' +
-                '<div class="msg-head">' +
-                '<span class="msg-author">' + esc(item.author_name || roleLabel) + '</span>' +
-                '<span class="role-pill">' + esc(roleLabel) + '</span>' +
-                '<span class="msg-time">' + status + esc(timeLabel(item.ts, true)) + '</span>' +
-                '</div>' +
-                '<div class="' + contentClass + '">' + esc(item.content || '') + '</div>' + moreBtn +
-                (metaHtml ? '<div class="msg-meta">' + metaHtml + '</div>' : '') + raw +
-                '</div></div></div>';
+            var content = item.content || '';
+            var expanded = !!state.expandedMessages[item.key];
+            var isLong = content.length > 320 || (content.split('\n').length > 6);
+            var status = item.status && item.role !== 'buyer' && item.role !== 'internal_note'
+                ? '<span class="msg-status ' + esc(item.status) + '">' + esc(MESSAGE_STATUS_LABELS[item.status] || item.status) + '</span>' : '';
+            var tags = (item.metadata || []).map(function (pair) {
+                return '<span class="pair"><b>' + esc(pair.label) + '</b>' + esc(pair.value) + '</span>';
+            });
+            if (item.attachments_count) tags.push('<span class="pair"><b>Adjuntos</b>' + esc(item.attachments_count) + '</span>');
+            var inner = '<div class="msg role-' + esc(item.role) + '">' +
+                '<div class="msg-head"><span class="msg-author">' + esc(item.author_name || meta.label) + '</span>' +
+                '<span class="msg-role">' + esc(meta.label) + '</span>' +
+                '<span class="msg-right">' + status + '<span class="time">' + esc(timeLabel(item.ts)) + '</span></span></div>' +
+                (content ? '<div class="msg-text' + (isLong && !expanded ? ' clamped' : '') + '">' + esc(content) + '</div>' : '') +
+                (isLong ? '<button class="link-btn" data-action="toggle-msg" data-key="' + esc(item.key) + '">' + (expanded ? 'Ver menos' : 'Ver mensaje completo') + '</button>' : '') +
+                (tags.length ? '<div class="msg-tags">' + tags.join('') + '</div>' : '') +
+                renderMeta(item.key, messageMetaSections(item)) +
+                '</div>';
+            return rowHtml(meta.color, meta.icon, inner);
         }
-
         function renderClaimRow(item) {
             var meta = categoryMeta('claim');
-            return '<div class="item-row c-' + meta.color + '">' +
-                '<div class="item-rail"><div class="rail-icon">' + svg(meta.icon) + '</div><div class="rail-line"></div></div>' +
-                '<div class="item-body"><div class="event-card">' +
-                '<div class="event-head"><span class="cat-pill">' + esc(meta.label) + '</span><span class="event-time">' + esc(timeLabel(item.ts, true)) + '</span></div>' +
-                '<div class="event-summary">' + esc(item.summary || '') + '</div>' +
-                renderDetails(item.key, eventDebugPayload(item), 'Ver detalles técnicos') +
-                '</div></div></div>';
+            var inner = '<div class="ev-head"><span class="ev-title">' + esc(item.summary || '') + '</span><span class="time">' + esc(timeLabel(item.ts)) + '</span></div>' +
+                '<div class="ev-sub">Timeline del reclamo</div>' +
+                renderMeta(item.key, [{ title: 'Datos', data: item.payload }, { title: 'Registro', data: item.debug }]);
+            return rowHtml(meta.color, meta.icon, inner);
         }
 
         function renderBlocks(items) {
@@ -1070,65 +1018,67 @@
             return blocks;
         }
 
+        // ── Cabecera ─────────────────────────────────────────────
+        function badge(label, tone) { return '<span class="badge t-' + esc(tone || 'slate') + '">' + esc(label) + '</span>'; }
+        function fact(label, valueHtml, title, wide) {
+            return '<div class="fact' + (wide ? ' wide' : '') + '"><div class="fact-label">' + esc(label) + '</div><div class="fact-value"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + valueHtml + '</div></div>';
+        }
         function renderHeader() {
             var conv = state.conversation;
             var titleEl = document.getElementById('conv-title');
             var subEl = document.getElementById('conv-sub');
-            var chipsEl = document.getElementById('meta-chips');
+            var factsEl = document.getElementById('facts');
+            var labelsEl = document.getElementById('labels');
             if (!conv) {
-                titleEl.textContent = conversationId ? 'Conversación #' + conversationId : 'Conversación';
+                titleEl.innerHTML = 'Actividad' + (conversationId ? ' <span class="hdr-id">#' + esc(conversationId) + '</span>' : '');
                 subEl.textContent = 'Esperando contexto de la conversación…';
-                chipsEl.innerHTML = '';
+                factsEl.innerHTML = '';
+                labelsEl.innerHTML = '';
                 return;
             }
-            titleEl.textContent = 'Conversación #' + conv.id;
-            var parts = [];
-            if (conv.contact && conv.contact.name) parts.push(conv.contact.name);
-            if (conv.inbox) parts.push(conv.inbox);
-            if (conv.assignee_name) parts.push('Asignada a ' + conv.assignee_name);
-            if (conv.team_name) parts.push('Equipo ' + conv.team_name);
-            subEl.textContent = parts.join(' · ') || 'Sin datos de contacto';
+            titleEl.innerHTML = 'Actividad <span class="hdr-id">#' + esc(conv.id) + '</span>';
+            var subParts = [];
+            if (conv.contact && conv.contact.name) subParts.push(conv.contact.name);
+            if (conv.inbox) subParts.push(conv.inbox);
+            subEl.textContent = subParts.join(' · ') || 'Sin datos de contacto';
 
-            var chips = [];
-            var statusKey = conv.status || '';
-            chips.push('<span class="chip ' + esc(statusKey) + '">' + esc(SOURCE_STATUS_LABELS[statusKey] || conv.status_label || statusKey) + '</span>');
-            if (conv.order) {
-                var order = conv.order;
-                var botState = order.estado_conversacion || '';
-                var botClass = botState === 'needs_human' ? 'bot-warn' : botState === 'bloqueada' ? 'bot-danger' : botState === 'activa' ? 'bot-active' : '';
-                if (botState) {
-                    var botLabel = BOT_STATE_LABELS[botState] || botState;
-                    var reason = order.handoff_reason ? ' · ' + (HANDOFF_REASON_LABELS[order.handoff_reason] || String(order.handoff_reason).replace(/_/g, ' ')) : '';
-                    chips.push('<span class="chip ' + botClass + '">' + esc(botLabel) + esc(reason) + '</span>');
-                }
-                var orderBits = [];
-                if (order.id) orderBits.push('Venta #' + order.id);
-                if (order.order_status) orderBits.push(ORDER_STATUS_LABELS[order.order_status] || order.order_status);
-                if (order.shipping_mode) orderBits.push('Envío ' + order.shipping_mode);
-                if (orderBits.length) chips.push('<span class="chip order">' + esc(orderBits.join(' · ')) + '</span>');
+            var facts = [];
+            var statusMeta = STATUS_META[conv.status] || { label: conv.status_label || conv.status || '—', tone: 'slate' };
+            facts.push(fact('Estado', badge(statusMeta.label, statusMeta.tone)));
+            var order = conv.order;
+            if (order && order.estado_conversacion) {
+                var botMeta = BOT_STATE_META[order.estado_conversacion] || { label: humanize(order.estado_conversacion), tone: 'slate' };
+                var reason = order.handoff_reason ? (HANDOFF_REASON_LABELS[order.handoff_reason] || humanize(order.handoff_reason)) : '';
+                facts.push(fact('IA', badge(botMeta.label, botMeta.tone) + (reason ? ' <span class="fact-note">' + esc(reason) + '</span>' : ''), reason, !!reason));
             }
+            facts.push(fact('Asignado a', conv.assignee_name ? esc(conv.assignee_name) : '<span class="fact-note">Sin asignar</span>', conv.assignee_name));
+            if (conv.team_name) facts.push(fact('Equipo', esc(conv.team_name), conv.team_name));
+            if (order && (order.id || order.order_status)) {
+                var orderText = (order.id ? '#' + order.id : 'Venta') + (order.order_status ? ' · ' + (ORDER_STATUS_LABELS[order.order_status] || order.order_status) : '');
+                facts.push(fact('Venta', esc(orderText) + (order.item_title ? '<div class="fact-note">' + esc(order.item_title) + '</div>' : ''), null, true));
+            }
+            if (order && order.shipping_mode) facts.push(fact('Envío', esc(order.shipping_mode)));
             if (conv.claim) {
-                var claimBits = ['Reclamo #' + conv.claim.id];
-                if (conv.claim.status) claimBits.push(conv.claim.status === 'opened' ? 'abierto' : conv.claim.status);
-                if (conv.claim.stage) claimBits.push(conv.claim.stage === 'dispute' ? 'mediación' : conv.claim.stage);
-                chips.push('<span class="chip claim">' + esc(claimBits.join(' · ')) + '</span>');
+                var claimText = '#' + conv.claim.id + [conv.claim.status ? CLAIM_STATUS_LABELS[conv.claim.status] || conv.claim.status : null,
+                    conv.claim.stage ? CLAIM_STAGE_LABELS[conv.claim.stage] || conv.claim.stage : null].filter(Boolean).map(function (t) { return ' · ' + t; }).join('');
+                facts.push(fact('Reclamo', esc(claimText), null, true));
             }
-            (conv.labels || []).forEach(function (label) {
-                var control = CONTROL_LABELS.indexOf(label) !== -1;
-                chips.push('<span class="chip label' + (control ? ' control' : '') + '">' + esc(label) + '</span>');
-            });
-            chipsEl.innerHTML = chips.join('');
+            factsEl.innerHTML = facts.join('');
+
+            var labels = conv.labels || [];
+            labelsEl.innerHTML = labels.length ? '<span class="labels-title">Etiquetas</span>' + labels.map(function (label) {
+                return '<span class="label-tag' + (CONTROL_LABELS.indexOf(label) !== -1 ? ' control' : '') + '">' + esc(label) + '</span>';
+            }).join('') : '';
         }
 
         function renderFilters() {
             var el = document.getElementById('filters');
-            var counts = {};
-            FILTERS.forEach(function (filter) {
-                counts[filter.id] = state.items.filter(function (item) { return matchesFilter(item, filter.id); }).length;
-            });
             el.innerHTML = FILTERS.map(function (filter) {
-                return '<button class="filter-btn' + (state.filter === filter.id ? ' active' : '') + '" data-filter="' + esc(filter.id) + '">' +
-                    esc(filter.label) + '<span class="filter-count">' + counts[filter.id] + '</span></button>';
+                var count = state.items.filter(function (item) { return matchesFilter(item, filter.id); }).length;
+                // Ocultar filtros sin resultados (salvo "Todo" y el activo) para no sumar ruido.
+                if (!count && filter.id !== 'all' && filter.id !== state.filter) return '';
+                return '<button class="tab' + (state.filter === filter.id ? ' active' : '') + '" data-filter="' + esc(filter.id) + '">' +
+                    esc(filter.label) + '<span class="tab-count">' + count + '</span></button>';
             }).join('');
         }
 
@@ -1145,7 +1095,7 @@
                 '<div class="state-icon">' + svg('<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/>') + '</div>' +
                 '<p class="state-title">' + (filtered ? 'Sin resultados para este filtro' : 'Sin actividad registrada') + '</p>' +
                 '<p class="state-text">' + (filtered
-                    ? 'Probá cambiando el filtro para ver el resto de los eventos y mensajes de la conversación.'
+                    ? 'Probá con otro filtro para ver el resto de la actividad.'
                     : 'Los cambios de estado, etiquetas, mensajes y acciones de la IA van a aparecer acá a medida que ocurran.') + '</p>' +
                 '</div>';
         }
@@ -1153,7 +1103,7 @@
             return '<div class="state-card">' +
                 '<div class="state-icon">' + svg('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>') + '</div>' +
                 '<p class="state-title">Esperando contexto de la conversación</p>' +
-                '<p class="state-text">La Dashboard App recibe los datos de la conversación desde Chatwoot. Si esto persiste, recargá la conversación.</p>' +
+                '<p class="state-text">La app recibe los datos de la conversación desde Chatwoot. Si esto persiste, recargá la conversación.</p>' +
                 '</div>';
         }
         function errorHtml(message) {
@@ -1185,24 +1135,24 @@
                 html += '<button class="load-older" id="load-older-btn"' + (state.loadingOlder ? ' disabled' : '') + '>' +
                     svg('<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>') + (state.loadingOlder ? 'Cargando…' : 'Cargar actividad anterior') + '</button>';
             }
-            var blocks = renderBlocks(items);
             var lastDay = null;
-            blocks.forEach(function (block) {
+            renderBlocks(items).forEach(function (block) {
                 var key = dayKey(block.ts);
                 if (key !== lastDay) {
-                    html += '<div class="day-sep">' + esc(dayLabel(block.ts)) + '</div>';
+                    html += '<div class="day-sep"><span>' + esc(dayLabel(block.ts)) + '</span></div>';
                     lastDay = key;
                 }
                 if (block.type === 'group') {
                     html += block.items.length > 1 ? renderGroupCard(block) : renderEventRow(block.items[0]);
-                } else if (block.type === 'single') {
-                    var item = block.item;
-                    if (item.type === 'message') html += renderMessageRow(item);
-                    else if (item.type === 'claim_event') html += renderClaimRow(item);
-                    else html += renderEventRow(item);
+                } else if (block.item.type === 'message') {
+                    html += renderMessageRow(block.item);
+                } else if (block.item.type === 'claim_event') {
+                    html += renderClaimRow(block.item);
+                } else {
+                    html += renderEventRow(block.item);
                 }
             });
-            html += '<p class="foot-note">Actualización automática cada 10 segundos · ' + state.items.length + ' elementos cargados</p>';
+            html += '<p class="foot-note">Se actualiza cada 10 segundos · ' + state.items.length + ' elementos cargados</p>';
             feed.innerHTML = html;
         }
 
@@ -1214,10 +1164,16 @@
 
         function setTheme(theme) {
             if (!theme) return;
-            currentTheme = theme;
             document.documentElement.classList.toggle('dark', theme === 'dark');
         }
 
+        function sortItems() {
+            state.items.sort(function (a, b) {
+                if (a.ts < b.ts) return -1;
+                if (a.ts > b.ts) return 1;
+                return String(a.key).localeCompare(String(b.key));
+            });
+        }
         function mergeItems(newItems, reset) {
             if (reset) {
                 state.items = newItems.slice();
@@ -1227,11 +1183,13 @@
                 newItems.forEach(function (item) { existing[item.key] = item; });
                 state.items = Object.keys(existing).map(function (key) { return existing[key]; });
             }
-            state.items.sort(function (a, b) {
-                if (a.ts < b.ts) return -1;
-                if (a.ts > b.ts) return 1;
-                return String(a.key).localeCompare(String(b.key));
-            });
+            sortItems();
+        }
+        // Si el usuario está seleccionando texto dentro del registro, no redibujar (perdería la selección).
+        function isSelectingInFeed() {
+            var selection = window.getSelection ? window.getSelection() : null;
+            if (!selection || selection.isCollapsed || !selection.anchorNode) return false;
+            return document.getElementById('feed').contains(selection.anchorNode);
         }
 
         function loadLog(options) {
@@ -1251,32 +1209,26 @@
                 state.items = [];
                 state.hasMore = false;
                 state.oldestCursor = null;
+                state.lastSignature = null;
             }
             if (!state.initialized) renderFeed();
 
             var url = '/dashboard/conversation-log/panel-data?conversation_id=' + encodeURIComponent(conversationId);
-            if (opts.before) url += '&before=' + encodeURIComponent(opts.before);
 
             return api(url).then(function (data) {
                 if (seq !== state.requestSeq) return;
+                // Polling sin cambios: no redibujar (conserva scroll, selección y detalles).
+                var signature = JSON.stringify([data.conversation, data.items, data.has_more]);
+                if (!opts.reset && !opts.manual && signature === state.lastSignature) return;
+                if (!opts.reset && !opts.manual && isSelectingInFeed()) return;
+                state.lastSignature = signature;
                 state.loadError = null;
                 state.conversation = data.conversation || state.conversation;
-                if (opts.before) {
-                    var existing = {};
-                    state.items.forEach(function (item) { existing[item.key] = item; });
-                    (data.items || []).forEach(function (item) { existing[item.key] = item; });
-                    state.items = Object.keys(existing).map(function (key) { return existing[key]; });
-                    state.items.sort(function (a, b) {
-                        if (a.ts < b.ts) return -1;
-                        if (a.ts > b.ts) return 1;
-                        return String(a.key).localeCompare(String(b.key));
-                    });
-                    if (data.has_more !== undefined) state.hasMore = !!data.has_more;
-                    if (data.oldest_cursor) state.oldestCursor = data.oldest_cursor;
-                } else {
-                    mergeItems(data.items || [], !!opts.reset);
+                mergeItems(data.items || [], !!opts.reset);
+                // La paginación hacia atrás la define la primera página; el polling solo suma lo nuevo.
+                if (opts.reset || state.oldestCursor === null) {
                     state.hasMore = !!data.has_more;
-                    state.oldestCursor = data.oldest_cursor || state.oldestCursor;
+                    state.oldestCursor = data.oldest_cursor || null;
                 }
                 state.initialized = true;
                 try {
@@ -1286,13 +1238,7 @@
                     var feedEl = document.getElementById('feed');
                     if (feedEl) feedEl.innerHTML = errorHtml('No se pudo dibujar el registro: ' + renderError.message);
                 }
-                if (opts.loadOlder) {
-                    // Conservar la posición visual al prependear actividad anterior.
-                    var addedHeight = feedWrap.scrollHeight - (opts.prevScrollHeight || 0);
-                    feedWrap.scrollTop = (opts.prevScrollTop || 0) + Math.max(addedHeight, 0);
-                } else if (wasNearBottom || opts.reset) {
-                    feedWrap.scrollTop = feedWrap.scrollHeight;
-                }
+                if (wasNearBottom || opts.reset) feedWrap.scrollTop = feedWrap.scrollHeight;
             }).catch(function (error) {
                 if (seq !== state.requestSeq) return;
                 if (!state.items.length) {
@@ -1318,15 +1264,7 @@
             var prevScrollTop = feedWrap.scrollTop;
             api('/dashboard/conversation-log/panel-data?conversation_id=' + encodeURIComponent(conversationId) + '&before=' + encodeURIComponent(state.oldestCursor))
                 .then(function (data) {
-                    var existing = {};
-                    state.items.forEach(function (item) { existing[item.key] = item; });
-                    (data.items || []).forEach(function (item) { existing[item.key] = item; });
-                    state.items = Object.keys(existing).map(function (key) { return existing[key]; });
-                    state.items.sort(function (a, b) {
-                        if (a.ts < b.ts) return -1;
-                        if (a.ts > b.ts) return 1;
-                        return String(a.key).localeCompare(String(b.key));
-                    });
+                    mergeItems(data.items || [], false);
                     state.hasMore = !!data.has_more;
                     if (data.oldest_cursor) state.oldestCursor = data.oldest_cursor;
                 })
@@ -1341,32 +1279,33 @@
 
         // ── Eventos DOM ──────────────────────────────────────────
         document.addEventListener('click', function (event) {
-            var filterBtn = event.target.closest ? event.target.closest('[data-filter]') : null;
+            var target = event.target;
+            var filterBtn = target.closest ? target.closest('[data-filter]') : null;
             if (filterBtn) {
                 state.filter = filterBtn.getAttribute('data-filter');
                 renderFilters();
                 renderFeed();
-                var feedWrap = document.getElementById('feed-wrap');
-                feedWrap.scrollTop = 0;
+                document.getElementById('feed-wrap').scrollTop = 0;
                 return;
             }
-            var moreBtn = event.target.closest ? event.target.closest('[data-action="toggle-msg"]') : null;
+            var moreBtn = target.closest ? target.closest('[data-action="toggle-msg"]') : null;
             if (moreBtn) {
                 var key = moreBtn.getAttribute('data-key');
                 state.expandedMessages[key] = !state.expandedMessages[key];
                 renderFeed();
                 return;
             }
-            if (event.target.id === 'load-older-btn') { loadOlder(); return; }
-            if (event.target.id === 'retry-btn') { loadLog({ reset: true }); return; }
-            if (event.target.closest && event.target.closest('#refresh-btn')) { loadLog({ manual: true }); return; }
+            if (target.closest && target.closest('#load-older-btn')) { loadOlder(); return; }
+            if (target.id === 'retry-btn') { loadLog({ reset: true }); return; }
+            if (target.closest && target.closest('#refresh-btn')) { loadLog({ manual: true }); return; }
         });
+        // Los metadatos arrancan abiertos; se recuerda cuáles cerró el usuario.
         document.getElementById('feed').addEventListener('toggle', function (event) {
             var details = event.target;
-            if (!details || !details.matches || !details.matches('details.details')) return;
+            if (!details || !details.matches || !details.matches('details.meta')) return;
             var key = details.getAttribute('data-key');
             if (!key) return;
-            if (details.open) state.openDetails[key] = true; else delete state.openDetails[key];
+            if (details.open) delete state.closedDetails[key]; else state.closedDetails[key] = true;
         }, true);
 
         // ── Contexto de Chatwoot (Dashboard App) ─────────────────
@@ -1384,19 +1323,17 @@
                 conversationId = newId;
                 state.conversation = null;
                 state.filter = 'all';
-                state.openDetails = {};
+                state.closedDetails = {};
                 state.expandedMessages = {};
-                state.stickToBottom = true;
                 loadLog({ reset: true });
             } else if (!state.initialized && !state.loading) {
                 loadLog({ reset: true });
             }
         }
         window.addEventListener('message', function (event) {
-            var raw = event.data;
-            var payload = raw;
-            if (typeof raw === 'string') {
-                try { payload = JSON.parse(raw); } catch (e) { return; }
+            var payload = event.data;
+            if (typeof payload === 'string') {
+                try { payload = JSON.parse(payload); } catch (e) { return; }
             }
             applyContext(payload);
         });
@@ -1408,17 +1345,12 @@
         setTimeout(requestContext, 300);
         setTimeout(requestContext, 1200);
 
-        if (!window.matchMedia) { /* navegador muy viejo */ }
-        else if (window.matchMedia('(prefers-color-scheme: dark)').matches) { document.documentElement.classList.add('dark'); }
-
-        // Carga inicial (cuando la URL ya trae un conversation_id real) y polling suave.
+        // Carga inicial (cuando la URL ya trae un conversation_id real) y polling.
         if (conversationId) loadLog({ reset: true });
         else renderFeed();
 
         setInterval(function () {
             if (!conversationId || state.loading || state.loadingOlder || document.hidden) return;
-            var hasOpenDetails = document.querySelector('#feed details[open]');
-            if (hasOpenDetails) return;
             loadLog({});
         }, 10000);
         document.addEventListener('visibilitychange', function () {
