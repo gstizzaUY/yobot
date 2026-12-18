@@ -145,24 +145,22 @@ Los métodos están al lado de `fetch_order_ml`/`fetch_shipment_ml` en `landing_
 - **Exposición**: `claim_summary` incluye `timeline`; el panel lo renderiza invertido
   (más reciente arriba) con punto naranja para eventos `webhook`.
 
-## 6. Vistas (ERB, Tailwind CDN + dark mode)
+## 6. Vistas (ERB, tema común Reply-AI + dark mode)
 
-Todas en `custom/app/views/landing/`. Mismo lenguaje visual: cards redondeadas, labels
-uppercase grises, pares clave-valor (`kv`), chips semánticos de estado, formatos
-localizados `es-AR` (fechas y montos), dark mode con `html.dark`.
+Todas en `custom/app/views/landing/`. Desde 2026-12-18 comparten el partial
+`_panel_theme.html.erb` (Inter, paleta slate + azul `#2781F6` claro/oscuro, tarjetas, pares
+clave-valor, badges con punto, tiles, burbujas, botones y estados vacíos), el mismo de la app
+Eventos. Sin Tailwind CDN. Tema por `prefers-color-scheme` y `appContext.data.theme`; formatos
+`es-AR`.
 
-- **`product_panel.html.erb`** — ficha de producto minimalista: imagen lateral (96px) +
-  título/id + chips (condición, envío gratis/pagado) + precio; métricas Disponibles/Vendidos
-  en columnas; categoría/garantía en grid de 2 columnas; especificaciones en tarjetas de 2
-  columnas; descripción; CTA "Ver publicación →".
-- **`sale_panel.html.erb`** — header (venta + pack + chips estado); secciones Producto
-  (precio unitario, comisión ML, total), Comprador (nombre, nickname, ID, nombre de
-  entrega); **Pago y Envío en grid de 2 columnas**; Dirección de entrega separada;
-  Conversación post-venta (mensajes con burbujas).
-- **`claim_panel.html.erb`** — header (tipo/stage/estado); Detalle (motivo, recurso,
-  fechas, afecta reputación); Agente IA con acciones (ejecutar/cancelar/re-ejecutar);
-  Acciones (reembolso total/parcial, aceptar devolución, abrir mediación); Mensajes del
-  reclamo (input para responder); Evidencias; Timeline.
+- **`product_panel.html.erb`** — imagen + título/id + badges (condición, envío) + precio;
+  métricas Disponibles/Vendidos; Información y Especificaciones en tiles; Descripción; enlace
+  "Ver publicación →".
+- **`sale_panel.html.erb`** — "Venta #id" + pack y badges (orden, bot); Producto, Comprador,
+  Pago y Envío (lado a lado solo con ancho suficiente), Dirección de entrega y Conversación
+  post-venta en burbujas.
+- **`claim_panel.html.erb`** — "Reclamo #id" + orden y badges; Detalle, Agente IA, Acciones,
+  Mensajes con respuesta, Evidencias y Timeline.
 
 ## 7. Datos de referencia en el piloto (cuenta 50, dev)
 
@@ -270,9 +268,10 @@ auth `set_account` por cookie y `account_id` obligatorio en URL/llamadas (multi-
     `custom/app/views/landing/conversation_log_panel.html.erb`)
   - `GET /dashboard/conversation-log/panel-data?conversation_id=<display_id>&before=<cursor>`
     (JSON con `conversation`, `items`, `has_more`, `oldest_cursor`)
-- **UI** (paleta y tipografía de Chatwoot): cabecera con ficha de campos (estado, IA, asignado,
-  equipo, venta, envío, reclamo), etiquetas y pestañas con contador (Todo, Mensajes, IA, Variables,
-  Estados, Reclamo) y etiquetas con su color de Chatwoot; timeline por día con mensajes en tarjetas neutras (color por rol en el ícono), eventos como líneas con diff
+- **UI** (tema común `_panel_theme.html.erb`, sin mencionar Chatwoot): cabecera compacta con
+  título, una línea de resumen (estado, bot y etiquetas con su color) y detalles plegables (asignado,
+  equipo, motivo de derivación, venta, envío, reclamo; preferencia en `localStorage`), pestañas con
+  contador (Todo, Mensajes, IA, Variables, Estados, Reclamo); timeline por día con mensajes en tarjetas neutras (color por rol en el ícono), eventos como líneas con diff
   old→new de variables y "Turno de la IA" por `group_key`; paginación hacia atrás y polling 10 s
   (sin redibujar si no hay cambios). Dark mode vía `appContext.theme`/`prefers-color-scheme`.
 - **Metadata técnica (depuración)**, abierta por defecto como JSON con resaltado: cada mensaje (IDs de Chatwoot/ML,

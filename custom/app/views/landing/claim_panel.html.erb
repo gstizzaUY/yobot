@@ -1,38 +1,15 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="csrf-token" content="<%= form_authenticity_token %>">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <%= render 'landing/panel_theme' %>
     <title>Reclamo ML</title>
-    <style>
-        body {
-            font-family: 'Inter', ui-sans-serif, system-ui;
-            font-size: 13px;
-            background: #f8f9fa;
-            color: #1f2937;
-            margin: 0;
-        }
-        html.dark body { background: #151718; color: #ecedee; }
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 99px; }
-        html.dark ::-webkit-scrollbar-thumb { background: #2d3139; }
-        .card { background: #fff; border: 1px solid #f1f2f4; border-radius: 12px; padding: 12px 14px; }
-        html.dark .card { background: #1c1e22; border-color: #2d3139; }
-        .btn { border-radius: 8px; padding: 6px 10px; font-weight: 700; font-size: 11px; cursor: pointer; }
-        .chip { display: inline-flex; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 9999px; }
-        .lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #9ca3af; }
-        .kv { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; padding: 3px 0; }
-        .kv .k { color: #9ca3af; flex: none; }
-        .kv .v { font-weight: 600; text-align: right; }
-    </style>
 </head>
-<body class="p-3">
-    <div id="panel-body" class="space-y-3">
-        <p class="text-gray-400 text-xs">Cargando reclamo...</p>
+<body>
+    <div id="panel-body" class="panel">
+        <p class="empty-note">Cargando reclamo…</p>
     </div>
 
     <script>
@@ -53,40 +30,44 @@
             const headers = Object.assign({ 'X-CSRF-Token': CSRF }, opts.headers || {});
             return fetch(url, Object.assign({ headers }, opts)).then(r => r.json().catch(() => ({})));
         }
-        function chip(text, color) { return '<span class="chip ' + color + '">' + esc(text) + '</span>'; }
+        function badge(text, tone) { return '<span class="badge t-' + (tone || 'slate') + '">' + esc(text) + '</span>'; }
         function kv(k, v) { return '<div class="kv"><span class="k">' + esc(k) + '</span><span class="v">' + v + '</span></div>'; }
-        function section(title, body) {
-            return '<div class="card"><p class="lbl mb-2">' + esc(title) + '</p>' + body + '</div>';
+        function section(title, body, aside) {
+            return '<section class="card"><h2 class="card-title"><span>' + esc(title) + '</span>' + (aside || '') + '</h2>' + body + '</section>';
         }
+        function note(text) { document.getElementById('panel-body').innerHTML = '<p class="empty-note">' + esc(text) + '</p>'; }
         function fmtDate(d) {
             if (!d) return '—';
             const dt = new Date(d);
             if (isNaN(dt)) return esc(d);
             return dt.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + dt.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
         }
-        function agentChip(status) {
-            const map = { idle: 'bg-gray-100 text-gray-500', running: 'bg-blue-50 text-blue-600', pending: 'bg-amber-100 text-amber-700', done: 'bg-green-100 text-green-700', escalate: 'bg-purple-100 text-purple-700', error: 'bg-red-100 text-red-600', cancelled: 'bg-gray-200 text-gray-600' };
+        function agentBadge(status) {
+            const tone = { idle: 'slate', running: 'blue', pending: 'amber', done: 'emerald', escalate: 'violet', error: 'red', cancelled: 'slate' };
             const label = { idle: 'Inactivo', running: 'Procesando', pending: 'Requiere acción', done: 'Resuelto', escalate: 'Derivado', error: 'Error', cancelled: 'Cancelado' };
-            return chip(label[status] || status, map[status] || 'bg-gray-100 text-gray-500');
+            return badge(label[status] || status || '—', tone[status]);
         }
         function typeLabel(t) {
             const map = { claim: 'Reclamo', return: 'Devolución', change: 'Cambio' };
             return map[(t || '').toLowerCase()] || t || '—';
         }
         function stageLabel(st) {
-            const map = { dispute: 'Mediación' };
+            const map = { claim: 'Reclamo', dispute: 'Mediación', recontact: 'Recontacto' };
+            return map[(st || '').toLowerCase()] || st || '—';
+        }
+        function statusLabel(st) {
+            const map = { opened: 'Abierto', closed: 'Cerrado' };
             return map[(st || '').toLowerCase()] || st || '—';
         }
 
         function load() {
             if (!conversationId || conversationId === '{{conversation.id}}') {
-                document.getElementById('panel-body').innerHTML =
-                    '<p class="text-gray-400 text-xs">Esperando contexto de la conversación…</p>';
+                note('Esperando contexto de la conversación…');
                 return;
             }
             api('/dashboard/claims/panel-data?conversation_id=' + encodeURIComponent(conversationId)).then(c => {
                 if (!c || !c.id || c.error) {
-                    document.getElementById('panel-body').innerHTML = '<p class="text-gray-400 text-xs">' + esc((c && c.error) || 'Reclamo no encontrado para esta conversación.') + '</p>';
+                    note((c && c.error) || 'Reclamo no encontrado para esta conversación.');
                     return;
                 }
                 currentClaim = c;
@@ -100,50 +81,51 @@
 
         function render(c) {
             const actions = [
-                ['refund', 'Reembolso total', 'bg-red-50 text-red-600 hover:bg-red-100'],
-                ['partial-refund', 'Reembolso parcial', 'bg-amber-50 text-amber-700 hover:bg-amber-100'],
-                ['allow-return', 'Aceptar devolución', 'bg-green-50 text-green-700 hover:bg-green-100'],
-                ['open-dispute', 'Abrir mediación', 'bg-purple-50 text-purple-700 hover:bg-purple-100']
-            ].map(a => `<button onclick="act('${a[0]}', this)" class="btn ${a[2]}">${a[1]}</button>`).join(' ');
+                ['refund', 'Reembolso total', 't-red'],
+                ['partial-refund', 'Reembolso parcial', 't-amber'],
+                ['allow-return', 'Aceptar devolución', 't-emerald'],
+                ['open-dispute', 'Abrir mediación', 't-violet']
+            ].map(a => `<button onclick="act('${a[0]}', this)" class="btn ${a[2]}">${a[1]}</button>`).join('');
             return `
-                <div class="card">
-                    <div class="flex items-center justify-between gap-2">
-                        <div>
-                            <p class="font-bold text-sm">Reclamo #${esc(c.claim_id)}</p>
-                            <p class="text-[11px] text-gray-400 mt-0.5">${c.order ? 'Orden ' + esc(c.order.ml_order_id) : 'Sin orden vinculada'}</p>
-                        </div>
-                        <div class="flex flex-wrap gap-1 justify-end">${chip(typeLabel(c.claim_type), 'bg-blue-50 text-blue-600')} ${chip(stageLabel(c.stage), c.stage === 'dispute' ? 'bg-red-50 text-red-600' : 'bg-gray-100 text-gray-500')} ${chip(c.status, c.status === 'opened' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500')}</div>
+                <header class="p-hdr">
+                    <div class="p-hdr-titles">
+                        <h1 class="p-title">Reclamo <span class="p-id">#${esc(c.claim_id)}</span></h1>
+                        <div class="p-sub">${c.order ? 'Orden ' + esc(c.order.ml_order_id) : 'Sin orden vinculada'}</div>
                     </div>
+                </header>
+                <div class="badges">
+                    ${badge(typeLabel(c.claim_type), 'blue')}
+                    ${c.stage && c.stage !== 'claim' ? badge(stageLabel(c.stage), c.stage === 'dispute' ? 'red' : 'slate') : ''}
+                    ${badge(statusLabel(c.status), c.status === 'opened' ? 'emerald' : 'slate')}
                 </div>
 
-                ${section('Detalle', `
-                    ${c.reason_id ? kv('Motivo', esc(c.reason_id)) : ''}
-                    ${c.resource_id ? kv('Recurso ML', esc(c.resource_id)) : ''}
-                    ${c.pending_action ? kv('Acción pendiente', esc(c.pending_action)) : ''}
-                    ${c.created_at ? kv('Creado', fmtDate(c.created_at)) : ''}
-                    ${c.updated_at ? kv('Última actualización', fmtDate(c.updated_at)) : ''}
-                    ${kv('Afecta reputación', c.affects_reputation ? '<span class="text-red-500 font-bold">Sí</span>' : '<span class="text-green-600 font-bold">No</span>')}
-                `)}
+                ${section('Detalle', '<div class="kvs">' + [
+                    c.reason_id ? kv('Motivo', esc(c.reason_id)) : '',
+                    c.resource_id ? kv('Recurso ML', esc(c.resource_id)) : '',
+                    c.pending_action ? kv('Acción pendiente', esc(c.pending_action)) : '',
+                    c.created_at ? kv('Creado', fmtDate(c.created_at)) : '',
+                    c.updated_at ? kv('Última actualización', fmtDate(c.updated_at)) : '',
+                    kv('Afecta reputación', c.affects_reputation ? '<span class="bad">Sí</span>' : '<span class="good">No</span>')
+                ].join('') + '</div>')}
 
-                ${section('Agente IA', '<span id="agent-chip">' + agentChip(c.agent_status) + '</span>')}
+                ${section('Agente IA', '<div id="agent-box" class="btn-row">' + agentBadge(c.agent_status) + '</div>')}
 
                 ${section('Acciones', `
-                    <div id="action-box" class="flex flex-wrap gap-1.5">${actions}</div>
-                    <p id="action-result" class="mt-2 text-[11px]"></p>
+                    <div id="action-box" class="btn-row">${actions}</div>
+                    <p id="action-result" class="result"></p>
                 `)}
 
                 ${section('Mensajes del reclamo', `
-                    <div id="chat-box" class="space-y-1.5 max-h-56 overflow-y-auto mb-2"><p class="text-gray-400 text-xs">Cargando...</p></div>
-                    <div class="flex gap-1.5">
-                        <input id="chat-input" type="text" placeholder="Responder al reclamo..."
-                            class="flex-1 p-2 bg-gray-50 dark:bg-[#21242c] border border-gray-200 dark:border-[#2d3139] rounded-lg text-xs focus:outline-none">
-                        <button onclick="sendChat()" class="btn bg-[#fd5101] text-white">Enviar</button>
+                    <div id="chat-box" class="bubbles"><p class="empty-note">Cargando…</p></div>
+                    <div class="compose">
+                        <input id="chat-input" class="input" type="text" placeholder="Responder al reclamo…">
+                        <button onclick="sendChat()" class="btn primary">Enviar</button>
                     </div>
                 `)}
 
-                ${section('Evidencias', '<div id="evidences-box" class="space-y-1"><p class="text-gray-400 text-xs">Cargando...</p></div>')}
+                ${section('Evidencias', '<div id="evidences-box" class="kvs"><p class="empty-note">Cargando…</p></div>')}
 
-                ${section('Timeline', '<div id="timeline-box" class="space-y-1.5 max-h-44 overflow-y-auto"></div>')}
+                ${section('Timeline', '<div id="timeline-box" class="tl"></div>')}
             `;
         }
 
@@ -153,20 +135,23 @@
             const entries = (c.timeline || []).slice().reverse();
             box.innerHTML = entries.length
                 ? entries.map(t => `
-                    <div class="flex gap-2 text-xs">
-                        <div class="w-2 h-2 mt-1 rounded-full flex-none ${t.tipo === 'webhook' ? 'bg-[#fd5101]' : 'bg-gray-400'}"></div>
+                    <div class="tl-row">
+                        <span class="tl-dot${t.tipo === 'webhook' ? ' brand' : ''}"></span>
                         <div>
-                            <p>${esc(t.evento)}</p>
-                            <p class="text-[10px] text-gray-400">${esc(t.at ? new Date(t.at).toLocaleString('es-AR') : '')}</p>
+                            <div>${esc(t.evento)}</div>
+                            <div class="tl-time">${esc(t.at ? new Date(t.at).toLocaleString('es-AR') : '')}</div>
                         </div>
                     </div>`).join('')
-                : '<p class="text-gray-400 text-xs">Sin eventos registrados.</p>';
+                : '<p class="empty-note">Sin eventos registrados.</p>';
         }
 
         function loadAgent(id) {
             api('/dashboard/claims/' + id + '/agent-pending').then(r => {
-                const chipEl = document.getElementById('agent-chip');
-                if (chipEl) chipEl.innerHTML = agentChip(r.agent_status) + (r.pending ? ` <button onclick="agentExec(${id})" class="btn bg-green-600 text-white ml-1">Ejecutar</button> <button onclick="agentCancel(${id})" class="btn bg-gray-300 text-gray-700">Cancelar</button>` : ` <button onclick="agentRerun(${id})" class="btn bg-blue-50 text-blue-600">Re-ejecutar</button>`);
+                const box = document.getElementById('agent-box');
+                if (!box) return;
+                box.innerHTML = agentBadge(r.agent_status) + (r.pending
+                    ? ` <button onclick="agentExec(${id})" class="btn t-emerald">Ejecutar</button> <button onclick="agentCancel(${id})" class="btn">Cancelar</button>`
+                    : ` <button onclick="agentRerun(${id})" class="btn t-blue">Re-ejecutar</button>`);
             });
         }
         function agentExec(id) { api('/dashboard/claims/' + id + '/agent-execute', { method: 'POST' }).then(() => loadAgent(id)); }
@@ -174,13 +159,16 @@
         function agentRerun(id) { api('/dashboard/claims/' + id + '/agent-rerun', { method: 'POST' }).then(() => loadAgent(id)); }
 
         function act(action, btn) {
+            const label = btn.textContent;
             btn.disabled = true;
-            btn.textContent = '...';
+            btn.textContent = '…';
             api('/dashboard/claims/' + currentClaim.id + '/' + action, { method: 'POST' }).then(r => {
                 btn.disabled = false;
-                document.getElementById('action-result').innerHTML = r.ok || !r.error
-                    ? '<span class="text-green-600 font-semibold">Acción ejecutada.</span>'
-                    : '<span class="text-red-500 font-semibold">' + esc(r.error) + '</span>';
+                btn.textContent = label;
+                const result = document.getElementById('action-result');
+                const ok = r.ok || !r.error;
+                result.className = 'result ' + (ok ? 'ok' : 'err');
+                result.textContent = ok ? 'Acción ejecutada.' : r.error;
             });
         }
 
@@ -188,8 +176,8 @@
             api('/dashboard/claims/' + id + '/messages').then(msgs => {
                 const list = Array.isArray(msgs) ? msgs : (msgs.messages || []);
                 document.getElementById('chat-box').innerHTML = list.length
-                    ? list.map(m => `<div class="rounded-lg px-2.5 py-1.5 text-xs ${m.from_seller ? 'bg-[#fff4ef] ml-6' : 'bg-gray-100 dark:bg-[#21242c] mr-6'}">${esc(m.text || m.message || '')}</div>`).join('')
-                    : '<p class="text-gray-400 text-xs">Sin mensajes.</p>';
+                    ? list.map(m => `<div class="bubble${m.from_seller ? ' mine' : ''}">${esc(m.text || m.message || '')}</div>`).join('')
+                    : '<p class="empty-note">Sin mensajes.</p>';
             });
         }
 
@@ -205,23 +193,24 @@
             api('/dashboard/claims/' + id + '/evidences').then(evs => {
                 const list = Array.isArray(evs) ? evs : (evs.evidences || []);
                 document.getElementById('evidences-box').innerHTML = list.length
-                    ? list.map(e => `<div class="rounded-lg bg-gray-50 dark:bg-[#21242c] px-2.5 py-1.5 text-xs">${esc(e.evidence_type || e.type)} — ${chip(e.status || '', 'bg-gray-100 text-gray-500')}</div>`).join('')
-                    : '<p class="text-gray-400 text-xs">Sin evidencias.</p>';
+                    ? list.map(e => kv(e.evidence_type || e.type || 'Evidencia', badge(e.status || '—'))).join('')
+                    : '<p class="empty-note">Sin evidencias.</p>';
             });
         }
 
-        // Contexto de Chatwoot (Dashboard App): el iframe recibe postMessage con appContext.
+        // Contexto de la conversación (Dashboard App): el iframe recibe postMessage con appContext.
         window.addEventListener('message', function (event) {
-            try {
-                const payload = JSON.parse(event.data);
-                if (payload && payload.event === 'appContext' && payload.data && payload.data.conversation) {
-                    const convId = payload.data.conversation.id;
-                    if (convId && convId !== conversationId) {
-                        conversationId = convId;
-                        load();
-                    }
-                }
-            } catch (e) { /* mensaje no-JSON: ignorar */ }
+            let payload = event.data;
+            if (typeof payload === 'string') {
+                try { payload = JSON.parse(payload); } catch (e) { return; }
+            }
+            if (!payload || payload.event !== 'appContext' || !payload.data) return;
+            if (payload.data.theme) document.documentElement.classList.toggle('dark', payload.data.theme === 'dark');
+            const convId = payload.data.conversation && payload.data.conversation.id;
+            if (convId && String(convId) !== String(conversationId)) {
+                conversationId = String(convId);
+                load();
+            }
         });
 
         load();

@@ -2369,23 +2369,24 @@ datos frescos de ML con fallback al registro local (`meli_orders`).
 | `shipment_section` | `id`, `tracking_number`, `tracking_method`, `mode`, `logistic_type`, `status`, `substatus`, fechas (created/printed/shipped/delivered), `receiver_name`, `address_line`, `street_name`, `city`, `state`, `zip_code`, `country`, `estimated_delivery` | `shipment_ml` (receiver_address, status_history, shipping_option) |
 | `item_detail_section` | `id`, `title`, `quantity`, `unit_price`, `sale_fee`, `category_id` | primer item de `order_ml.order_items` |
 
-### 21.8 Vistas (ERB, Tailwind CDN + dark mode)
+### 21.8 Vistas (ERB, tema común Reply-AI + dark mode)
 
-Mismo lenguaje visual: cards redondeadas, labels uppercase grises, pares clave-valor `kv`,
-chips semánticos, formatos localizados `es-AR` (fechas/montos).
+Desde 2026-12-18 las 4 Dashboard Apps (Eventos, Venta ML, Reclamo ML, Producto ML) comparten el
+partial `custom/app/views/landing/_panel_theme.html.erb`: fuente Inter, paleta slate + azul de marca
+`#2781F6` con variables CSS claro/oscuro, y componentes (`.card`/`.card-title`, pares `.kv`, badges
+con punto, `.tiles`, burbujas `.bubble`, botones `.btn`, `.input`, `.tl`, estados vacíos). Ya no usan
+Tailwind CDN. Tema: `prefers-color-scheme` al cargar y luego `appContext.data.theme`. Fechas y montos
+en `es-AR`.
 
-- **`product_panel.html.erb`** — ficha de producto minimalista: imagen lateral (96px) +
-  título/id + chips (condición, envío gratis/pagado) + precio; métricas
-  Disponibles/Vendidos en columnas; categoría/garantía en grid de 2 columnas;
-  especificaciones en tarjetas de 2 columnas; descripción; CTA "Ver publicación →".
-- **`sale_panel.html.erb`** — header (venta + pack + chips); secciones Producto (precio
-  unitario, comisión ML, total), Comprador (nombre, nickname, ID, nombre de entrega);
-  **Pago y Envío en grid de 2 columnas**; Dirección de entrega separada; Conversación
-  post-venta (burbujas).
-- **`claim_panel.html.erb`** — header (tipo/stage/estado); Detalle (motivo, recurso,
-  fechas, afecta reputación); Agente IA (ejecutar/cancelar/re-ejecutar); Acciones
-  (reembolso total/parcial, aceptar devolución, abrir mediación); Mensajes (input para
-  responder); Evidencias; Timeline.
+- **`product_panel.html.erb`** — tarjeta con imagen (88px), título, id, badges (condición, envío)
+  y precio; métricas Disponibles/Vendidos en 2 columnas; Información y Especificaciones en tiles;
+  Descripción; enlace "Ver publicación →".
+- **`sale_panel.html.erb`** — título "Venta #id" + pack y badges (estado de la orden, estado del
+  bot); tarjetas Producto, Comprador, Pago y Envío (lado a lado solo si hay ancho, si no apiladas),
+  Dirección de entrega y Conversación post-venta (burbujas; nota privada y app externa marcadas).
+- **`claim_panel.html.erb`** — título "Reclamo #id" + orden y badges (tipo, etapa si no es
+  `claim`, estado); Detalle, Agente IA (ejecutar/cancelar/re-ejecutar), Acciones (botones por tono),
+  Mensajes con campo de respuesta, Evidencias y Timeline.
 
 ### 21.9 Datos de referencia del piloto (cuenta 50, dev)
 
@@ -3250,13 +3251,16 @@ core de Chatwoot (todo en `custom/` + initializers `reply_ai_*`/`reply-ai_*` + w
   - `GET /dashboard/conversation-log/panel-data?conversation_id=<display_id>&before=<cursor>`
     → `landing#conversation_log_data` (JSON paginado).
   - `POST /api/internal/conversation-events` (interno n8n).
-- Vista `custom/app/views/landing/conversation_log_panel.html.erb` (rediseño 2026-12-18): CSS
-  inline con la paleta de Chatwoot (Radix slate + brand `#2781F6`, claro/oscuro) e Inter.
-  - Cabecera: "Actividad #id", contacto · inbox y una ficha de campos etiquetados (Estado, IA +
-    motivo de derivación, Asignado a, Equipo, Venta + producto, Envío, Reclamo), etiquetas aparte
-    (las de control resaltadas) y pestañas con contador (Todo / Mensajes / IA / Variables /
-    Estados / Reclamo; las vacías se ocultan salvo Todo y la activa). Las etiquetas usan el color de
-    Chatwoot (`Label.color`, expuesto como `conversation.label_colors`).
+- Vista `custom/app/views/landing/conversation_log_panel.html.erb` (rediseño 2026-12-18): tema
+  común `_panel_theme.html.erb` (§21.8) más el CSS propio del timeline. La interfaz dice Reply-AI,
+  nunca Chatwoot (el origen `chatwoot` se muestra como "Reply-AI"; los metadatos JSON quedan tal cual).
+  - Cabecera compacta: una línea con "Actividad #id" y contacto · inbox, botón de detalles y
+    actualizar; debajo, en una sola línea con scroll horizontal, el estado, el estado del bot y las
+    etiquetas (con su `Label.color`, expuesto como `conversation.label_colors`). Los detalles
+    (Asignado a, Equipo, Motivo de derivación, Venta + producto, Envío, Reclamo) arrancan plegados y
+    la preferencia se guarda en `localStorage` (`reply_ai_eventos_header_open`). Pestañas con
+    contador (Todo / Mensajes / IA / Variables / Estados / Reclamo; las vacías se ocultan salvo Todo
+    y la activa).
   - Timeline: separador de día sticky; mensajes como tarjetas neutras (el color por rol va solo en
     el ícono: Comprador / IA / Agente / App externa / Nota interna / Plantilla), estado de envío y
     hora con segundos; eventos de etiqueta con el ícono en el color de la etiqueta (el evento guarda
