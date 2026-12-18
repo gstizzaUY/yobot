@@ -43,7 +43,11 @@
             --c-slate: #60646c;
             --c-slate-soft: #f0f0f3;
             --note-bg: #fffbeb;
-            --note-border: #f3d673;
+            --code-bg: #f9f9fb;
+            --code-key: #5151cd;
+            --code-string: #218358;
+            --code-number: #cc4e00;
+            --code-literal: #c2298a;
         }
         html.dark {
             --bg: #111113;
@@ -78,7 +82,11 @@
             --c-slate: #b0b4ba;
             --c-slate-soft: #272a2d;
             --note-bg: #241d0b;
-            --note-border: #4f3a0c;
+            --code-bg: #111113;
+            --code-key: #b1a9ff;
+            --code-string: #3dd68c;
+            --code-number: #ff9a5c;
+            --code-literal: #ff8dcc;
         }
         * { box-sizing: border-box; }
         html, body { height: 100%; }
@@ -189,17 +197,22 @@
         .labels { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 14px 0; align-items: center; }
         .labels:empty { display: none; }
         .labels-title { font-size: 11px; color: var(--muted); font-weight: 500; margin-right: 2px; }
+        /* Igual que Chatwoot: pastilla neutra con el punto del color de la etiqueta */
         .label-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
             font-size: 12px;
             line-height: 1.5;
             padding: 0 7px;
             border-radius: 6px;
             border: 1px solid var(--border);
             background: var(--surface);
-            color: var(--text-2);
+            color: var(--text);
             white-space: nowrap;
         }
-        .label-tag.control { border-color: transparent; background: var(--c-orange-soft); color: var(--c-orange); font-weight: 500; }
+        .label-dot { width: 8px; height: 8px; border-radius: 99px; flex: none; background: var(--muted); }
+        .node.node-label { color: var(--label-color); background: color-mix(in srgb, var(--label-color) 16%, var(--surface)); }
 
         .tabs {
             display: flex;
@@ -281,7 +294,7 @@
         .line { width: 1px; flex: 1; background: var(--border-strong); margin: 3px 0 0; min-height: 10px; }
         .row:last-child .line { display: none; }
         .body { flex: 1; min-width: 0; padding-bottom: 14px; }
-        .msg, .turn, .kv, .meta-body { min-width: 0; max-width: 100%; }
+        .msg, .turn, .code { min-width: 0; max-width: 100%; }
         .row:last-child .body { padding-bottom: 2px; }
 
         .k-violet .node { background: var(--c-violet-soft); color: var(--c-violet); }
@@ -300,8 +313,11 @@
         .time { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
         .ev-sub { font-size: 12px; color: var(--text-2); margin-top: 1px; }
         .ev-sub .sep { color: var(--muted); margin: 0 4px; }
+        .ev-scope { color: var(--muted); font-weight: 400; }
         .tag {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
             font-size: 12px;
             line-height: 1.5;
             padding: 0 6px;
@@ -361,16 +377,11 @@
         /* Mensajes */
         .msg {
             border: 1px solid var(--border);
-            border-left: 3px solid var(--border-strong);
             border-radius: 10px;
             background: var(--surface);
             padding: 9px 12px 10px;
         }
-        .msg.role-ai { border-left-color: var(--c-violet); }
-        .msg.role-agent { border-left-color: var(--c-blue); }
-        .msg.role-external_app { border-left-color: var(--c-teal); }
-        .msg.role-template { border-left-color: var(--c-indigo); }
-        .msg.role-internal_note { background: var(--note-bg); border-color: var(--note-border); border-left-color: var(--c-amber); }
+        .msg.role-internal_note { background: var(--note-bg); }
         .msg-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
         .msg-author { font-size: 13px; font-weight: 600; color: var(--text); }
         .msg-role { font-size: 12px; color: var(--text-2); }
@@ -430,41 +441,25 @@
         details.meta > summary svg { width: 12px; height: 12px; transition: transform .12s; }
         details.meta[open] > summary svg { transform: rotate(90deg); }
         details.meta > summary:hover { color: var(--text); }
-        .meta-body { margin-top: 6px; display: flex; flex-direction: column; gap: 8px; }
-        .meta-section-title { font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 2px; letter-spacing: .02em; }
-        .kv {
-            margin: 0;
-            display: grid;
-            grid-template-columns: minmax(104px, 38%) minmax(0, 1fr);
+        .code {
+            margin: 6px 0 0;
+            padding: 8px 10px;
+            background: var(--code-bg);
             border: 1px solid var(--border);
             border-radius: 8px;
-            overflow: hidden;
-            background: var(--surface);
-        }
-        .kv > dt, .kv > dd {
-            margin: 0;
-            padding: 3px 8px;
-            border-top: 1px solid var(--border);
-            font-size: 12px;
-            line-height: 1.45;
-            min-width: 0;
-        }
-        .kv > dt:first-of-type, .kv > dt:first-of-type + dd { border-top: 0; }
-        .kv > dt { color: var(--text-2); background: var(--surface-2); overflow-wrap: anywhere; }
-        .kv > dd { color: var(--text); overflow-wrap: anywhere; }
-        .kv .kv { margin: 2px 0; }
-        .kv-empty { color: var(--muted); }
-        .kv-sub { color: var(--muted); }
-        .kv-list { margin: 0; padding-left: 16px; }
-        .kv-json {
-            margin: 0;
             font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            font-size: 11px;
-            white-space: pre-wrap;
+            font-size: 11.5px;
+            line-height: 1.5;
             color: var(--text-2);
-            max-height: 160px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            max-height: 320px;
             overflow: auto;
         }
+        .code .j-key { color: var(--code-key); }
+        .code .j-str { color: var(--code-string); }
+        .code .j-num { color: var(--code-number); }
+        .code .j-lit { color: var(--code-literal); }
 
         /* Estados de carga / vacío / error */
         .state-card {
@@ -648,7 +643,6 @@
         var ORDER_STATUS_LABELS = { paid: 'Pagada', cancelled: 'Cancelada', payment_required: 'Pago pendiente', payment_in_process: 'Pago en proceso', shipped: 'Enviada', delivered: 'Entregada', confirmed: 'Confirmada' };
         var CLAIM_STATUS_LABELS = { opened: 'Abierto', closed: 'Cerrado' };
         var CLAIM_STAGE_LABELS = { claim: 'Reclamo', dispute: 'Mediación', recontact: 'Recontacto' };
-        var CONTROL_LABELS = ['atencion-humana', 'atencion-prioritaria', 'bot-procesando', 'mensajeria-bloqueada', 'reclamo-abierto', 'reclamo-mediacion', 'reclamo-cerrado', 'reclamo-pendiente-accion', 'reclamo-derivado'];
         var MESSAGE_STATUS_LABELS = { sent: '✓ Enviado', delivered: '✓✓ Entregado', read: '✓✓ Leído', failed: '✕ Falló', progress: 'Enviando…' };
         var VARIABLE_KEY_LABELS = {
             pack_id: 'pack id', ml_order_id: 'orden ML', order_id: 'id de orden', orders_ids: 'ids de órdenes',
@@ -667,63 +661,6 @@
             eta_status: 'estado de la fecha estimada', logistics_handoff_required: 'derivación logística requerida',
             logistics_handoff_reason: 'motivo de derivación logística', buyer_name: 'nombre del comprador'
         };
-
-        // Nombres legibles para los campos de metadatos (claves técnicas → etiqueta).
-        var FIELD_LABELS = {
-            message_id: 'ID del mensaje',
-            conversation_id: 'Conversación',
-            conversation_db_id: 'ID interno de la conversación',
-            message_type: 'Tipo',
-            content_type: 'Tipo de contenido',
-            private: 'Privado',
-            status: 'Estado',
-            external_error: 'Error externo',
-            source_id: 'Source ID',
-            ml_message_id: 'ID del mensaje en ML',
-            in_reply_to: 'Responde a',
-            in_reply_to_external_id: 'Responde a (externo)',
-            role_reason: 'Motivo del rol',
-            sender: 'Remitente',
-            created_at: 'Creado',
-            updated_at: 'Actualizado',
-            sentiment: 'Sentimiento',
-            content_length: 'Largo del contenido',
-            event_id: 'ID del evento',
-            category: 'Categoría',
-            kind: 'Tipo',
-            source: 'Origen',
-            actor_type: 'Tipo de actor',
-            group_key: 'Group key',
-            dedupe_key: 'Dedupe key',
-            occurred_at: 'Ocurrió',
-            recorded_at: 'Registrado',
-            recorded_delay_seconds: 'Demora (s)',
-            claim_db_id: 'ID interno del reclamo',
-            claim_id: 'Reclamo',
-            claim_status: 'Estado del reclamo',
-            claim_stage: 'Etapa del reclamo',
-            timeline_index: 'Posición en el timeline',
-            timeline_entry: 'Entrada del timeline',
-            chatwoot_message_id: 'ID del mensaje en Chatwoot',
-            standard_response_applied: 'Respuesta estándar aplicada',
-            standard_response_name: 'Respuesta estándar',
-            shipping_modality: 'Modalidad de envío',
-            logistics_handoff_required: 'Derivación logística',
-            logistics_handoff_reason: 'Motivo de derivación logística',
-            integration_error: 'Error de integración',
-            model_intent: 'Intención del modelo',
-            reason: 'Motivo',
-            attribute: 'Atributo',
-            from: 'Antes',
-            to: 'Después',
-            attachments: 'Adjuntos',
-            related_events: 'Eventos vinculados'
-        };
-        var MESSAGE_SECTIONS = [
-            { key: 'content_attributes', title: 'content_attributes' },
-            { key: 'additional_attributes', title: 'additional_attributes' },
-            { key: 'external_source_ids', title: 'external_source_ids' }
-        ];
 
         function esc(value) {
             return String(value === null || value === undefined ? '' : value)
@@ -818,95 +755,65 @@
             return true;
         }
 
-        // ── Metadatos: lista campo → valor ─────────────────────────
-        var ISO_TS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
-        function fieldLabel(key) { return FIELD_LABELS[key] || key; }
-        function senderValue(sender) {
-            var who = sender.name ? esc(sender.name) : '<span class="kv-empty">sin nombre</span>';
-            var ref = '<span class="kv-sub">' + esc(sender.type || '') + (sender.id !== undefined ? ' #' + esc(sender.id) : '') + '</span>';
-            return who + ' ' + ref + (sender.email ? '<br><span class="mono">' + esc(sender.email) + '</span>' : '');
-        }
-        function attachmentValue(list) {
-            return '<ul class="kv-list">' + list.map(function (a) {
-                var size = a.byte_size ? ' · ' + (a.byte_size >= 1048576 ? (a.byte_size / 1048576).toFixed(1) + ' MB' : (a.byte_size / 1024).toFixed(1) + ' KB') : '';
-                return '<li>' + esc(a.filename || a.fallback_title || 'Adjunto') + ' <span class="kv-sub">' + esc([a.file_type, a.content_type].filter(Boolean).join(' · ')) + esc(size) + ' · #' + esc(a.id) + '</span></li>';
-            }).join('') + '</ul>';
-        }
-        function relatedEventsValue(list) {
-            return '<ul class="kv-list">' + list.map(function (ev) {
-                return '<li><span class="mono">#' + esc(ev.event_id) + '</span> ' + esc(humanize(ev.kind)) + (ev.group_key ? ' <span class="kv-sub mono">' + esc(ev.group_key) + '</span>' : '') + '</li>';
-            }).join('') + '</ul>';
-        }
-        function kvValue(key, value, depth) {
-            if (value === null || value === undefined || value === '') return '<span class="kv-empty">—</span>';
-            if (key === 'sender' && typeof value === 'object') return senderValue(value);
-            if (key === 'attachments' && Array.isArray(value)) return attachmentValue(value);
-            if (key === 'related_events' && Array.isArray(value)) return relatedEventsValue(value);
-            if (typeof value === 'boolean') return value ? 'Sí' : 'No';
-            if (typeof value === 'number') return '<span class="mono">' + esc(value) + '</span>';
-            if (typeof value === 'string') {
-                if (ISO_TS.test(value)) return '<span title="' + esc(value) + '">' + esc(dateTimeLabel(value)) + '</span>';
-                return /^[\w.:\-#@\/]+$/.test(value) ? '<span class="mono">' + esc(value) + '</span>' : esc(value);
+        // ── Metadatos: JSON con resaltado ─────────────────────────
+        var JSON_TOKEN = /("(?:\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*")(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+\-]?\d+)?/g;
+        function highlightJson(json) {
+            var html = '';
+            var last = 0;
+            var match;
+            JSON_TOKEN.lastIndex = 0;
+            while ((match = JSON_TOKEN.exec(json)) !== null) {
+                html += esc(json.slice(last, match.index));
+                var cls = match[1] ? (match[2] ? 'j-key' : 'j-str') : match[3] ? 'j-lit' : 'j-num';
+                html += '<span class="' + cls + '">' + esc(match[1] || match[0]) + '</span>' + (match[2] ? esc(match[2]) : '');
+                last = JSON_TOKEN.lastIndex;
             }
-            if (Array.isArray(value) && value.every(function (v) { return v === null || typeof v !== 'object'; })) {
-                return value.length ? esc(value.join(', ')) : '<span class="kv-empty">—</span>';
-            }
-            if (depth < 1 && !Array.isArray(value) && Object.keys(value).length) return renderKv(value, depth + 1);
+            return html + esc(json.slice(last));
+        }
+        function renderMeta(key, data) {
+            if (!data || typeof data !== 'object' || !Object.keys(data).length) return '';
             var json;
-            try { json = JSON.stringify(value, null, 2); } catch (e) { json = String(value); }
-            return '<pre class="kv-json">' + esc(json) + '</pre>';
-        }
-        function renderKv(obj, depth) {
-            var keys = Object.keys(obj || {});
-            if (!keys.length) return '';
-            return '<dl class="kv">' + keys.map(function (key) {
-                return '<dt title="' + esc(key) + '">' + esc(fieldLabel(key)) + '</dt><dd>' + kvValue(key, obj[key], depth || 0) + '</dd>';
-            }).join('') + '</dl>';
-        }
-        // sections: [{ title, data }] — se omiten las vacías.
-        function renderMeta(key, sections) {
-            var body = sections.filter(function (section) {
-                return section.data && typeof section.data === 'object' && Object.keys(section.data).length;
-            }).map(function (section) {
-                return '<div>' + (section.title ? '<div class="meta-section-title">' + esc(section.title) + '</div>' : '') + renderKv(section.data, 0) + '</div>';
-            }).join('');
-            if (!body) return '';
+            try { json = JSON.stringify(data, null, 2); } catch (e) { json = String(data); }
             var open = state.closedDetails[key] ? '' : ' open';
             return '<details class="meta" data-key="' + esc(key) + '"' + open + '><summary>' +
-                svg('<path d="M9 6l6 6-6 6"/>') + 'Metadatos</summary><div class="meta-body">' + body + '</div></details>';
+                svg('<path d="M9 6l6 6-6 6"/>') + 'Metadatos</summary><pre class="code">' + highlightJson(json) + '</pre></details>';
         }
-        function messageMetaSections(item) {
+        function messageMeta(item) {
             var debug = Object.assign({}, item.debug || {});
+            // La conversación ya está en la cabecera: no repetirla en cada mensaje.
+            delete debug.conversation_id;
+            delete debug.conversation_db_id;
             var related = state.items.filter(function (other) {
                 var payload = other.payload || {};
                 return other.type === 'event' && payload.chatwoot_message_id !== undefined && String(payload.chatwoot_message_id) === String(item.id);
             }).map(function (other) { return { event_id: other.id, kind: other.kind, group_key: other.group_key }; });
-            var sections = [];
-            var main = {};
-            Object.keys(debug).forEach(function (key) {
-                var isSection = MESSAGE_SECTIONS.some(function (s) { return s.key === key; });
-                // La conversación ya está en la cabecera: no repetirla en cada mensaje.
-                var isConversation = key === 'conversation_id' || key === 'conversation_db_id';
-                if (!isSection && !isConversation && key !== 'attachments') main[key] = debug[key];
-            });
-            if (debug.attachments && debug.attachments.length) main.attachments = debug.attachments;
-            if (related.length) main.related_events = related;
-            sections.push({ title: 'Mensaje', data: main });
-            MESSAGE_SECTIONS.forEach(function (section) {
-                if (debug[section.key]) sections.push({ title: section.title, data: debug[section.key] });
-            });
-            return sections;
+            if (related.length) debug.related_events = related;
+            return debug;
         }
-        function eventMetaSections(event) {
-            var payload = Object.assign({}, event.payload || {});
-            // En variables, el cambio ya se ve arriba: no repetirlo en los datos.
-            if (event.category === 'variable') ['from', 'to', 'key', 'label', 'field'].forEach(function (k) { delete payload[k]; });
-            return [{ title: 'Datos', data: payload }, { title: 'Registro', data: event.debug }];
+        function eventMeta(event) {
+            var details = {};
+            if (event.payload && typeof event.payload === 'object' && Object.keys(event.payload).length) details.payload = event.payload;
+            if (event.debug) details.registro = event.debug;
+            return details;
+        }
+
+        // ── Colores de etiquetas (Label.color de Chatwoot) ─────────
+        function labelColor(title, storedColor) {
+            var colors = (state.conversation && state.conversation.label_colors) || {};
+            var color = storedColor || colors[title];
+            return /^#[0-9a-fA-F]{3,8}$/.test(color || '') ? color : null;
+        }
+        function labelTag(title, storedColor) {
+            var color = labelColor(title, storedColor);
+            return '<span class="label-tag"><span class="label-dot"' + (color ? ' style="background:' + color + '"' : '') + '></span>' + esc(title) + '</span>';
         }
 
         // ── Render de ítems ───────────────────────────────────────
-        function rowHtml(tone, icon, inner) {
-            return '<div class="row k-' + tone + '"><div class="rail"><div class="node">' + svg(icon) + '</div><div class="line"></div></div>' +
+        function rowHtml(tone, icon, inner, nodeColor) {
+            var node = nodeColor
+                ? '<div class="node node-label" style="--label-color:' + nodeColor + '">'
+                : '<div class="node">';
+            return '<div class="row k-' + tone + '"><div class="rail">' + node + svg(icon) + '</div><div class="line"></div></div>' +
                 '<div class="body">' + inner + '</div></div>';
         }
         function eventSubline(item) {
@@ -938,7 +845,7 @@
                     payload.attribute === 'custom_attributes' ? 'atributos personalizados' :
                         payload.context ? 'contexto IA' : payload.order_db_id ? 'pedido' : '';
                 return 'Variable “' + esc(variableName(event)) + '” ' + (cleared ? 'limpiada' : 'actualizada') +
-                    (scope ? ' <span class="kv-sub">· ' + esc(scope) + '</span>' : '');
+                    (scope ? ' <span class="ev-scope">· ' + esc(scope) + '</span>' : '');
             }
             return esc(event.summary || humanize(event.kind));
         }
@@ -946,14 +853,15 @@
             var html = '<div class="ev-head"><span class="ev-title">' + eventTitle(item) + '</span><span class="time">' + esc(timeLabel(item.ts)) + '</span></div>';
             if (!compact) html += eventSubline(item);
             if (item.category === 'variable') html += variableDiffHtml(item);
-            if (item.category === 'label' && item.payload && item.payload.label && String(item.summary || '').indexOf(item.payload.label) === -1) {
-                html += '<div class="diff"><span class="tag">' + esc(item.payload.label) + '</span></div>';
+            if (item.category === 'label' && item.payload && item.payload.label) {
+                html += '<div class="diff">' + labelTag(item.payload.label, item.payload.color) + '</div>';
             }
-            return html + renderMeta(item.key, eventMetaSections(item));
+            return html + renderMeta(item.key, eventMeta(item));
         }
         function renderEventRow(item) {
             var meta = categoryMeta(item.category);
-            return rowHtml(meta.color, meta.icon, eventInner(item, false));
+            var nodeColor = item.category === 'label' && item.payload ? labelColor(item.payload.label, item.payload.color) : null;
+            return rowHtml(meta.color, meta.icon, eventInner(item, false), nodeColor);
         }
         function renderGroupCard(block) {
             var first = block.items[0];
@@ -987,7 +895,7 @@
                 (content ? '<div class="msg-text' + (isLong && !expanded ? ' clamped' : '') + '">' + esc(content) + '</div>' : '') +
                 (isLong ? '<button class="link-btn" data-action="toggle-msg" data-key="' + esc(item.key) + '">' + (expanded ? 'Ver menos' : 'Ver mensaje completo') + '</button>' : '') +
                 (tags.length ? '<div class="msg-tags">' + tags.join('') + '</div>' : '') +
-                renderMeta(item.key, messageMetaSections(item)) +
+                renderMeta(item.key, messageMeta(item)) +
                 '</div>';
             return rowHtml(meta.color, meta.icon, inner);
         }
@@ -995,7 +903,7 @@
             var meta = categoryMeta('claim');
             var inner = '<div class="ev-head"><span class="ev-title">' + esc(item.summary || '') + '</span><span class="time">' + esc(timeLabel(item.ts)) + '</span></div>' +
                 '<div class="ev-sub">Timeline del reclamo</div>' +
-                renderMeta(item.key, [{ title: 'Datos', data: item.payload }, { title: 'Registro', data: item.debug }]);
+                renderMeta(item.key, eventMeta(item));
             return rowHtml(meta.color, meta.icon, inner);
         }
 
@@ -1066,9 +974,7 @@
             factsEl.innerHTML = facts.join('');
 
             var labels = conv.labels || [];
-            labelsEl.innerHTML = labels.length ? '<span class="labels-title">Etiquetas</span>' + labels.map(function (label) {
-                return '<span class="label-tag' + (CONTROL_LABELS.indexOf(label) !== -1 ? ' control' : '') + '">' + esc(label) + '</span>';
-            }).join('') : '';
+            labelsEl.innerHTML = labels.length ? '<span class="labels-title">Etiquetas</span>' + labels.map(function (label) { return labelTag(label); }).join('') : '';
         }
 
         function renderFilters() {

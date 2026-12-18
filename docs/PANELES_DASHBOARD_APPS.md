@@ -272,10 +272,10 @@ auth `set_account` por cookie y `account_id` obligatorio en URL/llamadas (multi-
     (JSON con `conversation`, `items`, `has_more`, `oldest_cursor`)
 - **UI** (paleta y tipografía de Chatwoot): cabecera con ficha de campos (estado, IA, asignado,
   equipo, venta, envío, reclamo), etiquetas y pestañas con contador (Todo, Mensajes, IA, Variables,
-  Estados, Reclamo); timeline por día con mensajes en tarjetas por rol, eventos como líneas con diff
+  Estados, Reclamo) y etiquetas con su color de Chatwoot; timeline por día con mensajes en tarjetas neutras (color por rol en el ícono), eventos como líneas con diff
   old→new de variables y "Turno de la IA" por `group_key`; paginación hacia atrás y polling 10 s
   (sin redibujar si no hay cambios). Dark mode vía `appContext.theme`/`prefers-color-scheme`.
-- **Metadata técnica (depuración)**, abierta por defecto como lista campo → valor: cada mensaje (IDs de Chatwoot/ML,
+- **Metadata técnica (depuración)**, abierta por defecto como JSON con resaltado: cada mensaje (IDs de Chatwoot/ML,
   tipo, estado y `external_error`, remitente, timestamps, motivo del rol, `content_attributes`/
   `additional_attributes` completos, adjuntos y eventos vinculados); cada evento muestra `payload` +
   `registro` (id, `group_key`, `dedupe_key`, `occurred_at` vs registrado y demora). Detalle en
