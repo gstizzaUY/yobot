@@ -2384,7 +2384,7 @@ en `es-AR`.
   Características e Información como tabla de dos columnas; Descripción con "Ver descripción
   completa"; botón "Ver publicación en Mercado Libre".
 - **`sale_panel.html.erb`** — ficha de venta: encabezado con número, fecha, pack, tipo de envío
-  destacado (insignia amarilla, de `shipment.modality` vía `MeliOrder.shipping_modality_label`), badges, total
+  destacado en el encabezado (insignia amarilla, de `shipment.modality` vía `MeliOrder.shipping_modality_label`; la tarjeta Envío sigue mostrando la Modalidad), badges, total
   destacado, `cantidad × producto` y etapas Pagada → Preparando → En camino → Entregada (derivadas
   de `order_status`/`shipment.status`; aviso si está cancelada o no entregada); tarjetas con ícono
   para Producto, Comprador (avatar con iniciales), Pago, Envío, Entrega y Conversación post-venta.

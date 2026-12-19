@@ -157,7 +157,7 @@ Eventos. Sin Tailwind CDN. Tema por `prefers-color-scheme` y `appContext.data.th
   y precio centrados a su derecha; estadísticas Disponibles/Vendidos; Características e Información en tabla; Descripción
   plegable; botón "Ver publicación en Mercado Libre".
 - **`sale_panel.html.erb`** — ficha de venta con encabezado (número, fecha, tipo de envío ME1/ME2/
-  Flex/Full destacado, badges, total) y etapas
+  Flex/Full destacado, además de la Modalidad en la tarjeta Envío; badges, total) y etapas
   Pagada → Preparando → En camino → Entregada; Producto, Comprador (avatar), Pago, Envío, Entrega y
   Conversación post-venta.
 - **`claim_panel.html.erb`** — encabezado con aviso de reputación; Agente IA en naranja de Reply;

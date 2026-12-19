@@ -881,7 +881,7 @@
                 var orderText = (order.id ? '#' + order.id : 'Venta') + (order.order_status ? ' · ' + (ORDER_STATUS_LABELS[order.order_status] || order.order_status) : '');
                 facts.push(fact('Venta', esc(orderText) + (order.item_title ? '<div class="fact-note">' + esc(order.item_title) + '</div>' : ''), null, true));
             }
-            if (order && (order.shipping_label || order.shipping_mode)) facts.push(fact('Tipo de envío', esc(order.shipping_label || order.shipping_mode)));
+            if (order && order.shipping_mode) facts.push(fact('Envío', esc(order.shipping_mode)));
             if (conv.claim) {
                 var claimText = '#' + conv.claim.id + [conv.claim.status ? CLAIM_STATUS_LABELS[conv.claim.status] || conv.claim.status : null,
                     conv.claim.stage ? CLAIM_STAGE_LABELS[conv.claim.stage] || conv.claim.stage : null].filter(Boolean).map(function (t) { return ' · ' + t; }).join('');

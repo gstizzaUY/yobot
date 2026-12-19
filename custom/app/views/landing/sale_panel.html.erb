@@ -197,7 +197,7 @@
                 ]), payBadge(p.status)) : ''}
 
                 ${(sh.status || sh.modality || sh.tracking_number || sh.estimated_delivery) ? section('Envío', 'truck', (sh.substatus ? '<div class="badges">' + badge(sh.substatus) + '</div>' : '') + kvs([
-                    sh.modality ? kv('Tipo de envío', shipTypeBadge(sh.modality)) : '',
+                    sh.modality ? kv('Modalidad', esc(sh.modality)) : '',
                     sh.tracking_number ? kv('Seguimiento', '<span class="mono">' + esc(sh.tracking_number) + '</span>') : '',
                     sh.tracking_method ? kv('Transporte', esc(sh.tracking_method)) : '',
                     sh.estimated_delivery ? kv('Entrega estimada', fmtDate(sh.estimated_delivery)) : '',
