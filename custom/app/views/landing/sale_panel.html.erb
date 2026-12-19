@@ -37,7 +37,7 @@
         }
         function estadoBadge(estado) {
             if (!estado) return '';
-            const tone = { activa: 'violet', cerrada: 'slate', needs_human: 'orange', bloqueada: 'red' };
+            const tone = { activa: 'reply', cerrada: 'slate', needs_human: 'orange', bloqueada: 'red' };
             const label = { activa: 'Bot activo', cerrada: 'Bot cerrado', needs_human: 'Derivada a humano', bloqueada: 'Mensajería bloqueada' };
             return badge(label[estado] || estado, tone[estado]);
         }
@@ -80,6 +80,10 @@
             return '<section class="card"><h2 class="card-title"><span class="ttl">' + icon(iconName) + esc(title) + '</span>' + (aside || '') + '</h2>' + body + '</section>';
         }
         function note(text) { document.getElementById('panel-body').innerHTML = '<p class="empty-note">' + esc(text) + '</p>'; }
+        // Tipo de envío (ME1, ME2, Flex, Full...) bien visible.
+        function shipTypeBadge(label) {
+            return label ? '<span class="ship-badge" title="Tipo de envío">' + icon('truck') + esc(label) + '</span>' : '';
+        }
         function initials(name) {
             return (name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
         }
@@ -155,7 +159,7 @@
                     <div class="eyebrow">Venta · Mercado Libre</div>
                     <h1 class="hero-id">#${esc(s.ml_order_id)}</h1>
                     <div class="hero-meta">${[s.date_created ? fmtDate(s.date_created) : '', s.pack_id && String(s.pack_id) !== String(s.ml_order_id) ? 'Pack ' + esc(s.pack_id) : ''].filter(Boolean).join(' · ')}</div>
-                    <div class="badges">${statusBadge(s.order_status)}${estadoBadge(s.estado_conversacion)}</div>
+                    <div class="badges">${shipTypeBadge(sh.modality)}${statusBadge(s.order_status)}${estadoBadge(s.estado_conversacion)}</div>
                     ${total != null ? `
                         <div class="amount"><span class="cur">${esc(s.currency_id || 'ARS')}</span><span class="num">${esc(total.toLocaleString('es-AR'))}</span></div>
                         <div class="amount-note">${qty ? esc(qty) + ' × ' : ''}${esc(it.title || s.item_title || '')}</div>` : ''}
@@ -193,7 +197,7 @@
                 ]), payBadge(p.status)) : ''}
 
                 ${(sh.status || sh.modality || sh.tracking_number || sh.estimated_delivery) ? section('Envío', 'truck', (sh.substatus ? '<div class="badges">' + badge(sh.substatus) + '</div>' : '') + kvs([
-                    sh.modality ? kv('Modalidad', esc(sh.modality)) : '',
+                    sh.modality ? kv('Tipo de envío', shipTypeBadge(sh.modality)) : '',
                     sh.tracking_number ? kv('Seguimiento', '<span class="mono">' + esc(sh.tracking_number) + '</span>') : '',
                     sh.tracking_method ? kv('Transporte', esc(sh.tracking_method)) : '',
                     sh.estimated_delivery ? kv('Entrega estimada', fmtDate(sh.estimated_delivery)) : '',

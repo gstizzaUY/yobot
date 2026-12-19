@@ -22,6 +22,20 @@ class MeliOrder < ApplicationRecord
 
   after_update_commit :log_reply_ai_order_changes
 
+  # Etiqueta visible del tipo de envío de ML (ME1, ME2, Flex, Full...) a partir de mode/logistic_type.
+  def self.shipping_modality_label(mode, logistic_type)
+    mode = mode.to_s.downcase
+    logistic_type = logistic_type.to_s.downcase
+    return 'Full' if logistic_type == 'fulfillment'
+    return 'Flex' if %w[self_service flex].include?(logistic_type)
+    return 'ME2' if mode == 'me2' || %w[cross_docking me2].include?(logistic_type)
+    return 'ME1' if mode == 'me1' || %w[xd_drop_off drop_off me1].include?(logistic_type)
+    return 'Colecta/Retiro' if %w[not_specified colecta].include?(logistic_type) || mode == 'not_specified'
+    return 'Custom' if mode == 'custom' || logistic_type == 'custom'
+
+    nil
+  end
+
   def cerrar!
     update!(estado_conversacion: 'cerrada')
   end
