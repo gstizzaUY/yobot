@@ -170,6 +170,24 @@
     .badge.t-teal { background: var(--c-teal-soft); color: var(--c-teal); }
     .badge.t-reply { background: var(--reply-soft); color: var(--reply); }
 
+    /* Tipo de envío (ME1, ME2, Flex, Full...) bien visible */
+    .ship-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        flex: none;
+        padding: 1px 8px;
+        border-radius: 6px;
+        background: #ffe600;
+        color: #1c2024;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .02em;
+        line-height: 1.5;
+        white-space: nowrap;
+    }
+    .ship-badge svg { width: 13px; height: 13px; stroke-width: 2.4; }
+
     /* Paneles de ficha (Venta, Reclamo, Producto) */
     .panel { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
     .badges { display: flex; flex-wrap: wrap; gap: 4px; }

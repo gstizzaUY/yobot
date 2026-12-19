@@ -2383,7 +2383,8 @@ en `es-AR`.
   (condición, envío) y precio destacado; estadísticas Disponibles/Vendidos con ícono;
   Características e Información como tabla de dos columnas; Descripción con "Ver descripción
   completa"; botón "Ver publicación en Mercado Libre".
-- **`sale_panel.html.erb`** — ficha de venta: encabezado con número, fecha, pack, badges, total
+- **`sale_panel.html.erb`** — ficha de venta: encabezado con número, fecha, pack, tipo de envío
+  destacado en el encabezado (insignia amarilla, de `shipment.modality` vía `MeliOrder.shipping_modality_label`; la tarjeta Envío sigue mostrando la Modalidad), badges, total
   destacado, `cantidad × producto` y etapas Pagada → Preparando → En camino → Entregada (derivadas
   de `order_status`/`shipment.status`; aviso si está cancelada o no entregada); tarjetas con ícono
   para Producto, Comprador (avatar con iniciales), Pago, Envío, Entrega y Conversación post-venta.
@@ -3277,7 +3278,12 @@ core de Chatwoot (todo en `custom/` + initializers `reply_ai_*`/`reply-ai_*` + w
   - Mensajes con fondo de burbuja de chat para separarlos de los eventos de sistema (blancos):
     salientes (Agente, IA, App externa, Plantilla) en azul claro (`--msg-out-bg`), entrantes del
     comprador en gris (`--msg-in-bg`) y notas internas en amarillo. Nodos de 34px. Los botones
-    **Detalle** (azul) y **JSON** (gris oscuro) van en negrita con texto blanco.
+    **Detalle** y **JSON** van iguales: gris oscuro, negrita y texto blanco.
+  - Cabecera: pestañas en 14px/600 con el color del título (activa subrayada en azul) y el **tipo de
+    envío** (ME1, ME2, Flex, Full, Colecta/Retiro, Custom) como insignia amarilla en la línea de
+    resumen. La etiqueta sale de `MeliOrder.shipping_modality_label(mode, logistic_type)` sobre
+    `meli_orders.shipping_mode` (`conversation.order.shipping_label` en el JSON del panel); si el
+    valor guardado no se reconoce (`undefined`, vacío) no se muestra.
   - Metadatos como JSON con resaltado de sintaxis (mensajes: `debug` sin el id de conversación +
     `related_events`; eventos y reclamo: `{ payload, registro }`; turno de la IA: `{ acciones }`).
   - Paginación "Cargar actividad anterior" y polling cada 10 s (pausa con la pestaña oculta). El

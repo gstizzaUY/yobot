@@ -2268,7 +2268,7 @@ class LandingController < ApplicationController
       tracking_method: shipment_ml&.dig('tracking_method'),
       mode: mode,
       logistic_type: logistic_type,
-      modality: shipping_modality_label(mode, logistic_type),
+      modality: MeliOrder.shipping_modality_label(mode, logistic_type),
       status: shipment_ml&.dig('status'),
       substatus: shipment_ml&.dig('substatus'),
       date_created: shipment_ml&.dig('date_created'),
@@ -2286,19 +2286,6 @@ class LandingController < ApplicationController
                           shipment_ml&.dig('shipping_option', 'estimated_delivery_time', 'date') ||
                           shipment_ml&.dig('shipping_option', 'estimated_delivery_limit', 'date')
     }.compact
-  end
-
-  def shipping_modality_label(mode, logistic_type)
-    mode = mode.to_s.downcase
-    logistic_type = logistic_type.to_s.downcase
-    return 'Full' if logistic_type == 'fulfillment'
-    return 'Flex' if %w[self_service flex].include?(logistic_type)
-    return 'ME2' if mode == 'me2' || %w[cross_docking me2].include?(logistic_type)
-    return 'ME1' if mode == 'me1' || %w[xd_drop_off drop_off me1].include?(logistic_type)
-    return 'Colecta/Retiro' if %w[not_specified colecta].include?(logistic_type) || mode == 'not_specified'
-    return 'Custom' if mode == 'custom' || logistic_type == 'custom'
-
-    nil
   end
 
   def item_detail_section(order, order_ml)

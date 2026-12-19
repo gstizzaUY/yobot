@@ -96,15 +96,15 @@
             border: 0;
             border-bottom: 2px solid transparent;
             background: transparent;
-            color: var(--text-2);
-            font-size: 13px;
-            font-weight: 500;
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 600;
             padding: 6px 6px 7px;
             cursor: pointer;
             white-space: nowrap;
         }
-        .tab:hover { color: var(--text); }
-        .tab.active { color: var(--brand); border-bottom-color: var(--brand); }
+        .tab:hover { border-bottom-color: var(--border-strong); }
+        .tab.active { border-bottom-color: var(--brand); }
         .tab-count {
             font-size: 11px;
             font-weight: 500;
@@ -237,14 +237,13 @@
             padding: 0 8px;
             border-radius: 6px;
             border: 0;
-            background: var(--brand);
+            background: #3c4049;
             color: #fff;
             font-size: 11px;
             font-weight: 700;
             cursor: pointer;
             transition: filter .15s, box-shadow .15s;
         }
-        .tgl.code-tgl { background: #3c4049; }
         .tgl:hover { filter: brightness(1.1); }
         .tgl svg { width: 11px; height: 11px; stroke-width: 2.6; transition: transform .15s; }
         .tgl.on { box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .25); }
@@ -830,6 +829,10 @@
 
         // ── Cabecera ─────────────────────────────────────────────
         function badge(label, tone) { return '<span class="badge t-' + esc(tone || 'slate') + '">' + esc(label) + '</span>'; }
+        // Tipo de envío (ME1, ME2, Flex, Full...) destacado en la cabecera.
+        function shipBadge(label) {
+            return '<span class="ship-badge" title="Tipo de envío">' + svg('<path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>') + esc(label) + '</span>';
+        }
         function fact(label, valueHtml, title, wide) {
             return '<div class="fact' + (wide ? ' wide' : '') + '"><div class="fact-label">' + esc(label) + '</div><div class="fact-value"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + valueHtml + '</div></div>';
         }
@@ -865,6 +868,7 @@
                 reason = order.handoff_reason ? (HANDOFF_REASON_LABELS[order.handoff_reason] || humanize(order.handoff_reason)) : '';
                 summary.push(badge(botMeta.label, botMeta.tone));
             }
+            if (order && order.shipping_label) summary.push(shipBadge(order.shipping_label));
             (conv.labels || []).forEach(function (label) { summary.push(labelTag(label)); });
             summaryEl.innerHTML = summary.join('');
 

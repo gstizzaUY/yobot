@@ -350,6 +350,7 @@ module ReplyAi
         pack_id: order.pack_id,
         order_status: order.order_status,
         shipping_mode: order.shipping_mode,
+        shipping_label: MeliOrder.shipping_modality_label(order.shipping_mode, order.shipping_mode),
         estado_conversacion: order.estado_conversacion,
         handoff_reason: order.handoff_reason,
         last_sentiment: order.last_sentiment,
