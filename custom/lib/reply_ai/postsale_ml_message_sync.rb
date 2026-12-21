@@ -7,8 +7,14 @@ require 'uri'
 # Los mensajes se leen con mark_as_read=false para no alterar el estado de lectura
 # del comprador. Se insertan como salientes visibles en la conversación de Reply,
 # con origen ml_sync, y se deduplican por ml_message_id.
+#
+# Con forward_buyer_messages, en cuentas bridge, los mensajes recientes del comprador
+# que todavía no entraron al flujo post-venta se envían a n8n igual que el forward de
+# Yobot. n8n los deduplica por id de mensaje (check_idempotency), así que el forward
+# que llegue después se descarta. En cuentas directas n8n deduplica por id de aviso,
+# por eso no aplica.
 class ReplyAi::PostsaleMlMessageSync
-  Result = Struct.new(:new_messages, :existing_messages, :failed_messages, :error, keyword_init: true) do
+  Result = Struct.new(:new_messages, :existing_messages, :failed_messages, :forwarded_messages, :error, keyword_init: true) do
     def ok?
       error.blank?
     end
@@ -19,6 +25,7 @@ class ReplyAi::PostsaleMlMessageSync
         new_messages: new_messages.to_i,
         existing_messages: existing_messages.to_i,
         failed_messages: failed_messages.to_i,
+        forwarded_messages: forwarded_messages.to_i,
         error: error
       }
     end
@@ -26,6 +33,9 @@ class ReplyAi::PostsaleMlMessageSync
 
   SYNC_SENDER_NAME = 'Respondido desde app externa'.freeze
   MAX_ATTACHMENTS = Message::NUMBER_OF_PERMITTED_ATTACHMENTS
+  # Solo mensajes del comprador recientes: los importados de Yobot nunca pasaron por n8n
+  # y no deben disparar respuestas.
+  BUYER_FORWARD_WINDOW = 15.minutes
 
   def self.enabled_for?(account)
     config = account.custom_attributes&.dig('config', 'post_venta_ia') || {}
@@ -35,15 +45,16 @@ class ReplyAi::PostsaleMlMessageSync
     false
   end
 
-  def self.perform(account:, conversation:)
+  def self.perform(account:, conversation:, forward_buyer_messages: false)
     return Result.new(new_messages: 0, existing_messages: 0, failed_messages: 0, error: 'ml_sync_disabled') unless enabled_for?(account)
 
-    new(account: account, conversation: conversation).perform
+    new(account: account, conversation: conversation, forward_buyer_messages: forward_buyer_messages).perform
   end
 
-  def initialize(account:, conversation:)
+  def initialize(account:, conversation:, forward_buyer_messages: false)
     @account = account
     @conversation = conversation
+    @forward_buyer_messages = forward_buyer_messages
     @api = ReplyAi::MeliApi.for(account)
     @pack_id = conversation.additional_attributes&.dig('pack_id').presence ||
                conversation.additional_attributes&.dig('order_id').presence
@@ -68,6 +79,7 @@ class ReplyAi::PostsaleMlMessageSync
       new_messages: counts[:new],
       existing_messages: counts[:existing],
       failed_messages: counts[:failed],
+      forwarded_messages: forward_buyer_messages? ? forward_pending_buyer_messages(raw_messages) : 0,
       error: nil
     )
   rescue ReplyAi::MeliApi::Error => e
@@ -88,6 +100,68 @@ class ReplyAi::PostsaleMlMessageSync
              response
            end
     Array(list)
+  end
+
+  def forward_buyer_messages?
+    @forward_buyer_messages && @api.is_a?(ReplyAi::BridgeApi)
+  end
+
+  def forward_pending_buyer_messages(raw_messages)
+    pending = raw_messages.select { |raw| pending_buyer_message?(raw) }.sort_by { |raw| ml_created_at(raw) }
+    return 0 if pending.empty?
+
+    order, shipment = order_and_shipment(pending)
+    pending.each { |raw| post_to_postsale_flow(raw, order, shipment) }
+    pending.size
+  end
+
+  def pending_buyer_message?(raw)
+    return false if seller_message?(raw)
+
+    ml_message_id = raw['id'].to_s
+    created_at = ml_created_at(raw)
+    ml_message_id.present? && created_at.present? && created_at > BUYER_FORWARD_WINDOW.ago &&
+      !MeliQuestion.exists?(question_id: "ms_#{ml_message_id}")
+  end
+
+  def ml_created_at(raw)
+    value = raw.dig('message_date', 'created') || raw.dig('message_date', 'received')
+    value.present? ? Time.zone.parse(value.to_s) : nil
+  end
+
+  # En cuentas bridge n8n no consulta ML: la orden y el envío viajan en el payload, como en el
+  # forward de Yobot. Si fallan, el mensaje igual entra al flujo sin ese contexto.
+  def order_and_shipment(messages)
+    resources = messages.flat_map { |raw| Array(raw['message_resources']) }
+    order_id = resources.find { |resource| resource['name'] == 'orders' }&.dig('id') || @pack_id
+    order = @api.order(order_id)
+    shipment_id = order.is_a?(Hash) ? order.dig('shipping', 'id') : nil
+    [order, shipment_id.present? ? @api.shipment(shipment_id) : nil]
+  rescue ReplyAi::MeliApi::Error => e
+    Rails.logger.warn "[PostsaleMlMessageSync] orden pack=#{@pack_id}: #{e.message}"
+    [nil, nil]
+  end
+
+  def post_to_postsale_flow(raw, order, shipment)
+    ml_message_id = raw['id'].to_s
+    RestClient.post(
+      ENV.fetch('N8N_POSTSALE_WEBHOOK_URL', 'https://n8nn.w1206-app.site/webhook/chatwoot-postsale'),
+      {
+        event: 'ml_sync_buyer_message',
+        topic: 'messages',
+        resource: ml_message_id,
+        user_id: @api.ml_user_id,
+        _id: ml_message_id,
+        account_id: @account.id,
+        ml_user_id: @api.ml_user_id,
+        pack_id: @pack_id,
+        message: raw,
+        order: order,
+        shipment: shipment,
+        attachments: raw['message_attachments'] || []
+      }.to_json, { content_type: :json, accept: :json }
+    )
+    Rails.logger.info "[PostsaleMlMessageSync] conversacion=#{@conversation.id}: mensaje del comprador #{ml_message_id} enviado al flujo"
   end
 
   def seller_message?(raw)

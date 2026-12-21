@@ -3218,6 +3218,17 @@ contexto de la IA y antes del envío; el historial de la IA pasa a 20 mensajes c
 humana posterior a la última consulta del comprador; **cancelar no deriva ni cambia etiquetas,
 asignación o estado**. Si ML falla en la revalidación previa al envío, la ejecución no envía.
 
+**Mensajes del comprador por sincronización (2026-12-21)**: los avisos de ML pueden llegar a Yobot
+con 5–20 min de atraso. El flujo n8n `reply_ai_postsale_sync` corre **cada 1 minuto** sobre las
+conversaciones post-venta abiertas y `POST /api/postsale/sync-ml-messages` llama a
+`PostsaleMlMessageSync` con `forward_buyer_messages: true`: en cuentas **bridge**, los mensajes del
+comprador de los últimos 15 min sin fila `meli_questions` `ms_<id>` se envían al webhook
+`chatwoot-postsale` con el mismo payload que el forward de Yobot (`event: 'ml_sync_buyer_message'`,
+`_id` = id del mensaje, orden y envío pedidos por el bridge). `check_idempotency` descarta el que
+llegue segundo (sync o Yobot). Las cuentas directas no aplican: ahí n8n deduplica por id de aviso.
+La ventana de 15 min evita disparar respuestas sobre historial importado. No cubre el primer
+mensaje de una venta nueva (todavía no hay conversación) ni conversaciones resueltas.
+
 **Ciclo de aprendizaje — A1 (implementado 2026-10-16)**: la pregunta retenida que un humano responde
 desde Chatwoot se guarda como conocimiento RAG para que la IA la responda sola en el futuro.
 
