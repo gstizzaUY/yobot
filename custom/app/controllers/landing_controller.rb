@@ -32,12 +32,21 @@ class LandingController < ApplicationController
 
   # PASO 1: Crear usuario y cuenta vía Platform API → sesión Devise → ML Auth
   def create_account
+    guard = ReplyAi::SignupGuard.new(params: params, ip: request.remote_ip)
+    if (reason = guard.bot_reason)
+      Rails.logger.warn "[reply_ai][signup] registro rechazado (#{reason}) ip=#{request.remote_ip}"
+      return render_signup_error('No pudimos procesar el registro. Recargá la página y volvé a intentarlo.')
+    end
+
     email = params[:email].to_s.downcase.strip
 
     # Validación local (boundary): evita llegar a la Platform API con datos inválidos
     if params[:user_name].blank? || params[:account_name].blank?
       return render_signup_error('Completá tu nombre y el nombre de la empresa.')
     end
+    name_error = guard.name_error
+    return render_signup_error(name_error) if name_error
+
     return render_signup_error('Ingresá un correo electrónico válido.') unless email.match?(Devise.email_regexp)
 
     unless Devise.password_length.include?(params[:password].to_s.length)
@@ -86,7 +95,11 @@ class LandingController < ApplicationController
       account.update_columns(
         limits: { 'agents' => 3, 'inboxes' => 5 },
         locale: 'es',
-        custom_attributes: default_reply_ai_config
+        # `signup` marca las cuentas creadas por este formulario: la limpieza de
+        # registros abandonados (AbandonedSignupCleanupWorker) solo toca estas.
+        custom_attributes: default_reply_ai_config.merge(
+          'signup' => { 'source' => 'landing', 'user_id' => user_data['id'], 'created_at' => Time.current.iso8601 }
+        )
       )
 
       # 5. Crear equipos, bandejas de entrada, labels y webhooks

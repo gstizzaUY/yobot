@@ -26,6 +26,11 @@
         <form id="signup-form" action="/signup" method="POST" class="space-y-5">
             <!-- Token de Seguridad Obligatorio en Rails -->
             <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+            <%= hidden_field_tag ReplyAi::SignupGuard::TOKEN_FIELD, ReplyAi::SignupGuard.form_token %>
+            <!-- Campo trampa: oculto para personas; los bots lo completan. -->
+            <div class="hidden" aria-hidden="true">
+                <label>Sitio web <input type="text" name="<%= ReplyAi::SignupGuard::HONEYPOT_FIELD %>" tabindex="-1" autocomplete="off"></label>
+            </div>
 
             <div>
                 <label class="block text-sm font-bold text-gray-700 mb-1">Nombre y Apellido</label>
