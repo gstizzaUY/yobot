@@ -4,7 +4,8 @@
 # en cuenta los anteriores, incluida la interpretación de sus adjuntos.
 class ReplyAi::PostsalePendingBurst
   MAX_MESSAGES = 10
-  ATTACHMENT_NOTE_MARKER = 'Interpretación del adjunto (IA)'.freeze
+  # Nota privada que n8n crea con la interpretación de los adjuntos (process_attachments).
+  ATTACHMENT_NOTE_SOURCE = 'n8n_ai_attachment'.freeze
 
   Result = Struct.new(:messages, :attachment_notes, keyword_init: true) do
     def to_h
@@ -50,6 +51,7 @@ class ReplyAi::PostsalePendingBurst
   def attachment_notes(answered_at)
     scoped(@conversation.messages.where(message_type: :outgoing, private: true), answered_at)
       .reorder(created_at: :asc, id: :asc)
-      .filter_map { |message| message.content.to_s.split("\n", 2).last.to_s.strip.presence if message.content.to_s.include?(ATTACHMENT_NOTE_MARKER) }
+      .select { |message| message.content_attributes.to_h['source'] == ATTACHMENT_NOTE_SOURCE }
+      .filter_map { |message| message.content.to_s.split("\n", 2).last.to_s.strip.presence }
   end
 end

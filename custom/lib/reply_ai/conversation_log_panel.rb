@@ -230,6 +230,8 @@ module ReplyAi
       when 'external_app'
         message.sender&.name.presence || 'App externa'
       when 'internal_note'
+        return 'IA Reply-AI · Interpretación de adjunto' if message.content_attributes.to_h['source'] == 'n8n_ai_attachment'
+
         message.sender&.name.presence || 'Sistema'
       when 'agent'
         message.sender&.name.presence || 'Agente'

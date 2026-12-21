@@ -587,8 +587,8 @@
             if (filter === 'variables') return item.type === 'event' && item.category === 'variable';
             if (filter === 'claim') return item.type === 'claim_event' || (item.type === 'event' && item.category === 'claim');
             if (filter === 'bot') {
-                return (item.type === 'event' && ['bot', 'decision', 'handoff'].indexOf(item.category) !== -1) ||
-                    (item.type === 'message' && item.role === 'ai');
+                return (item.type === 'event' && (['bot', 'decision', 'handoff'].indexOf(item.category) !== -1 || String(item.kind).indexOf('attachment_') === 0)) ||
+                    (item.type === 'message' && (item.role === 'ai' || (item.debug && item.debug.content_attributes && item.debug.content_attributes.source === 'n8n_ai_attachment')));
             }
             if (filter === 'status') {
                 return item.type === 'event' && ['status', 'label', 'assignment', 'session'].indexOf(item.category) !== -1;

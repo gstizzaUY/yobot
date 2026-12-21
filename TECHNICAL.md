@@ -1160,7 +1160,7 @@ docker compose exec rails bundle exec rails runner custom/verify.rb
 - Cortesía: `check_lifecycle` detecta mensajes ≤50 chars (gracias/ok/listo/...) → cierre sin respuesta (nativo: `toggle_status resolved`).
 - Reapertura: `cerrada` + mensaje sustantivo → `POST /conversations/:id/reopen` + `estado_conversacion = 'activa'`.
 - Loop detection: `ultimos_mensajes_comprador` (últimos 3) + `repeat_count` (≥3 → handoff).
-- Adjuntos: `process_attachments` descarga de `GET /messages/attachments/:id`, clasifica por MIME (imagen→Vision con `OPENAI_VISION_MODEL`, PDF→`TIKA_URL`, audio→`whisper-1`) e inyecta `attachment_context` en el prompt. Env vars nuevas: `OPENAI_VISION_MODEL`, `OPENAI_WHISPER_MODEL` (documentar en `.env.example`).
+- Adjuntos: `process_attachments` interpreta imágenes y PDF con `OPENAI_VISION_MODEL` e inyecta `attachment_context` en el prompt (desde 2026-12-21 sin Tika/Whisper; ver §23.14). Env vars nuevas: `OPENAI_VISION_MODEL`, `OPENAI_WHISPER_MODEL` (documentar en `.env.example`).
 - Variables de entorno nuevas de la Fase 1: `OPENAI_VISION_MODEL=gpt-4o-mini`, `OPENAI_WHISPER_MODEL=whisper-1`.
 - **Gating bridge en workflows n8n (2026-08-03)**: los 4 workflows (`questions_main`, `postsale_main`, `questions_manual`, `postsale_outbound`) son bridge-aware:
   - `get_account_details`/`get_ml_credentials`/`get_question_details` incluyen `status`, `bridge_enabled`, `ml_user_id`.
@@ -1168,7 +1168,7 @@ docker compose exec rails bundle exec rails runner custom/verify.rb
   - Nodos de **envío** (`mercadolibre_answer_question`, `mercadolibre_post_answer`, 5× `send_*_reply_ml`, `send_to_ml`) → bridge: `POST {YOBOT_BRIDGE_URL}/api/bridge/send-answer|send-message` con HMAC (`BRIDGE_SECRET` + `X-Bridge-Signature` vía Code node); nativo → ML directo.
   - `refresh_token` → bridge: `/api/bridge/refresh-token`; el UPDATE de credenciales preserva `status='bridge'` (CASE WHEN `bridge_enabled`).
   - `context_assembler` → bridge: contexto de orden/envío desde `body.order`/`body.shipment` (sin ML).
-  - `process_attachments` → bridge (2026-08-05): descarga desde las URLs de `body.attachments` del forward (sin token ML) y procesa con Vision/Tika/Whisper (misma lógica que nativo).
+  - `process_attachments` → bridge: el forward trae metadatos de ML sin URL; desde 2026-12-21 usa los archivos que bajó `download_attachments` (ver §23.14).
   - Chatwoot en `questions_main` (bridge): `chatwoot_search_contact`/`contact_create`/`conversation_create`/`add_message` son passthroughs que reusan la conversación/mensaje ya creados por `bridge_question` (sin duplicados). El controller `bridge_question` envía `topic: 'questions'` a n8n para el routing correcto.
   - Env vars n8n en docker-compose: `BRIDGE_SECRET`, `YOBOT_BRIDGE_URL` (vacías hasta configurar el bridge).
   - **Órdenes/ventas (2026-08-03)**: `reply_ai_orders_main.json` también es bridge-aware — `get_order_details` usa `body.order` del forward (o error claro), `get_action_guide` rutea bridge directo a `send_via_messages`, y `send_via_action_guide`/`send_via_messages` envían vía `{YOBOT_BRIDGE_URL}/api/bridge/send-message` para bridge (nativo: ML igual que antes). El controller `bridge_order` ahora dispara `orders_main` vía n8n (`topic: 'orders_v2'`) para el mensaje post-venta inicial bridgeado. Fix de entrada pre-venta: `bridge_question` apunta al webhook de `questions_main` (`9979f346-...`), no al de `questions_manual` (en producción `N8N_WEBHOOK_URL` debe apuntar a ese webhook).
@@ -2854,6 +2854,33 @@ descargado de cada instancia; toma URLs/tokens del propio workflow y falla si un
 
 **Pendiente conocido**: 15 nodos de producción tienen texto con codificación rota
 (`Clasific├í`, `Interpretaci├│n`), en prompts y notas; es previo a este cambio.
+
+### 23.14 Post-venta: interpretación de adjuntos y registro en Eventos (2026-12-21)
+
+La interpretación con IA **nunca había funcionado** en cuentas bridge (cuenta 9) ni en el simulador:
+Yobot reenvía los adjuntos como metadatos de ML (sin URL) y el simulador como URL sin tipo, y
+`process_attachments` los descartaba o los marcaba "desconocido". Cambios en
+`n8n/patches/postsale_adjuntos.py` (aplica sobre el workflow ya parcheado con `postsale_rafagas.py`):
+
+- `process_attachments` interpreta los archivos que ya bajó `download_attachments` (bridge y no
+  bridge) o los del simulador. El tipo real se detecta por los primeros bytes (HEIC llega declarado
+  como `image/jpeg`). Imágenes (jpeg/png/gif/webp) y **PDF** van a OpenAI (`OPENAI_VISION_MODEL`)
+  como JSON base64; el prompt pide describir solo lo visible. **No se usa Tika ni Whisper**: los Code
+  nodes de n8n 2.x corren en un task runner y un `Buffer` en el body de `httpRequest` llega
+  serializado (Tika devolvía 422). HEIC, audio y otros tipos se informan como no interpretados.
+- La nota privada "📎 Interpretación del adjunto (IA)" la crea `process_attachments` con
+  `content_attributes.source = n8n_ai_attachment` (incluye también los adjuntos no interpretados y
+  su motivo). `PostsalePendingBurst` toma las notas por esa marca; no cuenta como respuesta ni como
+  intervención humana. El contexto de la IA incluye los no interpretados, así la respuesta sabe que
+  hubo un adjunto.
+- Eventos (mismo `group_key` que la intención → mismo turno en el panel):
+  `attachment_interpreted` (bot: tipo, modelo, interpretación), `attachment_not_interpreted`
+  (error: motivo `heic`, `unsupported`, `download_failed`, `vision_refused`, `vision_error`,
+  `pdf_error`, `no_api_key`) y `attachment_skipped` (decision, nodo `log_attachment_skipped` tras
+  `set_manual_label` y la salida falsa de `should_ai_respond?`: atención manual, bot inactivo o
+  control de IA). La intención suma "· con adjunto" y `attachment_count`; `burst_grouped` indica si
+  el mensaje agrupado traía adjunto. El panel muestra la nota como "IA Reply-AI · Interpretación de
+  adjunto" y el filtro IA incluye estos eventos.
 
 ## 24. Entornos e infraestructura (2026-10-13)
 
