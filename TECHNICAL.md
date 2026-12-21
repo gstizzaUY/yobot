@@ -2828,7 +2828,9 @@ descargado de cada instancia; toma URLs/tokens del propio workflow y falla si un
   `context_assembler` (`message`, señales de logística) y del clasificador. Tras la espera,
   `check_human_reply` recibe `last_incoming_id` (el mensaje de esa ejecución) y
   `PostsaleHumanReplyCheck` cancela con `newer_buyer_message` si llegó otro mensaje: solo responde
-  la ejecución del último, con todos los anteriores. `handle_ai_cancel` registra el evento
+  la ejecución del último, con todos los anteriores. "Otro mensaje" se decide por `created_at`, no por id: los mensajes
+  importados de Yobot tienen ids más altos que los nuevos (con id, la IA no respondía nunca en esas
+  conversaciones; corregido 2026-12-21). `handle_ai_cancel` registra el evento
   `burst_grouped`; el evento de intención indica "agrupó N mensajes". Sin el endpoint, el nodo cae
   al comportamiento anterior.
 - **Derivación por señales** (antes desconectada): `classify_intent → detect_sentiment →

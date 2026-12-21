@@ -77,10 +77,14 @@ class ReplyAi::PostsaleHumanReplyCheck
 
   private
 
+  # Por fecha y no por id: los mensajes importados de Yobot conservan ids más altos que los nuevos.
   def newer_buyer_message?
     return false unless @last_incoming_id
 
-    @conversation.messages.where(message_type: :incoming, private: false).exists?(['id > ?', @last_incoming_id])
+    reference = @conversation.messages.find_by(id: @last_incoming_id)
+    return false unless reference
+
+    @conversation.messages.where(message_type: :incoming, private: false).exists?(['created_at > ?', reference.created_at])
   end
 
   def human_message?(message)
