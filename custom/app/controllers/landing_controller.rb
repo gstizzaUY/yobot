@@ -2031,13 +2031,14 @@ class LandingController < ApplicationController
 
   # Sincroniza los mensajes enviados desde Mercado Libre y los refleja en Reply.
   # Lo usan n8n (auth interna) y el panel de venta (sesión del usuario).
+  # También pasa al flujo post-venta los mensajes del comprador cuyo aviso de ML no llegó.
   def sync_postsale_ml_messages
     return render json: { ok: true, skipped: true, simulation: true } if ActiveModel::Type::Boolean.new.cast(params[:simulation])
 
     conversation = resolve_postsale_ml_conversation
     return render json: { error: 'Conversación no encontrada' }, status: :not_found unless conversation
 
-    result = ReplyAi::PostsaleMlMessageSync.perform(account: @account, conversation: conversation)
+    result = ReplyAi::PostsaleMlMessageSync.perform(account: @account, conversation: conversation, forward_buyer_messages: true)
     render json: result.to_h
   end
 
