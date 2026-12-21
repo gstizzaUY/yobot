@@ -15,6 +15,7 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
 
     ensure_simulation_order
     initial_order_state = @simulation_order.reload.estado_conversacion
+    @initial_order_state = initial_order_state
     post_to_n8n(pack_id: pack_id, request_id: request_id)
     conversation = wait_for_conversation(pack_id)
     answer_message = wait_for_answer(conversation, started_at)
@@ -38,6 +39,16 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
     close_without_reply = answer_message.nil? && intent == 'cierre' &&
                           @simulation_order&.close_response_count.to_i >= 2 &&
                           state != 'needs_human' && !labels.include?('atencion-humana')
+    courtesy_close = answer_message.nil? && state == 'cerrada' && initial_order_state != 'cerrada'
+    if courtesy_close
+      route = route.merge(
+        'decision' => 'cierre_cortesia',
+        'ai_responds' => false,
+        'human_handoff' => false,
+        'already_handoff' => false,
+        'reason' => 'cortesia'
+      )
+    end
     if close_without_reply
       route = route.merge(
         'decision' => 'cierre_sin_respuesta',
@@ -55,12 +66,14 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
                        'private' => answer_message.private,
                        'message_type' => answer_message.message_type
                      }
-                   elsif close_without_reply
+                   elsif close_without_reply || courtesy_close
                      { 'kind' => 'internal_note', 'private' => true }
                    else
                      { 'kind' => 'handoff', 'private' => false }
                    end
-    fallback_answer = if close_without_reply
+    fallback_answer = if courtesy_close
+                        'La conversación se cerró por un mensaje de cortesía del comprador; no se envió respuesta.'
+                      elsif close_without_reply
                         'La conversación se cerró sin generar un mensaje saliente.'
                       elsif route['already_handoff']
                         'La conversación ya estaba derivada a una persona. No se generó una nueva acción.'
@@ -141,11 +154,18 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
         total_amount: sale&.total_amount,
         currency_id: sale&.currency_id.presence || 'ARS',
         order_status: order['status'].presence || context.dig('order', 'status').presence || 'paid',
-        shipping_mode: order.dig('shipping', 'logistic_type'),
+        shipping_mode: simulation_order_shipping_mode(order),
         date_created: sale&.date_created || Time.current,
         estado_conversacion: 'activa'
       )
     end
+  end
+
+  # Igual que meli_orders en producción: mode del envío, o logistic_type si no hay mode.
+  def simulation_order_shipping_mode(order)
+    shipment = shipment_payload.to_h.with_indifferent_access
+    shipping = order.to_h.with_indifferent_access[:shipping].to_h
+    shipment[:mode].presence || shipping[:mode].presence || shipment[:logistic_type].presence || shipping[:logistic_type].presence
   end
 
   def simulation_buyer_nickname
@@ -264,6 +284,8 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
       end
       return answer if answer
       return nil if @simulation_order&.reload&.close_response_count.to_i >= 2
+      # Cierre por cortesía: n8n resuelve la conversación sin responder.
+      return nil if @initial_order_state != 'cerrada' && @simulation_order&.estado_conversacion == 'cerrada'
 
       raise "n8n no escribió una respuesta en la conversación de prueba dentro de #{wait_timeout}s" if Time.current > deadline
 
@@ -416,6 +438,7 @@ class ReplyAi::PostSaleSimulation::N8nRunner < ReplyAi::PostSaleSimulation::Runn
 
   def actions_for(route, intent)
     return [{ 'tipo' => 'cerrar_sin_respuesta', 'motivo' => 'close_limit', 'simulado' => true }] if route['decision'] == 'cierre_sin_respuesta'
+    return [{ 'tipo' => 'cerrar_conversacion', 'motivo' => 'cortesia', 'simulado' => true }] if route['decision'] == 'cierre_cortesia'
 
     if route['human_handoff']
       return [] if route['already_handoff']

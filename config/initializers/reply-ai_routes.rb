@@ -140,6 +140,7 @@ Rails.application.routes.prepend do
   # Interno n8n -> Reply: sincronización de mensajes de ML y revalidación previa al envío
   post '/api/postsale/sync-ml-messages'       => 'landing#sync_postsale_ml_messages'
   post '/api/postsale/check-human-reply'      => 'landing#check_postsale_human_reply'
+  post '/api/postsale/pending-burst'          => 'landing#postsale_pending_burst'
   # Interno n8n -> Reply: respuesta externa de una pregunta de pre-venta
   post '/api/presale/sync-question-answer'    => 'landing#sync_presale_question_answer'
 

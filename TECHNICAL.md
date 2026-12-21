@@ -2808,6 +2808,46 @@ El simulador del dashboard ya no usa el motor local de Rails para generar la res
 de `postsale_main`; revisar que no haya requests a `api.mercadolibre.com` ni a `YOBOT_BRIDGE_URL` en la
 ejecución. **Verificación producción**: mismo chequeo contra el workflow activo `Fe22nDQMPMOiSiEk`.
 
+### 23.13 Post-venta: ráfagas, adjuntos sin texto y derivación por señales (2026-12-21)
+
+Revisión de consistencia simulador ↔ producción antes de conectar la cuenta 9. Los cambios del
+workflow `reply_ai_postsale_main` están en `n8n/patches/postsale_rafagas.py` (se aplica sobre el JSON
+descargado de cada instancia; toma URLs/tokens del propio workflow y falla si un nodo no coincide).
+
+- **Ráfagas**: nodo `get_pending_burst` (después de `should_ai_respond?`) llama a
+  `POST /api/postsale/pending-burst` (`ReplyAi::PostsalePendingBurst`): mensajes públicos del
+  comprador desde la última respuesta (pública, o de la IA aunque sea nota privada en solo
+  recepción) más las interpretaciones de adjuntos. Esa ráfaga es la consulta de `rag_search`,
+  `context_assembler` (`message`, señales de logística) y del clasificador. Tras la espera,
+  `check_human_reply` recibe `last_incoming_id` (el mensaje de esa ejecución) y
+  `PostsaleHumanReplyCheck` cancela con `newer_buyer_message` si llegó otro mensaje: solo responde
+  la ejecución del último, con todos los anteriores. `handle_ai_cancel` registra el evento
+  `burst_grouped`; el evento de intención indica "agrupó N mensajes". Sin el endpoint, el nodo cae
+  al comportamiento anterior.
+- **Derivación por señales** (antes desconectada): `classify_intent → detect_sentiment →
+  parse_sentiment → update_sentiment_db → detect_loop → update_loop_db → eval_handoff →
+  handoff_router`. Deriva **antes de la espera** por `mencion_legal`, `enojado_2_turnos` (dos
+  mensajes seguidos ENOJADO) o `loop_3_mensajes`; pedir un humano sigue el camino de soporte
+  existente. `sentiment_handover` deja nota interna, etiquetas `atencion-humana` +
+  `atencion-prioritaria`, equipo/agente y evento `sentiment_handoff`; las ejecuciones de la ráfaga
+  en espera se cancelan por la etiqueta. SQL con `id::text` (sin orden no rompe) y JSON escapado.
+- **Adjunto sin texto**: `rag_search` usa la ráfaga o "Consulta del comprador con un adjunto" y no
+  corta el flujo si falla (`continueRegularOutput`). Antes devolvía 422 y la ejecución moría.
+- **Cortesía**: no cierra si hay una consulta del comprador sin responder (ráfaga "¿cuándo llega?"
+  + "gracias"). Los nodos de cortesía, reapertura y bloqueo corren antes de crear la conversación:
+  ahora usan `existing_pv_conversation_id` (antes fallaban por expresión inválida).
+- **Venta nueva con ráfaga**: `get_or_create_conversation` toleraba mal ejecuciones simultáneas
+  (422 o conversaciones duplicadas). Ahora todas usan la conversación de id más bajo y la duplicada
+  vacía se resuelve.
+- **Simulador**: `SaleContext` envía el envío completo (`mode`, `logistic_type`, `substatus`,
+  `tags`, método, fechas); antes la modalidad quedaba "No informada" con ventas reales. La orden
+  SIM guarda `shipping_mode` como producción. El runner reconoce el cierre por cortesía
+  (`cierre_cortesia`) en vez de esperar una respuesta. El simulador sigue salteando a propósito bot
+  activo/horario, compuerta de conversación, cancelación por respuesta humana y sync de ML.
+
+**Pendiente conocido**: 15 nodos de producción tienen texto con codificación rota
+(`Clasific├í`, `Interpretaci├│n`), en prompts y notas; es previo a este cambio.
+
 ## 24. Entornos e infraestructura (2026-10-13)
 
 > **Clave para no confundirse**: `https://w1206-app.site` es la instancia **LOCAL (dev)** expuesta por un túnel Cloudflare — **no es producción**.

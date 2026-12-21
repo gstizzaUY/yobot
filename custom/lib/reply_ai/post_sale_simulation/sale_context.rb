@@ -1,6 +1,13 @@
 # Contexto de una venta real para el simulador. Solo lee el pedido y el envío;
 # no usa la conversación real ni escribe en Mercado Libre/Yobot.
 class ReplyAi::PostSaleSimulation::SaleContext
+  # Mismos campos de envío que usa post-venta en producción (modalidad, subestado,
+  # método y fechas), para que el simulador aplique las mismas reglas logísticas.
+  SHIPMENT_FIELDS = %w[
+    id status substatus tracking_number tracking_method logistic_type mode tags shipping_method
+    local_pick_up estimated_delivery_final estimated_delivery_time estimated_handling_limit date_first_printed
+  ].freeze
+
   def initialize(account, sale)
     @account = account
     @sale = sale
@@ -114,12 +121,7 @@ class ReplyAi::PostSaleSimulation::SaleContext
   end
 
   def normalize_shipment(remote)
-    {
-      'id' => remote['id'],
-      'status' => remote['status'],
-      'tracking_number' => remote['tracking_number'],
-      'shipping_option' => remote['shipping_option'].presence || {}
-    }
+    remote.to_h.slice(*SHIPMENT_FIELDS).merge('shipping_option' => remote['shipping_option'].presence || {})
   end
 
   def local_order_payload
