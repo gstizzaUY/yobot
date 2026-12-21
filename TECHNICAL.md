@@ -406,6 +406,13 @@ Implicancias de diseño:
 > en las cuentas). El vendedor lo activa nativamente en Chatwoot (Settings → Conversation Workflows)
 > si lo desea. La conversación del reclamo se cierra a mano.
 
+**Antibot del signup (2026-12-21)** — `ReplyAi::SignupGuard` (`custom/lib/reply_ai/signup_guard.rb`), evaluado al inicio de `create_account` antes de cualquier llamada a la Platform API. Motivo: un bot creó cuentas con el usuario "SCAM SERVICE 24/7: https://myxa.cc/…" (prod #10, local #78; borradas a mano):
+- Campo trampa `website` (oculto con `hidden`) y `form_token` firmado (`message_verifier(:reply_ai_signup)`) con la hora de apertura: rechaza envíos en menos de 3 s, tokens vencidos (>2 h) o ausentes.
+- Límite de 5 intentos por IP y hora (contador Redis `reply_ai:signup:ip:<ip>`; Rack::Attack del core no cubre `/signup` y está apagado en dev).
+- `user_name` y `account_name` sin enlaces/dominios ni `<>`, máximo 80 caracteres (422 con mensaje).
+- Rechazos de bot: 422 con mensaje genérico + log `[reply_ai][signup] registro rechazado (<motivo>)`.
+- Las cuentas creadas por el formulario quedan marcadas en `custom_attributes.signup` (`source: landing`, `user_id`, `created_at`). `ReplyAi::AbandonedSignupCleanupWorker` (cron diario 04:15, `config/schedule.yml`) borra con `DeleteObjectJob` las marcadas que, pasados `REPLY_AI_ABANDONED_SIGNUP_DAYS` (7), no tienen `meli_credentials` ni conversaciones, y a su usuario si no está en otra cuenta. Cuentas sin marca (anteriores, bridge, internas) nunca se tocan.
+
 ### Flujo de OAuth Meli
 
 1. Usuario autoriza en `auth.mercadolibre.com/authorization`

@@ -126,3 +126,10 @@ reply_ai_conversation_events_cleanup_job:
   cron: '30 3 * * *'
   class: 'ReplyAi::ConversationEventsCleanupWorker'
   queue: low
+
+# Reply-AI: borrar registros abandonados de /signup (sin Mercado Libre ni conversaciones
+# tras REPLY_AI_ABANDONED_SIGNUP_DAYS, 7 por defecto). Solo cuentas marcadas por el signup.
+reply_ai_abandoned_signup_cleanup_job:
+  cron: '15 4 * * *'
+  class: 'ReplyAi::AbandonedSignupCleanupWorker'
+  queue: low
