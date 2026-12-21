@@ -3,6 +3,11 @@
 #
 # Cancelar este envío NO deriva la conversación: no cambia estado, etiquetas
 # ni asignación. Solo impide que la ejecución pendiente envíe su respuesta.
+#
+# Ráfagas: si n8n informa `last_incoming_id` (el último mensaje del comprador que
+# vio antes de esperar) y llegó otro mensaje después, se cancela con
+# `newer_buyer_message`: responde la ejecución del último mensaje, que ya incluye
+# los anteriores en su consulta.
 class ReplyAi::PostsaleHumanReplyCheck
   Result = Struct.new(:cancel, :reason, :last_human_message_id, :last_human_at, :sync, keyword_init: true) do
     def to_h
@@ -16,16 +21,19 @@ class ReplyAi::PostsaleHumanReplyCheck
     end
   end
 
-  def self.perform(account:, conversation:)
-    new(account: account, conversation: conversation).perform
+  def self.perform(account:, conversation:, last_incoming_id: nil)
+    new(account: account, conversation: conversation, last_incoming_id: last_incoming_id).perform
   end
 
-  def initialize(account:, conversation:)
+  def initialize(account:, conversation:, last_incoming_id: nil)
     @account = account
     @conversation = conversation
+    @last_incoming_id = last_incoming_id.presence&.to_i
   end
 
   def perform
+    return Result.new(cancel: true, reason: 'newer_buyer_message') if newer_buyer_message?
+
     unless ReplyAi::PostsaleMlMessageSync.enabled_for?(@account)
       return Result.new(cancel: false, reason: 'ml_sync_disabled', sync: { ok: false, error: 'ml_sync_disabled' })
     end
@@ -68,6 +76,12 @@ class ReplyAi::PostsaleHumanReplyCheck
   end
 
   private
+
+  def newer_buyer_message?
+    return false unless @last_incoming_id
+
+    @conversation.messages.where(message_type: :incoming, private: false).exists?(['id > ?', @last_incoming_id])
+  end
 
   def human_message?(message)
     source = message.content_attributes.to_h['source'] || message.content_attributes.to_h[:source]
