@@ -29,7 +29,7 @@
       "name": "reply_ai_postsale_main",
       "file": "instances/produccion/reply_ai_postsale_main.Fe22nDQMPMOiSiEk.json",
       "active": true,
-      "updated_at": "2026-12-01T21:36:57.238Z"
+      "updated_at": "2026-12-21T17:21:26.568Z"
     },
     {
       "id": "mkquso5lRF8JGsDY",
@@ -53,11 +53,18 @@
       "updated_at": "2026-12-01T09:20:16.192Z"
     },
     {
+      "id": "kdHeqSBocsyjOJh9",
+      "name": "reply_ai_postsale_sync",
+      "file": "instances/produccion/reply_ai_postsale_sync.kdHeqSBocsyjOJh9.json",
+      "active": true,
+      "updated_at": "2026-12-21T19:53:49.253Z"
+    },
+    {
       "id": "WyQp1RcHlM5KyJqz",
       "name": "reply_ai_postsale_webhook",
       "file": "instances/produccion/reply_ai_postsale_webhook.WyQp1RcHlM5KyJqz.json",
       "active": true,
-      "updated_at": "2026-12-01T21:54:11.231Z"
+      "updated_at": "2026-12-21T20:16:53.830Z"
     },
     {
       "id": "c91c2f34-183d-4cda-a703-3044cbe86ee5",
@@ -71,7 +78,7 @@
       "name": "reply_ai_questions_main",
       "file": "instances/produccion/reply_ai_questions_main.pc5gBIyf0xgilQ44E786P.json",
       "active": true,
-      "updated_at": "2026-12-03T18:25:20.500Z"
+      "updated_at": "2026-12-18T17:39:27.920Z"
     },
     {
       "id": "lcRPkFmNl7GU-6U8EZIxR",
