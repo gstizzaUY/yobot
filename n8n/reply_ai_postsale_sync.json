@@ -1,0 +1,90 @@
+{
+  "name": "reply_ai_postsale_sync",
+  "active": true,
+  "id": "kdHeqSBocsyjOJh9",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "43558a8d-1f1f-45e0-b57e-c7166023d771",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT c.account_id, c.display_id AS conversation_id, c.id AS internal_conversation_id, c.additional_attributes->>'pack_id' AS pack_id, COALESCE(c.cached_label_list, '') AS labels, c.last_activity_at\nFROM conversations c\nJOIN accounts a ON a.id = c.account_id\nJOIN inboxes i ON i.id = c.inbox_id\nWHERE c.status = 0\n  AND i.name ILIKE '%Post-venta (MercadoLibre)%'\n  AND c.additional_attributes->>'pack_id' ~ '^[0-9]+$'\n  AND COALESCE(a.custom_attributes->'config'->'post_venta_ia'->'logistica'->>'ml_sync_enabled', 'false') = 'true'\n  AND EXISTS (\n    SELECT 1 FROM meli_credentials mc\n    WHERE mc.account_id = c.account_id AND mc.status IN ('active', 'bridge')\n  )\nORDER BY c.last_activity_at DESC\nLIMIT 100;",
+        "options": {}
+      },
+      "id": "91f83e60-6019-48e0-b6af-efedca38f465",
+      "name": "Open post-sale conversations",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -360,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "3sMbSrK2N5Vz3Xew",
+          "name": "Postgres chatwoot_development"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst chatwootUrl = 'https://w1206-app.site';\nconst chatwootToken = 'TSL8r4ctWYzXJF9fiAS1Z8RV';\nconst changes = [];\nconst errors = [];\n\nasync function requestJson(method, url, headers, body) {\n  const response = await this.helpers.httpRequest({\n    method,\n    url,\n    headers,\n    body: body === undefined ? undefined : JSON.stringify(body),\n    json: false,\n    returnFullResponse: true,\n    timeout: 30000\n  });\n  const raw = typeof response.body === 'string' ? response.body : JSON.stringify(response.body || {});\n  let parsed = {};\n  try { parsed = JSON.parse(raw); } catch (e) {}\n  return { statusCode: response.statusCode, raw, parsed };\n}\n\nfor (const item of items) {\n  const { account_id, conversation_id } = item.json;\n  try {\n    const sync = await requestJson.call(this, 'POST', 'http://rails:3000/api/postsale/sync-ml-messages', {\n      'Content-Type': 'application/json',\n      'x-internal-secret': 'reply_ai_internal_2026'\n    }, { account_id, conversation_id });\n    const ok = sync.statusCode >= 200 && sync.statusCode < 300 && sync.parsed && sync.parsed.ok === true;\n    if (!ok) {\n      errors.push({ account_id, conversation_id, stage: 'sync', status: sync.statusCode, response: sync.raw.slice(0, 300) });\n      continue;\n    }\n    const newMessages = Number(sync.parsed.new_messages || 0);\n    if (newMessages <= 0) continue;\n\n    const msgsRes = await requestJson.call(this, 'GET', `${chatwootUrl}/api/v1/accounts/${account_id}/conversations/${conversation_id}/messages`, {\n      api_access_token: chatwootToken,\n      Accept: 'application/json'\n    });\n    const payload = Array.isArray(msgsRes.parsed?.payload) ? msgsRes.parsed.payload : [];\n    const chat = payload.filter(m => !m.private && (m.message_type === 0 || m.message_type === 1));\n    const latest = chat.length ? chat[chat.length - 1] : null;\n    let expectedLabel = null;\n    if (latest && latest.message_type === 1) {\n      expectedLabel = latest.content_attributes && latest.content_attributes.source === 'n8n_ai'\n        ? 'respondida_con_ia'\n        : 'respondida_manualmente';\n    }\n    let labelUpdated = false;\n    if (expectedLabel) {\n      const labelsRes = await requestJson.call(this, 'GET', `${chatwootUrl}/api/v1/accounts/${account_id}/conversations/${conversation_id}/labels`, {\n        api_access_token: chatwootToken,\n        Accept: 'application/json'\n      });\n      const current = Array.isArray(labelsRes.parsed?.payload) ? labelsRes.parsed.payload : [];\n      if (!(current.length === 1 && current[0] === expectedLabel)) {\n        const postRes = await requestJson.call(this, 'POST', `${chatwootUrl}/api/v1/accounts/${account_id}/conversations/${conversation_id}/labels`, {\n          api_access_token: chatwootToken,\n          Accept: 'application/json',\n          'Content-Type': 'application/json'\n        }, { labels: [expectedLabel] });\n        labelUpdated = postRes.statusCode >= 200 && postRes.statusCode < 300;\n        if (!labelUpdated) {\n          errors.push({ account_id, conversation_id, stage: 'label', status: postRes.statusCode, response: postRes.raw.slice(0, 300) });\n        }\n      }\n    }\n    changes.push({ account_id, conversation_id, new_messages: newMessages, label_updated: labelUpdated, expected_label: expectedLabel });\n  } catch (e) {\n    errors.push({ account_id, conversation_id, stage: 'exception', error: String(e.message || e) });\n  }\n}\nreturn [{ json: { checked: items.length, updated: changes.length, changes, errors } }];"
+      },
+      "id": "83630479-eec3-4cd5-8e1c-02b6569d9ac1",
+      "name": "Sync seller messages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -80,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Open post-sale conversations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open post-sale conversations": {
+      "main": [
+        [
+          {
+            "node": "Sync seller messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  }
+}

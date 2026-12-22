@@ -38,7 +38,7 @@
         },
         "mode": "each",
         "options": {
-          "waitForSubWorkflow": true
+          "waitForSubWorkflow": false
         }
       },
       "type": "n8n-nodes-base.executeWorkflow",
