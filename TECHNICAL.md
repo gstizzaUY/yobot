@@ -3151,6 +3151,14 @@ nota privada y etiqueta `atencion-humana`. `context_assembler` calcula motivos d
 `integracion_envio_fallida`) y el modelo solo responde cuando hay datos o una política general
 aplicable. También incorpora `FECHA ACTUAL`, `ETA_STATUS`, fechas del historial normalizadas con
 etiquetas `pasada/hoy/futura`, prioridad de la modalidad logística y reglas anti-CTA de posventa.
+Desde 2026-12-22 (`n8n/patches/postsale_derivacion_logistica.py`, caso conversación 331 de la
+cuenta 9) también deriva por `horario_no_confirmado` (pregunta la hora de entrega sin una entrega
+confirmada vigente con franja en el historial), `gestion_posventa_en_curso` (el historial muestra
+reclamo, cambio, devolución o garantía y el comprador pregunta por una entrega: los datos de envío
+de ML son del envío original) y `envio_ya_entregado` (ML informa entregado y el comprador pregunta
+por una entrega). Las respuestas aprobadas del RAG cuyo tema no coincide con la consulta se quitan
+del conocimiento que recibe el modelo. Las reglas aplican igual en el simulador, que usa el mismo
+flujo con `simulation_history` y el envío simulado.
 El simulador permite marcar “Simular falla de consulta de envío a Mercado Libre”, muestra el
 contexto recibido por n8n y deriva sus acciones desde el mismo `route` que el encabezado de la
 traza. Se eliminó la inyección de `config.prompts.otros` (preventa) en el contexto de posventa.
@@ -3221,11 +3229,14 @@ asignación o estado**. Si ML falla en la revalidación previa al envío, la eje
 **Mensajes del comprador por sincronización (2026-12-21)**: los avisos de ML pueden llegar a Yobot
 con 5–20 min de atraso. El flujo n8n `reply_ai_postsale_sync` corre **cada 1 minuto** sobre las
 conversaciones post-venta abiertas y `POST /api/postsale/sync-ml-messages` llama a
-`PostsaleMlMessageSync` con `forward_buyer_messages: true`: en cuentas **bridge**, los mensajes del
+`PostsaleMlMessageSync` con `forward_buyer_messages: true`: en cuentas **gestionadas por Yobot**
+(`MeliCredential.yobot_managed`: bridge puro o migradas con `bridge_enabled`), los mensajes del
 comprador de los últimos 15 min sin fila `meli_questions` `ms_<id>` se envían al webhook
 `chatwoot-postsale` con el mismo payload que el forward de Yobot (`event: 'ml_sync_buyer_message'`,
-`_id` = id del mensaje, orden y envío pedidos por el bridge). `check_idempotency` descarta el que
-llegue segundo (sync o Yobot). Las cuentas directas no aplican: ahí n8n deduplica por id de aviso.
+`_id` = id del mensaje, orden y envío pedidos con el cliente de la cuenta). `check_idempotency`
+descarta el que llegue segundo (sync o Yobot). Las cuentas directas no aplican: ahí n8n deduplica
+por id de aviso. Fix 2026-12-22: la primera versión solo reenviaba en cuentas `status: 'bridge'` y
+dejaba afuera a las migradas (cuenta 9), así que nunca reenvió ningún mensaje.
 La ventana de 15 min evita disparar respuestas sobre historial importado. No cubre el primer
 mensaje de una venta nueva (todavía no hay conversación) ni conversaciones resueltas.
 

@@ -8,11 +8,11 @@ require 'uri'
 # del comprador. Se insertan como salientes visibles en la conversación de Reply,
 # con origen ml_sync, y se deduplican por ml_message_id.
 #
-# Con forward_buyer_messages, en cuentas bridge, los mensajes recientes del comprador
-# que todavía no entraron al flujo post-venta se envían a n8n igual que el forward de
-# Yobot. n8n los deduplica por id de mensaje (check_idempotency), así que el forward
-# que llegue después se descarta. En cuentas directas n8n deduplica por id de aviso,
-# por eso no aplica.
+# Con forward_buyer_messages, en cuentas gestionadas por Yobot (bridge puro o migradas),
+# los mensajes recientes del comprador que todavía no entraron al flujo post-venta se
+# envían a n8n igual que el forward de Yobot. n8n los deduplica por id de mensaje
+# (check_idempotency), así que el forward que llegue después se descarta. En cuentas
+# directas n8n deduplica por id de aviso, por eso no aplica.
 class ReplyAi::PostsaleMlMessageSync
   Result = Struct.new(:new_messages, :existing_messages, :failed_messages, :forwarded_messages, :error, keyword_init: true) do
     def ok?
@@ -103,7 +103,7 @@ class ReplyAi::PostsaleMlMessageSync
   end
 
   def forward_buyer_messages?
-    @forward_buyer_messages && @api.is_a?(ReplyAi::BridgeApi)
+    @forward_buyer_messages && @account.meli_credentials.yobot_managed.exists?
   end
 
   def forward_pending_buyer_messages(raw_messages)
