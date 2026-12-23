@@ -53,11 +53,11 @@ module ReplyAi
           display: none !important;
         }
 
-        /* ── Menú de perfil: dejar solo "Cerrar sesión" + nuestro ítem custom ── */
-        /* Scoped a .w-80.bottom-12 que es exclusivo del DropdownBody del perfil */
-        .bottom-12.w-80 .n-dropdown-section,
-        .bottom-12.w-80 .border-b.border-n-strong,
-        .bottom-12.w-80 li.n-dropdown-item:not(:has(.i-lucide-power)):not(#reply-ai-config-item) {
+        /* ── Menú de perfil: estado del agente (En línea / Ocupado / Desconectado, que
+           define a quién se reparten las derivaciones), "Cerrar sesión" y nuestro ítem
+           custom. Scoped a .w-80.bottom-12, exclusivo del DropdownBody del perfil; el
+           selector de hijo directo deja visibles los ítems de la sección de estado. ── */
+        .bottom-12.w-80 > ul > li.n-dropdown-item:not(:has(.i-lucide-power)):not(#reply-ai-config-item) {
           display: none !important;
         }
 

@@ -516,7 +516,7 @@ Inyecta CSS y JavaScript en las respuestas HTML del dashboard (`/app/*`).
 | Oculta sección Llamadas (2026-10-12) | `li.grid:has(a[href*="/calls"])` — los administradores la ven (el gate desactiva el CSS completo) |
 | Oculta sección Capitán (2026-10-14) | `li.grid:has(a[href*="/captain"])` — solo administradores la ven (gate de rol) |
 | Oculta sub-items de Ajustes (actualizado 2026-10-20) | Deja **"Configuración de la cuenta"** y **"Respuestas predeterminadas"** (el resto oculto) |
-| Oculta items del menú de perfil | Solo deja "Cerrar sesión" |
+| Oculta items del menú de perfil | Deja el estado del agente (En línea / Ocupado / Desconectado y "Desconectar automáticamente"), "Cerrar sesión" y "Configuración Bot" |
 | Oculta botón "Redactar nueva conversación" | Botón lápiz |
 | Oculta acciones de contacto | Merge, delete, etc. |
 | Oculta etiquetas de conversación | Sidebar labels |
@@ -2749,10 +2749,37 @@ correspondiente, sin depender de presencia:
 - `postsale_main` (post-venta): `get_or_create_conversation` llama `ensureAssignment(conv)` en los 3
   caminos (creada / reusada / rescatada de BD) — asigna agente y equipo si faltan (best-effort).
 - Reclamos (Rails): `ensure_claim_conversation` → `ensure_reply_assignment(account, conv)`
-  (`Conversations::AssignmentService`). ⚠️ Los reclamos no tienen equipo propio (solo pre-venta y
-  post-venta): hoy se asigna solo el agente — evaluar crear un equipo "Reclamos" o reusar post-venta.
+  (`Conversations::AssignmentService`). Reemplazado el 2026-12-23 (ver abajo: reparto con equipo post-venta).
 - Idempotente por guard (`meta.assignee` / `assignee_id`): no re-asigna ni duplica mensajes de actividad.
 - Verificado: conv 7 asignada (reply usuario + team post-venta); flujos aplicados vía API y espejados al repo.
+
+**Reparto de derivaciones entre representantes (2026-12-23, reemplaza parte de la opción A)**:
+la IA atiende con el agente Reply **sin equipo**; al derivar, Rails asigna el equipo y reparte por
+turnos entre los representantes **en línea**.
+- Disparador: `Custom::Concerns::Conversation` `before_save :assign_human_handoff` cuando se **agrega**
+  `atencion-humana` o `esperando_respuesta_manual` → `ReplyAi::HumanHandoffAssignment#assign` (mismo
+  guardado: una sola actividad/notificación de asignación). Equipo: `pre-venta` en la bandeja
+  Pre-venta; `post-venta` en Post-venta y Reclamos. Agente: `inbox.member_ids_with_assignment_capacity
+  ∩ team.members` con el round-robin de Chatwoot (`AutoAssignment::AgentAssignmentService`, solo
+  `online`; respeta `max_assignment_limit` de la bandeja si se configura). Nadie en línea → queda
+  **sin asignar** con el equipo; cada mensaje nuevo (que vuelve a agregar `esperando_respuesta_manual`)
+  reintenta el reparto.
+- No toca conversaciones asignadas a un humano (≠ Reply) ni del simulador (`pack_id` `SIM-` o
+  `simulation_session_id`).
+- Reclamos: `ensure_claim_conversation` reparte al **crear** la conversación; ya no reasigna Reply en
+  cada refresh (antes `ensure_reply_assignment` pisaba al humano que tomaba el reclamo; eliminado).
+- Facturación resuelta (`restore_billing_assignment`): vuelve al estado IA (Reply, sin equipo).
+- n8n (`n8n/patches/reparto_derivaciones.py`): `get_or_create_conversation` y
+  `chatwoot_conversation_create` crean sin equipo; `ensureAssignment` asigna Reply solo si no hay agente
+  y no está derivada (`atencion-humana`); `facturacion_handoff`/`sentiment_handover` ya no reasignan
+  equipo + Reply tras la etiqueta; nodo `assign_logistics_handoff` eliminado.
+- Bridge pre-venta (`bridge_question`): asigna solo Reply (sin equipo).
+- Configuración requerida por cuenta: **asignación automática de las bandejas apagada** (si no, Chatwoot
+  asigna un humano en línea al crear y la IA queda bloqueada por `assigned_to_human`); equipos con
+  `allow_auto_assign` y **solo representantes** como miembros (ni Reply ni el usuario del vendedor);
+  representantes como miembros de las 3 bandejas. Si Reply quedara en un equipo, podría recibir derivaciones.
+- Menú del perfil (CSS de agentes): visible la sección de estado (En línea / Ocupado / Desconectado),
+  que define quién recibe derivaciones.
 
 ### 23.11 Incidente n8n 2.x — draft/publish y pinData (2026-10-17)
 
