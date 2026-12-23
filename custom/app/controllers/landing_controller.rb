@@ -1383,14 +1383,10 @@ class LandingController < ApplicationController
       )
     end
 
-    # Asignación determinística igual que post-venta/nativo: equipo Pre-venta + agente Reply.
-    # No pisa una asignación manual existente.
-    presale_team = @account.teams.where('LOWER(name) = ?', 'pre-venta').first
-    reply_agent  = ensure_reply_agent_user
-    assignment   = {}
-    assignment[:team_id]     = presale_team.id if conversation.team_id.blank? && presale_team
-    assignment[:assignee_id] = reply_agent.id if conversation.assignee_id.blank? && reply_agent
-    conversation.update!(assignment) if assignment.any?
+    # Mientras atiende la IA: agente Reply y sin equipo. El equipo se asigna al derivar
+    # (ReplyAi::HumanHandoffAssignment). No pisa una asignación manual existente.
+    reply_agent = ensure_reply_agent_user
+    conversation.update!(assignee: reply_agent) if conversation.assignee_id.blank? && reply_agent
 
     if answer_update
       message ||= conversation.messages.create!(
@@ -2426,7 +2422,6 @@ class LandingController < ApplicationController
 
     if claim.cw_conversation_id.present?
       conv = account.conversations.find_by(id: claim.cw_conversation_id)
-      ensure_reply_assignment(account, conv) if conv
       return conv&.id
     end
 
@@ -2445,27 +2440,13 @@ class LandingController < ApplicationController
       status: 'open',
       additional_attributes: { type: 'reclamo', claim_id: claim.claim_id.to_s }
     )
-    ensure_reply_assignment(account, conv)
+    # Los reclamos los atienden los representantes: se reparten al crear la conversación.
+    if conv.previously_new_record?
+      ReplyAi::HumanHandoffAssignment.new(conv).assign
+      conv.save!
+    end
     claim.update_columns(cw_conversation_id: conv.id)
     conv.id
-  end
-
-  # Asignación determinística del agente Reply + equipo Post-Venta (A 2026-10-16):
-  # no depende de presencia online (el round-robin de Chatwoot solo asigna a agentes online).
-  # Best-effort: un fallo acá no debe romper la creación/uso de la conversación.
-  def ensure_reply_assignment(account, conv)
-    reply_agent = account.users.find_by(email: ENV.fetch('REPLY_AGENT_EMAIL', 'usuario-reply@replylatam.com'))
-    post_venta_team = account.teams.find_by('name ILIKE ?', '%Post-Venta%')
-
-    if reply_agent && conv.assignee_id != reply_agent.id
-      Conversations::AssignmentService.new(conversation: conv, assignee_id: reply_agent.id).perform
-    end
-
-    if post_venta_team && conv.team_id != post_venta_team.id
-      conv.with_lock { conv.update!(team: post_venta_team) }
-    end
-  rescue StandardError => e
-    Rails.logger.warn "[ensure_reply_assignment] #{e.class} #{e.message}"
   end
 
   def find_or_create_claim_contact(account, claim)

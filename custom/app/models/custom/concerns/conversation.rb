@@ -12,6 +12,7 @@ module Custom
         has_many :reply_ai_conversation_events, class_name: 'ReplyAiConversationEvent', dependent: :delete_all
         after_create_commit :log_reply_ai_conversation_created
         after_update_commit :release_billing_ai_handoff
+        before_save :assign_human_handoff, if: :human_handoff_label_added?
         after_update_commit :log_reply_ai_conversation_changes
       end
 
@@ -223,6 +224,16 @@ module Custom
         restore_billing_assignment
       end
 
+      # Derivación a humano (se agrega una etiqueta de atención humana): reparto entre los representantes.
+      def human_handoff_label_added?
+        previous_labels, current_labels = changes['label_list']
+        (Array(current_labels) - Array(previous_labels)).intersect?(ReplyAi::HumanHandoffAssignment::HANDOFF_LABELS)
+      end
+
+      def assign_human_handoff
+        ReplyAi::HumanHandoffAssignment.new(self).assign
+      end
+
       def billing_handoff_order
         order = account.meli_orders.find_by(cw_conversation_id: display_id.to_s)
         return order if order
@@ -233,15 +244,10 @@ module Custom
         account.meli_orders.find_by(pack_id: pack_id)
       end
 
+      # La conversación vuelve a la IA: agente Reply y sin equipo, como mientras atiende la IA.
       def restore_billing_assignment
-        team = account.teams.find_by('name ILIKE ?', '%Post-Venta%')
         reply_agent = account.users.find_by(email: ENV.fetch('REPLY_AGENT_EMAIL', 'usuario-reply@replylatam.com'))
-
-        update!(team: team) if team && team_id != team.id
-
-        return unless reply_agent && assignee_id != reply_agent.id
-
-        Conversations::AssignmentService.new(conversation: self, assignee_id: reply_agent.id).perform
+        update!(team: nil, assignee: reply_agent)
       rescue StandardError => e
         Rails.logger.error("[billing_ai_handoff] conversation=#{id} release failed: #{e.class}: #{e.message}")
       end
