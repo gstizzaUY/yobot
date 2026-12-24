@@ -516,7 +516,7 @@ Inyecta CSS y JavaScript en las respuestas HTML del dashboard (`/app/*`).
 | Oculta sección Llamadas (2026-10-12) | `li.grid:has(a[href*="/calls"])` — los administradores la ven (el gate desactiva el CSS completo) |
 | Oculta sección Capitán (2026-10-14) | `li.grid:has(a[href*="/captain"])` — solo administradores la ven (gate de rol) |
 | Oculta sub-items de Ajustes (actualizado 2026-10-20) | Deja **"Configuración de la cuenta"** y **"Respuestas predeterminadas"** (el resto oculto) |
-| Oculta items del menú de perfil | Deja el estado del agente (En línea / Ocupado / Desconectado y "Desconectar automáticamente"), "Cerrar sesión" y "Configuración Bot" |
+| Oculta items del menú de perfil | Deja el estado del agente (En línea / Ocupado / Desconectado y "Desconectar automáticamente"), "Cambiar apariencia", "Cerrar sesión" y "Configuración Bot" |
 | Oculta botón "Redactar nueva conversación" | Botón lápiz |
 | Oculta acciones de contacto | Merge, delete, etc. |
 | Oculta etiquetas de conversación | Sidebar labels |
