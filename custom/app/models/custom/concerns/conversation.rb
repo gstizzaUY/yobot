@@ -12,6 +12,7 @@ module Custom
         has_many :reply_ai_conversation_events, class_name: 'ReplyAiConversationEvent', dependent: :delete_all
         after_create_commit :log_reply_ai_conversation_created
         after_update_commit :release_billing_ai_handoff
+        after_update_commit :return_postsale_to_ai, if: :postsale_returned_to_reply_agent?
         before_save :assign_human_handoff, if: :human_handoff_label_added?
         after_update_commit :log_reply_ai_conversation_changes
       end
@@ -232,6 +233,25 @@ module Custom
 
       def assign_human_handoff
         ReplyAi::HumanHandoffAssignment.new(self).assign
+      end
+
+      # Un agente reasigna una post-venta derivada al agente Reply: la venta vuelve a la IA.
+      # n8n y Rails no asignan Reply a una derivada (salvo al liberar facturación, que ya
+      # vuelve a la IA), así que este cambio viene de una persona.
+      def postsale_returned_to_reply_agent?
+        saved_change_to_assignee_id? && assignee.present? &&
+          assignee.email.casecmp?(ENV.fetch('REPLY_AGENT_EMAIL', 'usuario-reply@replylatam.com')) &&
+          additional_attributes.to_h['type'] == 'post-venta' &&
+          label_list.intersect?(ReplyAi::HumanHandoffAssignment::HANDOFF_LABELS)
+      end
+
+      # Una venta bloqueada (p. ej. reclamo en disputa) no vuelve a la IA: se deja como está.
+      def return_postsale_to_ai
+        order = billing_handoff_order
+        return if order.nil? || order.estado_conversacion == 'bloqueada'
+
+        order.update!(estado_conversacion: 'activa', handoff_reason: nil) if order.estado_conversacion == 'needs_human'
+        update!(label_list: label_list - ReplyAi::HumanHandoffAssignment::HANDOFF_LABELS)
       end
 
       def billing_handoff_order

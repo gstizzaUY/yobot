@@ -2775,6 +2775,15 @@ reparto**.
   segundo guardado; ya no reasigna Reply en cada refresh (antes `ensure_reply_assignment` pisaba al
   humano que tomaba el reclamo; eliminado).
 - Facturación resuelta (`restore_billing_assignment`): vuelve al estado IA (Reply + Post-Venta).
+- **Devolver una post-venta a la IA (2026-12-24)**: un agente reasigna la conversación derivada a
+  "reply usuario" → `after_update_commit :return_postsale_to_ai` (si cambia el agente a Reply, `type`
+  `post-venta` y tiene `atencion-humana`/`esperando_respuesta_manual`): la orden pasa de `needs_human`
+  a `activa` y se quitan esas etiquetas. Una venta `bloqueada` (reclamo en disputa) no se toca.
+  Pre-venta no lo necesita: la IA intenta responder cada pregunta nueva aunque haya un humano asignado.
+- Una derivada **sin asignar** no pasa a Reply: n8n (`ensureAssignment`, `n8n/patches/derivadas_sin_reply.py`)
+  y `bridge_question` (pre-venta) consideran derivada la conversación con cualquiera de las dos
+  etiquetas. Antes n8n solo miraba `atencion-humana` y una post-venta en modo manual pasaba a Reply con
+  el siguiente mensaje (salía de "Sin asignar" y la IA tampoco respondía).
 - n8n (`n8n/patches/reparto_derivaciones.py` + `reparto_equipo_ia.py`): las conversaciones se crean sin
   equipo; `ensureAssignment` (post-venta) y `chatwoot_conversation_create` (pre-venta) asignan Reply y
   después el equipo; una derivada (`atencion-humana`) no vuelve a Reply; `facturacion_handoff`/
