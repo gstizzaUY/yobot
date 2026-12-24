@@ -1383,10 +1383,13 @@ class LandingController < ApplicationController
       )
     end
 
-    # Mientras atiende la IA: agente Reply y sin equipo. El equipo se asigna al derivar
-    # (ReplyAi::HumanHandoffAssignment). No pisa una asignación manual existente.
+    # Mientras atiende la IA: agente Reply + equipo Pre-venta, en el mismo guardado (Chatwoot
+    # reparte entre los miembros en línea si se asigna equipo sin agente). Al derivar, el
+    # representante lo elige ReplyAi::HumanHandoffAssignment. No pisa una asignación existente.
     reply_agent = ensure_reply_agent_user
-    conversation.update!(assignee: reply_agent) if conversation.assignee_id.blank? && reply_agent
+    if conversation.assignee_id.blank? && reply_agent
+      conversation.update!(assignee: reply_agent, team: conversation.team || @account.teams.find_by('LOWER(name) = ?', 'pre-venta'))
+    end
 
     if answer_update
       message ||= conversation.messages.create!(
@@ -2433,11 +2436,16 @@ class LandingController < ApplicationController
     contact_inbox.save!
 
     conv = account.conversations.find_by(contact_inbox_id: contact_inbox.id)
+    # Se crea como las conversaciones de la IA (agente Reply + equipo Post-Venta) y se deriva en
+    # un segundo guardado: si el equipo se asignara sin agente, Chatwoot repartiría por su cuenta
+    # entre los miembros en línea, incluido Reply.
     conv ||= account.conversations.create!(
       inbox: inbox,
       contact: contact,
       contact_inbox: contact_inbox,
       status: 'open',
+      assignee: ensure_reply_agent_user,
+      team: account.teams.find_by('LOWER(name) = ?', 'post-venta'),
       additional_attributes: { type: 'reclamo', claim_id: claim.claim_id.to_s }
     )
     # Los reclamos los atienden los representantes: se reparten al crear la conversación.

@@ -2754,8 +2754,10 @@ correspondiente, sin depender de presencia:
 - Verificado: conv 7 asignada (reply usuario + team post-venta); flujos aplicados vía API y espejados al repo.
 
 **Reparto de derivaciones entre representantes (2026-12-23, reemplaza parte de la opción A)**:
-la IA atiende con el agente Reply **sin equipo**; al derivar, Rails asigna el equipo y reparte por
-turnos entre los representantes **en línea**.
+la IA atiende con el agente Reply **y el equipo de su bandeja** (ajuste del mismo día: las vistas por
+equipo muestran todo); al derivar, Rails reparte por turnos entre los representantes **en línea**.
+Reply es miembro de los equipos (Chatwoot exige que el agente asignado lo sea) y queda **excluido del
+reparto**.
 - Disparador: `Custom::Concerns::Conversation` `before_save :assign_human_handoff` cuando se **agrega**
   `atencion-humana` o `esperando_respuesta_manual` → `ReplyAi::HumanHandoffAssignment#assign` (mismo
   guardado: una sola actividad/notificación de asignación). Equipo: `pre-venta` en la bandeja
@@ -2766,18 +2768,23 @@ turnos entre los representantes **en línea**.
   reintenta el reparto.
 - No toca conversaciones asignadas a un humano (≠ Reply) ni del simulador (`pack_id` `SIM-` o
   `simulation_session_id`).
-- Reclamos: `ensure_claim_conversation` reparte al **crear** la conversación; ya no reasigna Reply en
-  cada refresh (antes `ensure_reply_assignment` pisaba al humano que tomaba el reclamo; eliminado).
-- Facturación resuelta (`restore_billing_assignment`): vuelve al estado IA (Reply, sin equipo).
-- n8n (`n8n/patches/reparto_derivaciones.py`): `get_or_create_conversation` y
-  `chatwoot_conversation_create` crean sin equipo; `ensureAssignment` asigna Reply solo si no hay agente
-  y no está derivada (`atencion-humana`); `facturacion_handoff`/`sentiment_handover` ya no reasignan
-  equipo + Reply tras la etiqueta; nodo `assign_logistics_handoff` eliminado.
-- Bridge pre-venta (`bridge_question`): asigna solo Reply (sin equipo).
+- ⚠️ Nunca asignar equipo a una conversación **sin agente** en el mismo guardado: Chatwoot
+  (`AssignmentHandler#find_assignee_from_team`) reparte por su cuenta entre los miembros en línea,
+  **incluido Reply**. Por eso se asigna Reply primero y el equipo después (o ambos juntos).
+- Reclamos: `ensure_claim_conversation` crea la conversación con Reply + Post-Venta y la reparte en un
+  segundo guardado; ya no reasigna Reply en cada refresh (antes `ensure_reply_assignment` pisaba al
+  humano que tomaba el reclamo; eliminado).
+- Facturación resuelta (`restore_billing_assignment`): vuelve al estado IA (Reply + Post-Venta).
+- n8n (`n8n/patches/reparto_derivaciones.py` + `reparto_equipo_ia.py`): las conversaciones se crean sin
+  equipo; `ensureAssignment` (post-venta) y `chatwoot_conversation_create` (pre-venta) asignan Reply y
+  después el equipo; una derivada (`atencion-humana`) no vuelve a Reply; `facturacion_handoff`/
+  `sentiment_handover` ya no reasignan equipo + Reply tras la etiqueta; nodo `assign_logistics_handoff`
+  eliminado.
+- Bridge pre-venta (`bridge_question`): Reply + equipo Pre-venta en el mismo guardado.
 - Configuración requerida por cuenta: **asignación automática de las bandejas apagada** (si no, Chatwoot
   asigna un humano en línea al crear y la IA queda bloqueada por `assigned_to_human`); equipos con
-  `allow_auto_assign` y **solo representantes** como miembros (ni Reply ni el usuario del vendedor);
-  representantes como miembros de las 3 bandejas. Si Reply quedara en un equipo, podría recibir derivaciones.
+  `allow_auto_assign`, con los representantes **y Reply** como miembros (no el usuario del vendedor, que
+  recibiría derivaciones); representantes como miembros de las 3 bandejas.
 - Menú del perfil (CSS de agentes): visible la sección de estado (En línea / Ocupado / Desconectado),
   que define quién recibe derivaciones.
 

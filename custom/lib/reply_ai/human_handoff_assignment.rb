@@ -1,13 +1,14 @@
 # Reparte entre los representantes las conversaciones que la IA deriva a un humano.
 #
-# Mientras atiende la IA, la conversación queda asignada al usuario Reply y sin equipo.
-# Al derivar se asigna el equipo de la bandeja (Pre-Venta en la bandeja de pre-venta;
-# Post-Venta en post-venta y reclamos) y un agente del equipo elegido por turnos entre
-# los que están en línea, con el round-robin de Chatwoot. Si no hay nadie en línea, la
-# conversación queda sin asignar para que la tome el primero que entre.
+# Mientras atiende la IA, la conversación está asignada al usuario Reply con el equipo de su
+# bandeja (Pre-Venta en pre-venta; Post-Venta en post-venta y reclamos). Al derivar se asigna
+# un agente del equipo elegido por turnos entre los que están en línea, con el round-robin de
+# Chatwoot. Si no hay nadie en línea, la conversación queda sin asignar para que la tome el
+# primero que entre.
 #
-# No toca conversaciones que ya tienen un agente humano ni las del simulador. El usuario
-# Reply no debe ser miembro de los equipos: es un usuario genérico, no un representante.
+# No toca conversaciones que ya tienen un agente humano ni las del simulador. El usuario Reply
+# es miembro de los equipos (Chatwoot exige que el agente asignado lo sea) pero es genérico,
+# no un representante: queda fuera del reparto.
 class ReplyAi::HumanHandoffAssignment
   HANDOFF_LABELS = %w[atencion-humana esperando_respuesta_manual].freeze
   SIMULATION_PACK_PREFIX = 'SIM-'.freeze
@@ -36,8 +37,7 @@ class ReplyAi::HumanHandoffAssignment
   end
 
   def assigned_to_human?
-    assignee = @conversation.assignee
-    assignee.present? && assignee.email.to_s.casecmp(reply_agent_email).nonzero?
+    @conversation.assignee.present? && @conversation.assignee != reply_agent
   end
 
   def handoff_team
@@ -46,11 +46,11 @@ class ReplyAi::HumanHandoffAssignment
   end
 
   def round_robin_agent(team)
-    allowed_agent_ids = @conversation.inbox.member_ids_with_assignment_capacity & team.members.ids
+    allowed_agent_ids = (@conversation.inbox.member_ids_with_assignment_capacity & team.members.ids) - [reply_agent&.id]
     AutoAssignment::AgentAssignmentService.new(conversation: @conversation, allowed_agent_ids: allowed_agent_ids).find_assignee
   end
 
-  def reply_agent_email
-    ENV.fetch('REPLY_AGENT_EMAIL', 'usuario-reply@replylatam.com')
+  def reply_agent
+    @reply_agent ||= User.from_email(ENV.fetch('REPLY_AGENT_EMAIL', 'usuario-reply@replylatam.com'))
   end
 end
