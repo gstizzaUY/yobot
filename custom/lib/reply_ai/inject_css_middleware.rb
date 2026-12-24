@@ -53,11 +53,13 @@ module ReplyAi
           display: none !important;
         }
 
-        /* ── Menú de perfil: estado del agente (En línea / Ocupado / Desconectado, que
-           define a quién se reparten las derivaciones), "Cerrar sesión" y nuestro ítem
-           custom. Scoped a .w-80.bottom-12, exclusivo del DropdownBody del perfil; el
-           selector de hijo directo deja visibles los ítems de la sección de estado. ── */
-        .bottom-12.w-80 > ul > li.n-dropdown-item:not(:has(.i-lucide-power)):not(#reply-ai-config-item) {
+        /* ── Menú de perfil: estado del agente (En línea / Ocupado / Desconectado y
+           desconexión automática, que definen a quién se reparten las derivaciones),
+           "Cambiar apariencia", "Cerrar sesión" y nuestro ítem custom. Scoped a .w-80.bottom-12,
+           exclusivo del DropdownBody del perfil. Cada ítem va envuelto en el <div> de
+           CustomBrandPolicyWrapper (ul > div > li); los de la sección de estado están más
+           adentro (ul > div.n-dropdown-section > ul > div > li) y no coinciden. ── */
+        .bottom-12.w-80 > ul > div > li.n-dropdown-item:not(:has(.i-lucide-power)):not(:has(.i-lucide-palette)):not(#reply-ai-config-item) {
           display: none !important;
         }
 
