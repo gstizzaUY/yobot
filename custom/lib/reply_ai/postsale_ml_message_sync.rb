@@ -262,13 +262,24 @@ class ReplyAi::PostsaleMlMessageSync
       message_type: :outgoing,
       private: false,
       sender: sync_sender,
-      created_at: record.ml_message_date || Time.current,
+      created_at: reply_created_at(record.ml_message_date),
       content_attributes: {
         source: 'ml_sync',
         ml_message_id: record.ml_message_id,
         ml_message_date: record.ml_message_date&.iso8601
       }
     )
+  end
+
+  # En vivo, Chatwoot ordena por segundo y, si empatan, por orden de llegada: el mensaje sincronizado
+  # llega después que uno más nuevo del mismo segundo y quedaba debajo hasta recargar.
+  # Se guarda al final del segundo anterior para que se vea igual en vivo y al recargar.
+  def reply_created_at(ml_date)
+    return Time.current unless ml_date
+
+    second = ml_date.change(usec: 0)
+    later_same_second = @conversation.messages.where(created_at: second...(second + 1.second)).where.not(created_at: ..ml_date).exists?
+    later_same_second ? second - 0.000001 : ml_date
   end
 
   def sync_attachments(record, raw)
