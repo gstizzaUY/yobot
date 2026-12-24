@@ -244,10 +244,10 @@ module Custom
         account.meli_orders.find_by(pack_id: pack_id)
       end
 
-      # La conversación vuelve a la IA: agente Reply y sin equipo, como mientras atiende la IA.
+      # La conversación vuelve a la IA: agente Reply con el equipo Post-Venta.
       def restore_billing_assignment
         reply_agent = account.users.find_by(email: ENV.fetch('REPLY_AGENT_EMAIL', 'usuario-reply@replylatam.com'))
-        update!(team: nil, assignee: reply_agent)
+        update!(team: account.teams.find_by('LOWER(name) = ?', 'post-venta'), assignee: reply_agent)
       rescue StandardError => e
         Rails.logger.error("[billing_ai_handoff] conversation=#{id} release failed: #{e.class}: #{e.message}")
       end
