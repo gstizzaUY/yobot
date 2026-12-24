@@ -1385,9 +1385,10 @@ class LandingController < ApplicationController
 
     # Mientras atiende la IA: agente Reply + equipo Pre-venta, en el mismo guardado (Chatwoot
     # reparte entre los miembros en línea si se asigna equipo sin agente). Al derivar, el
-    # representante lo elige ReplyAi::HumanHandoffAssignment. No pisa una asignación existente.
+    # representante lo elige ReplyAi::HumanHandoffAssignment. No pisa una asignación existente
+    # ni toma una derivada que quedó sin asignar (seguiría oculta en "Sin asignar").
     reply_agent = ensure_reply_agent_user
-    if conversation.assignee_id.blank? && reply_agent
+    if conversation.assignee_id.blank? && reply_agent && !conversation.label_list.intersect?(ReplyAi::HumanHandoffAssignment::HANDOFF_LABELS)
       conversation.update!(assignee: reply_agent, team: conversation.team || @account.teams.find_by('LOWER(name) = ?', 'pre-venta'))
     end
 
