@@ -3256,6 +3256,10 @@ vendedor, deduplica por `ml_message_id`, los inserta como salientes visibles con
 visible es un AgentBot "Respondido desde app externa"; el flujo de salida de n8n ignora
 `ml_sync` para no reenviar el mensaje a ML. Se sincroniza al abrir el panel de venta, antes del
 contexto de la IA y antes del envío; el historial de la IA pasa a 20 mensajes con fecha/hora.
+El mensaje se guarda con la fecha de ML; si ya hay un mensaje posterior en ese mismo segundo
+(p. ej. el comprador escribió y ML respondió con su menú automático), se guarda al final del
+segundo anterior: Chatwoot en vivo ordena por segundo y, en empate, por orden de llegada, y si no
+el mensaje sincronizado quedaba debajo del más nuevo hasta recargar (2026-12-23).
 `ReplyAi::PostsaleHumanReplyCheck` cancela únicamente la ejecución pendiente si hubo una respuesta
 humana posterior a la última consulta del comprador; **cancelar no deriva ni cambia etiquetas,
 asignación o estado**. Si ML falla en la revalidación previa al envío, la ejecución no envía.
