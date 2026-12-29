@@ -235,6 +235,10 @@ module ReplyAi
           // Post-venta y reclamos admiten adjuntos en ML → el clip queda visible
           var ATTACH_CLASS = 'reply-ai-meli-attachments';
           var ATTACH_REGEX = /post-?venta|reclamo/i;
+          // La mensajería de post-venta de ML admite 350 caracteres: contador en la caja de respuesta.
+          var ML_LIMIT_REGEX = /post-?venta/i;
+          var ML_MAX_LENGTH = 350;
+          var COUNTER_ID = 'reply-ai-ml-counter';
 
           function getStore() {
             var appEl = document.getElementById('app');
@@ -256,6 +260,28 @@ module ReplyAi
             }
           }
 
+          // Muestra "N / 350" al responder (no en notas privadas) en las bandejas de post-venta de ML;
+          // en rojo si se pasa: Mercado Libre rechaza el mensaje.
+          function updateMlCounter(inboxName) {
+            var box = document.querySelector('.reply-box');
+            var counter = document.getElementById(COUNTER_ID);
+            var applies = box && inboxName && ML_LIMIT_REGEX.test(inboxName) && !box.classList.contains('is-private');
+            if (!applies) {
+              if (counter) counter.remove();
+              return;
+            }
+            var editor = box.querySelector('.ProseMirror');
+            var length = editor ? editor.innerText.replace(/\n$/, '').length : 0;
+            if (!counter) {
+              counter = document.createElement('div');
+              counter.id = COUNTER_ID;
+              box.appendChild(counter);
+            }
+            var text = length + ' / ' + ML_MAX_LENGTH;
+            if (counter.textContent !== text) counter.textContent = text;
+            counter.classList.toggle('reply-ai-ml-counter-over', length > ML_MAX_LENGTH);
+          }
+
           function checkInbox() {
             var store = getStore();
             if (!store) return;
@@ -270,6 +296,7 @@ module ReplyAi
               document.body.classList.remove(BODY_CLASS);
               document.body.classList.remove(ATTACH_CLASS);
             }
+            updateMlCounter(inboxName);
 
             // Ocultar acordeón de Macros detectando el h5 con texto "Macros"
             // (igual en en/es/pt_BR). Solo para usuarios restringidos: los
@@ -321,6 +348,18 @@ module ReplyAi
         [data-test-id="channel-identifier"],
         [data-test-id="channel-leaf-label"] > span[aria-hidden="true"] {
           display: none !important;
+        }
+
+        /* Contador de caracteres de Mercado Libre (post-venta: 350) en la caja de respuesta. */
+        #reply-ai-ml-counter {
+          align-self: flex-end;
+          padding: 0 0.75rem 0.25rem;
+          font-size: 0.75rem;
+          color: rgb(var(--slate-11));
+        }
+        #reply-ai-ml-counter.reply-ai-ml-counter-over {
+          color: rgb(var(--ruby-9));
+          font-weight: 600;
         }
       </style>
     CSS

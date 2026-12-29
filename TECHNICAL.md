@@ -537,7 +537,7 @@ Bloque `ALL_USERS_CSS` — no lo apaga el gate de rol.
 1. **Gate de rol (2026-10-12; + cierre de paneles 2026-10-15)**: decide en el cliente si el usuario es privilegiado (`SuperAdmin` o `administrator` de la **cuenta activa**) leyendo el Vue store (`getCurrentUser`/`getCurrentRole`) y **desactiva** el `<style>` de restricciones (`style.disabled`). Expone `window.__replyAiIsPrivileged()` para los demás scripts y re-evalúa cada 500 ms (cubre cambios de cuenta sin recarga). Para agentes además **cierra** los paneles laterales (`is_contact_sidebar_open`/`is_copilot_panel_open` vía `updateUISettings`) — el pill está oculto por CSS, pero el panel puede haber quedado abierto o abrirse con Alt+O. Motivo: los logins del SPA no crean sesión Warden (`store: false`), así que el chequeo server-side no puede distinguir el rol.
 2. **Patch de permisos de rutas (2026-10-20)**: agrega `'agent'` a las metas de las 6 rutas de Informes visibles para agentes (`account_overview_reports`, `conversation_reports`, `agent_reports_index`, `label_reports_index`, `inbox_reports_index`, `team_reports_index` + variantes legacy) y a `/settings/general` + `general_settings_index` (así "Ajustes" navega al primer hijo accesible y "Configuración de la cuenta" se muestra). CSAT / SLA / Bot y el resto de Ajustes no reciben `'agent'`.
    Complemento backend: overlay `custom/app/policies/custom/report_policy.rb` (`Custom::ReportPolicy#view? = super || @account_user&.agent?`) habilita los endpoints de datos de Informes a agentes (antes: 401 por `Pundit::NotAuthorizedError`). Requiere `custom/app/policies` en el loader (`00_custom_load_paths.rb`).
-3. **Detector de inbox Meli**: `MutationObserver` que agrega clase `reply-ai-meli-inbox` al `<body>` cuando la conversación activa pertenece a un inbox que contiene "MercadoLibre" (vía store: `getSelectedChat` → `inboxes/getInbox`; funciona también con un solo inbox). Si el inbox es de **post-venta o reclamos** agrega además `reply-ai-meli-attachments` (esos canales admiten archivos adjuntos → el clip queda visible; en pre-venta sigue oculto, 2026-10-14). Además oculta el acordeón de Macros (solo usuarios restringidos).
+3. **Detector de inbox Meli**: `MutationObserver` que agrega clase `reply-ai-meli-inbox` al `<body>` cuando la conversación activa pertenece a un inbox que contiene "MercadoLibre" (vía store: `getSelectedChat` → `inboxes/getInbox`; funciona también con un solo inbox). Si el inbox es de **post-venta o reclamos** agrega además `reply-ai-meli-attachments` (esos canales admiten archivos adjuntos → el clip queda visible; en pre-venta sigue oculto, 2026-10-14). Además oculta el acordeón de Macros (solo usuarios restringidos). En las bandejas de **post-venta** muestra al responder (no en notas privadas) el contador `N / 350` (`#reply-ai-ml-counter`, en rojo si se pasa del límite de la mensajería de ML; 2026-12-29). Su estilo va en `ALL_USERS_CSS`, que el role-gate no apaga.
 4. **Link "Configuración Bot"**: Inyecta un item en el menú de perfil que navega a `/dashboard?account_id=X`. Detecta el `account_id` del Vue store, del dataset del sidebar switcher, o del path.
 5. **Banner de mediación**: muestra un banner fijo cuando la conversación activa tiene la label `reclamo-mediacion` (usa `getSelectedChat` + `conversationLabels/getConversationLabels`).
 
@@ -635,7 +635,7 @@ re-generados el 2026-09-01 desde la DB de n8n de dev; ver §20 y §23):
 | `reply_ai_questions_manual.json` | **Pre-venta manual**: Cuando un humano responde en Chatwoot, reenvía la respuesta a ML (nativo) / Yobot (bridge) |
 | `reply_ai_orders_main.json` | **Órdenes**: Recibe notificación de orden → escribe `meli_orders` → envía mensaje post-venta (cortesía/acción-guía) según `cap`/`already_sent` |
 | `reply_ai_postsale_main.json` | **Post-venta IA**: pipeline completo (77 nodos): trigger → idempotencia → normalize → sentimiento → lifecycle → RAG post-venta (`/rag/pv_search`) → context_assembler → classify_intent (normalizado) → respuestas con ciclo de labels (`bot-procesando` → `respondida_con_ia` / `atencion-humana` / `esperando_respuesta_manual`) y **ticks de lectura** (`delivered` ✓✓ gris al enviar vía los mirrors Code, `read` ✓✓ azul vía `sync_message_reads` + worker). Ver abajo |
-| `reply_ai_postsale_outbound.json` | **Post-venta outbound**: Respuestas humanas de Chatwoot → ML (nativo) / Yobot (bridge), webhook `postsale-outbound`; tras envío exitoso aplica `respondida_manualmente` (reemplaza `esperando_respuesta_manual`) y marca la burbuja `delivered` (✓✓ gris) + persiste `ml_message_id` vía `/api/bridge/message-status` (2026-08-07) |
+| `reply_ai_postsale_outbound.json` | **Post-venta outbound**: Respuestas humanas de Chatwoot → ML (nativo) / Yobot (bridge), webhook `postsale-outbound`; tras envío exitoso aplica `respondida_manualmente` (reemplaza `esperando_respuesta_manual`) y marca la burbuja `delivered` (✓✓ gris) + persiste `ml_message_id` vía `/api/bridge/message-status` (2026-08-07). Desde 2026-12-29 (`n8n/patches/postsale_envio_fallido.py`) un texto de más de 350 caracteres no se envía y un rechazo de ML o del bridge deja el mensaje `failed` con el motivo en `content_attributes.external_error`, visible en la burbuja |
 | `reply_ai_embedding_generator.json` | **Embeddings pre-venta**: webhook `4ac3153f-...` → extrae texto → OpenAI `text-embedding-ada-002` → `UPDATE reply_ai_documents.embedding` |
 | `reply_ai_pv_embedding_generator.json` | **Embeddings post-venta**: webhook `pv-embeddings` → igual pero sobre `reply_ai_pv_documents` (RAG post-venta separado, 2026-08-05) |
 | `reply_ai_claims_outbound.json` | **Reclamos outbound**: webhook `claims-outbound` → mensajes del agente en el inbox Reclamos → ML (nativo) / `execute-claim-action` (bridge) |
@@ -3202,6 +3202,29 @@ de ML son del envío original) y `envio_ya_entregado` (ML informa entregado y el
 por una entrega). Las respuestas aprobadas del RAG cuyo tema no coincide con la consulta se quitan
 del conocimiento que recibe el modelo. Las reglas aplican igual en el simulador, que usa el mismo
 flujo con `simulation_history` y el envío simulado.
+Desde 2026-12-29 (`n8n/patches/postsale_me1_transportistas.py`, caso conversación 333 de la
+cuenta 9):
+- **ME1 sin fecha de Mercado Libre**: opción de la cuenta `pv_ia.logistica.me1_fecha_ml_no_confirmada`
+  (panel Post-Venta → Ajustes del bot → Logística, default `false`). En ME1 la fecha estimada de
+  ML no se informa (`ESTADO ETA: no aplica en ME1`) y el transportista sale del historial: el
+  más reciente que informó el representante (un mensaje que solo enumera opciones, como
+  "logística propia o Correo OCA", no cuenta). Con **OCA o Andreani** se informa el seguimiento y
+  que la fecha es tentativa; sin fecha confirmada no deriva, sí sin seguimiento
+  (`seguimiento_no_informado`). Con **logística propia o sin informar** vale solo la entrega que
+  confirmó el representante; si no está, deriva (`fecha_no_confirmada`). Una demora deriva
+  (`demora_me1`). El contexto incluye `TRANSPORTISTA ME1` y `POLÍTICA ME1`.
+- **Dirección pendiente** (`direccion_pendiente`, todas las modalidades): el comprador planteó una
+  diferencia de dirección que ningún representante trató después (las respuestas de la IA no
+  cuentan) y pregunta por la entrega.
+- **Errores de tipeo**: las palabras clave logísticas se comparan con tolerancia (una letra, dos
+  en las largas) y un verbo de llegada mal escrito después de "cuando" se lee como "llega".
+- **Derivación por el modelo**: el prompt de logística indica responder "Voy a consultar el estado
+  y te aviso a la brevedad." (que `if_fallback_logistica?` deriva en silencio) cuando falta
+  información, hay una demora a investigar, un inconveniente pendiente o las instrucciones del
+  vendedor lo piden.
+- **Espera pendiente**: "sigo esperando", "aguardo" y similares nunca son cierre: `normalize_intent`
+  los pasa a logística (o a saludo si el envío está entregado).
+
 El simulador permite marcar “Simular falla de consulta de envío a Mercado Libre”, muestra el
 contexto recibido por n8n y deriva sus acciones desde el mismo `route` que el encabezado de la
 traza. Se eliminó la inyección de `config.prompts.otros` (preventa) en el contexto de posventa.
