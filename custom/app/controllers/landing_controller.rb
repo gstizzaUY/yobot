@@ -370,7 +370,8 @@ class LandingController < ApplicationController
       'logistica' => {
         'enabled'           => pvia.dig(:logistica, :enabled) == '1',
         'fallback_to_human' => pvia.dig(:logistica, :fallback_to_human) == '1',
-        'ml_sync_enabled'    => pvia.dig(:logistica, :ml_sync_enabled) == '1'
+        'ml_sync_enabled'    => pvia.dig(:logistica, :ml_sync_enabled) == '1',
+        'me1_fecha_ml_no_confirmada' => pvia.dig(:logistica, :me1_fecha_ml_no_confirmada) == '1'
       },
       'soporte'   => {
         'enabled'           => pvia.dig(:soporte, :enabled)           == '1',
@@ -774,12 +775,7 @@ class LandingController < ApplicationController
     status = params[:status].to_s
     return render json: { error: 'Invalid status' }, status: :unprocessable_entity unless Message.statuses.key?(status)
 
-    attrs = { status: status }
-    if params[:ml_message_id].present?
-      content_attributes = (message.content_attributes || {}).merge('ml_message_id' => params[:ml_message_id].to_s)
-      attrs[:content_attributes] = content_attributes
-    end
-    message.update!(attrs)
+    message.update!(status: status, content_attributes: message_status_content_attributes(message, status))
     render json: { ok: true, message_id: message.id, status: message.status }
   end
 
@@ -2683,6 +2679,15 @@ class LandingController < ApplicationController
         source: m.content_attributes.to_h['source']
       }
     end
+  end
+
+  # ml_message_id para el sync de lectura y, si el envío fue rechazado, external_error con el
+  # motivo, que el representante ve en la burbuja del mensaje.
+  def message_status_content_attributes(message, status)
+    attrs = (message.content_attributes || {}).dup
+    attrs['ml_message_id'] = params[:ml_message_id].to_s if params[:ml_message_id].present?
+    attrs['external_error'] = params[:external_error].to_s if status == 'failed' && params[:external_error].present?
+    attrs
   end
 
   def set_account_from_token
