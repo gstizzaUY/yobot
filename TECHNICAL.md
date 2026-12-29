@@ -3213,6 +3213,11 @@ cuenta 9):
   (`seguimiento_no_informado`). Con **logística propia o sin informar** vale solo la entrega que
   confirmó el representante; si no está, deriva (`fecha_no_confirmada`). Una demora deriva
   (`demora_me1`). El contexto incluye `TRANSPORTISTA ME1` y `POLÍTICA ME1`.
+- **Fecha y franja confirmadas en el historial** (`postsale_fecha_franja_historial.py`, 2026-12-29): la fecha sale de una
+  oración sobre la entrega (dd/mm[/aa], aaaa-mm-dd o "[día] dd de <mes> [de aaaa]"; sin año toma el del mensaje, o el
+  siguiente si quedó más de dos meses antes) y la franja se busca en todo el mensaje: "de 8 a 13 hs", "entre las 8 y
+  las 13 horas", "08:00 a 13:00", "8-13 hs". Sin "hs"/"horas" se acepta solo con hh:mm o con "las" ("de 3 a 7
+  días" no es franja).
 - **Dirección pendiente** (`direccion_pendiente`, todas las modalidades): el comprador planteó una
   diferencia de dirección que ningún representante trató después (las respuestas de la IA no
   cuentan) y pregunta por la entrega.
